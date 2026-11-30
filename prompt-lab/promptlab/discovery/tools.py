@@ -70,6 +70,17 @@ class DesignError(ValueError):
     """A design that asks for more than the limits allow. Shown to the team as is."""
 
 
+# Functions a team may define in tools.py (spec section 3.3). They receive plain copies of
+# catalogue entries or of rows the limits already allowed, and return text or names. They
+# never see the database, and what they return still passes through the size limit.
+HOOKS = {
+    "rank": "rank(query, datasets) -> list of dataset names, best first; replaces the keyword ranking",
+    "format_search": "format_search(results) -> text for a search result",
+    "format_describe": "format_describe(dataset) -> text for one dataset",
+    "format_query": "format_query(columns, rows, truncated) -> text for a query result",
+}
+
+
 def _cell(value) -> str:
     return "NULL" if value is None else str(value)
 
@@ -77,7 +88,8 @@ def _cell(value) -> str:
 class Toolbox:
     """One session's tools: a catalogue (with the team's notes), settings, the database, and the limits."""
 
-    def __init__(self, catalog: Catalog, settings: ToolSettings, database, limits: HardLimits = HardLimits()):
+    def __init__(self, catalog: Catalog, settings: ToolSettings, database, limits: HardLimits = HardLimits(),
+                 hooks: dict | None = None):
         if settings.query.max_rows > limits.max_query_rows:
             raise DesignError(f"query.max_rows is {settings.query.max_rows}; the limit is {limits.max_query_rows}")
         if settings.sample.enabled and not limits.allow_sample_rows:
@@ -86,6 +98,21 @@ class Toolbox:
             raise DesignError(f"sample.rows is {settings.sample.rows}; the limit is {limits.max_sample_rows}")
         self.catalog, self.settings, self.database, self.limits = catalog, settings, database, limits
         self.queried: list[list[str]] = []   # per successful run_query: the datasets it read
+        unknown = sorted(set(hooks or {}) - set(HOOKS))
+        if unknown:
+            raise DesignError(f"tools.py defines hooks that do not exist: {unknown}. Available: {sorted(HOOKS)}")
+        self.hooks = dict(hooks or {})
+
+    def _hook(self, name: str, *args):
+        """Call a team's function. Whatever goes wrong inside it is a failed tool call, not a crash."""
+        try:
+            return self.hooks[name](*args)
+        except Exception as err:  # noqa: BLE001 - team code; the agent sees the failure
+            raise ValueError(f"the design's tools.py failed in {name}: {type(err).__name__}: {err}") from None
+
+    @staticmethod
+    def _plain(dataset: Dataset) -> dict:
+        return dataset.model_dump()
 
     # --- shared ------------------------------------------------------------------------
     def _cap(self, text: str) -> str:
@@ -135,9 +162,19 @@ class Toolbox:
     # --- the four tools --------------------------------------------------------------------
     def search_catalog(self, inp: dict) -> str:
         s = self.settings.search
-        found = search(self.catalog, str(inp.get("query", "")), tuple(s.search_in), s.max_results, s.list_everything)
+        query = str(inp.get("query", ""))
+        if "rank" in self.hooks:
+            names = self._hook("rank", query, [self._plain(d) for d in self.catalog.datasets])
+            if not isinstance(names, list):
+                raise ValueError("the design's tools.py failed in rank: it must return a list of dataset names")
+            unique = dict.fromkeys(str(n).strip().lower() for n in names)      # keep the team's order, drop repeats
+            found = [d for d in (self.catalog.get(n) for n in unique) if d is not None][:s.max_results]
+        else:
+            found = search(self.catalog, query, tuple(s.search_in), s.max_results, s.list_everything)
         if not found:
             return "No datasets matched. Try other words."
+        if "format_search" in self.hooks:
+            return self._cap(str(self._hook("format_search", [self._plain(d) for d in found])))
         blocks = []
         for i, dataset in enumerate(found, 1):
             lines = [f"[{i}] {dataset.name}"] + [f"    {line}" for line in self._lines(dataset, s.show, s.max_columns)]
@@ -146,6 +183,8 @@ class Toolbox:
 
     def describe_dataset(self, inp: dict) -> str:
         dataset = self._dataset(inp.get("name"))
+        if "format_describe" in self.hooks:
+            return self._cap(str(self._hook("format_describe", self._plain(dataset))))
         s = self.settings.describe
         lines = [dataset.name] + self._lines(dataset, s.show, s.max_columns, s.types)
         if dataset.blocked:
@@ -170,6 +209,9 @@ class Toolbox:
         except QueryRefused as err:
             raise ValueError(str(err)) from None
         self.queried.append(result.tables)
+        if "format_query" in self.hooks:
+            return self._cap(str(self._hook("format_query", list(result.columns), [list(r) for r in result.rows],
+                                            result.truncated)))
         return self._cap(self._table(result, max_rows, self.settings.query.summarise))
 
     def tools(self) -> tuple[Tool, ...]:

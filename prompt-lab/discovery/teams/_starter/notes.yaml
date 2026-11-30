@@ -1,0 +1,8 @@
+# Your notes on datasets: what the raw catalogue does not say.
+# One entry per dataset, by its exact name. For example:
+#
+# sls_ord_hdr: >-
+#   Orders: one row per order. Use this for order counts.
+#
+# A note helps only if the search looks at it and shows it (see tools.yaml).
+{}

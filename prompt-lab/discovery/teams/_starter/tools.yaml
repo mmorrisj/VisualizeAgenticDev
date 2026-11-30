@@ -1,0 +1,27 @@
+# Your team's tool settings. These are the defaults: change them and see what happens.
+# Check your design with:  prompt-lab discovery check --team <your team>
+
+search:
+  # Which text the search looks at. Your notes are searched only if "note" is listed.
+  search_in: [name, note, description, columns]
+  # How many datasets one search returns. More is not better: every result is re-sent on every later request.
+  max_results: 5
+  # What each result shows the agent: any of description, note, rows, columns.
+  show: [description, note]
+  max_columns: 8
+
+describe:
+  show: [description, note, rows, columns]
+  max_columns: 60
+  types: true
+
+query:
+  # Rows returned by a query (the course limit is in config.yaml).
+  max_rows: 20
+  # true: show the first few rows and a count instead of every row.
+  summarise: false
+
+sample:
+  # Example rows from a dataset. Only works if the instructor has turned sample rows on.
+  enabled: false
+  rows: 3

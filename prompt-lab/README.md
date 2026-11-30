@@ -198,15 +198,38 @@ The app uses server-rendered pages and needs no JavaScript; progress pages refre
 
 **Command checks run on the server.** They use a temporary directory, a scrubbed environment and a 30-second timeout, but they are not sandboxed, so they are off unless you turn them on.
 
-## The Dataset Discovery Challenge (in progress)
+## The Dataset Discovery Challenge
 
 An advanced course exercise built on this engine: teams design the catalogue tools and notes that let an agent find the right data among about 200 datasets. The design is in [`../docs/DATASET_DISCOVERY_SPEC.md`](../docs/DATASET_DISCOVERY_SPEC.md).
 
-**Built so far: phase D1,** the engine. There are no commands yet (phase D2); the tests in `tests/test_discovery.py` show it working end to end on the mock model.
+**Built so far: phases D1 and D2.** The exercise runs end to end on the synthetic catalogue and the mock model. Still to come (D3): the leaderboard page, an instructor guide, and the adapter for a real Postgres catalogue.
 
-- `promptlab/discovery/`: the catalogue, keyword search, the four tools with their hard limits, the read-only database guard, one session through `mini-harness`, and scoring a session.
-- `discovery/synthetic/`: a generated catalogue of 200 small tables with planted traps, and eight questions whose answers are computed from the data. Regenerate with `promptlab.discovery.synthetic.write_files`; a test fails if the committed files drift from the generator.
-- `discovery/baseline/` and `discovery/reference/`: the naive design for the opening demonstration, and a good one for instructors.
+```bash
+python -m promptlab.cli discovery baseline                 # the opening demonstration: the naive design runs out of budget
+python -m promptlab.cli discovery new --team blue          # creates discovery/teams/blue/ from the starter
+python -m promptlab.cli discovery check --team blue        # is the design valid, and inside the course limits?
+python -m promptlab.cli discovery run --team blue          # the practice questions, then the score
+python -m promptlab.cli discovery log --team blue --question p2 [--results]
+python -m promptlab.cli discovery run --team blue --questions heldback --out blue.json   # the scored run
+```
+
+**A team's design is a folder** under `discovery/teams/`:
+- `tools.yaml`: settings for the four tools. The starter file explains each one.
+- `notes.yaml`: the team's notes on datasets, by name. This is where most of the score comes from.
+- `tools.py` (optional): Python functions that replace the ranking or the formatting of results. The starter has a `tools.py.example`.
+
+Team folders are ignored by git, except the starter.
+
+**Scoring.** A session is correct only if the value is right, the right datasets were actually queried, and it finished within its limits. A right number from the wrong dataset is wrong. Teams rank by correct sessions, then by tokens per correct session. `run` replaces the team's earlier runs on that question set, so a score always describes one design; `score` warns if it does not.
+
+**The log reader** shows each tool call, whether it failed, and how many characters came back, then the verdict and the reason. It never prints the expected value.
+
+**For instructors:**
+- `discovery/config.yaml` sets the catalogue, the database, the question files, the model every team uses, and the limits teams cannot change. The committed file uses the synthetic catalogue. Only SQLite is supported so far.
+- `discovery/baseline/` is the naive design and `discovery/reference/` a good one. Run the reference before a session to know your timings.
+- With real data, keep the held-back question file off teams' machines until the scored run. `run --questions heldback` then says the file is not there yet.
+- `tools.py` is team-written code and runs on the machine that runs the session. It receives copies of catalogue entries and of rows the limits already allowed, and its output still passes the size limit, but it is ordinary Python: run sessions on the team's own machine, not a shared one.
+- `discovery synth` regenerates the synthetic catalogue and its questions; a test fails if the committed files drift from the generator.
 
 ## The tasks
 

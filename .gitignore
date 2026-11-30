@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+
+# Dataset discovery: teams work in their own folders; only the starter is kept.
+prompt-lab/discovery/teams/*
+!prompt-lab/discovery/teams/_starter/

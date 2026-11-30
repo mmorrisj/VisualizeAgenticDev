@@ -308,3 +308,216 @@ def test_only_the_four_tools_exist_in_a_discovery_session(world, db, store, tmp_
     assert offered == ["search_catalog", "describe_dataset", "run_query"]
     assert "DATASETS:" in backend.requests[0].system and "SQLite" in backend.requests[0].system
     assert backend.requests[0].messages[0]["content"] == world[0].heldback[4].text     # the same prompt for every team
+
+
+# === Phase D2: team folders, tools.py, the kit, team scores, the log reader, the commands ==================
+
+import json  # noqa: E402
+import shutil  # noqa: E402
+
+from promptlab import cli  # noqa: E402
+from promptlab.discovery.kit import load_kit, profile_for, run_team  # noqa: E402
+from promptlab.discovery.score import format_log, format_score, rank_key, score_team  # noqa: E402
+
+
+@pytest.fixture()
+def kit_dir(tmp_path):
+    """A private copy of discovery/, so team folders never touch the repository."""
+    target = tmp_path / "discovery"
+    shutil.copytree(DISCOVERY_DIR, target, ignore=shutil.ignore_patterns("__pycache__"))
+    return target
+
+
+@pytest.fixture()
+def kit(kit_dir):
+    return load_kit(kit_dir / "config.yaml")
+
+
+def write_team(kit, name, tools="", notes="", code=None):
+    folder = kit.new_team(name)
+    if tools:
+        (folder / "tools.yaml").write_text(tools)
+    if notes:
+        (folder / "notes.yaml").write_text(notes)
+    if code is not None:
+        (folder / "tools.py").write_text(code)
+    return folder
+
+
+# --- a team's folder -------------------------------------------------------------------------------------
+
+def test_new_team_starts_from_the_starter_and_checks_clean(kit):
+    folder = kit.new_team("red-team")
+    assert sorted(p.name for p in folder.iterdir()) == ["notes.yaml", "tools.py.example", "tools.yaml"]
+    design = kit.design("red-team")
+    assert design.notes == {} and design.hooks == {} and design.settings == ToolSettings()
+    kit.check(design)
+    for bad in ("baseline", "_x", "has space", "../up"):
+        with pytest.raises(DesignError):
+            kit.new_team(bad)
+    with pytest.raises(DesignError, match="already exists"):
+        kit.new_team("red-team")
+
+
+def test_the_starter_example_tools_py_is_valid(kit):
+    folder = kit.new_team("pythonists")
+    (folder / "tools.py.example").rename(folder / "tools.py")
+    design = kit.design("pythonists")
+    assert sorted(design.hooks) == ["format_describe", "format_query", "format_search", "rank"]
+    box = kit.check(design)
+    assert "sls_ord_hdr" not in box.search_catalog({"query": "orders"})          # no notes yet: the trap ranks
+    assert box.run_query({"sql": "SELECT COUNT(*) AS n FROM cust_dim"}) == "n\n300"
+
+
+def test_design_problems_are_reported_in_words(kit):
+    cases = {
+        "a": dict(tools="query: {max_rows: 500}"),
+        "b": dict(tools="sample: {enabled: true}"),
+        "c": dict(notes="no_such_table: hello"),
+        "d": dict(tools="search: {show: [everything]}"),
+        "e": dict(notes="- a list\n- not a mapping"),
+        "f": dict(code="def rank(:\n"),
+        "g": dict(tools="search: [unclosed"),
+    }
+    expected = {"a": "the limit is 50", "b": "turned off for this course", "c": "not in the catalogue",
+                "d": r"tools.yaml: search.show.0: Input should be", "e": "must map dataset names",
+                "f": "could not be loaded", "g": "tools.yaml is not valid YAML at line"}
+    for name, files in cases.items():
+        write_team(kit, name, **files)
+        with pytest.raises(DesignError, match=expected[name]):
+            kit.check(kit.design(name))
+    with pytest.raises(DesignError, match="no design folder"):
+        kit.design("nobody")
+
+
+def test_fingerprint_changes_with_any_file(kit):
+    folder = write_team(kit, "fp")
+    first = kit.design("fp").fingerprint
+    assert first and first == kit.design("fp").fingerprint
+    (folder / "notes.yaml").write_text("cust_dim: Customers.")
+    second = kit.design("fp").fingerprint
+    (folder / "tools.py").write_text("def rank(query, datasets):\n    return []\n")
+    assert len({first, second, kit.design("fp").fingerprint}) == 3
+
+
+# --- tools.py stays inside the limits ----------------------------------------------------------------------
+
+def test_rank_hook_replaces_ranking_but_not_the_result_cap(kit):
+    write_team(kit, "ranker", tools="search: {max_results: 2}", code=(
+        "def rank(query, datasets):\n"
+        "    return ['cust_dim', 'CUST_DIM', 'not_a_dataset', 'sls_ord_hdr', 'fin_refunds']\n"))
+    out = kit.check(kit.design("ranker")).search_catalog({"query": "anything"})
+    assert [line.split()[1] for line in out.splitlines() if line.startswith("[")] == ["cust_dim", "sls_ord_hdr"]
+
+
+def test_format_hooks_cannot_exceed_the_limits(kit):
+    write_team(kit, "loud", tools="query: {max_rows: 50}", code=(
+        "def format_search(results):\n    return 'x' * 100000\n"
+        "def format_query(columns, rows, truncated):\n    return f'{len(rows)} rows, truncated={truncated}'\n"))
+    box = kit.check(kit.design("loud"))
+    out = box.search_catalog({"query": "orders"})
+    assert len(out) <= 8000 and "[cut:" in out
+    assert box.run_query({"sql": "SELECT * FROM sls_ord_hdr"}) == "50 rows, truncated=True"   # never more than the cap
+    with pytest.raises(ValueError, match="only read queries"):
+        box.run_query({"sql": "DELETE FROM sls_ord_hdr"})
+
+
+def test_a_broken_hook_is_a_failed_tool_call_not_a_crash(kit, models, store):
+    write_team(kit, "buggy", code="def format_search(results):\n    return results[99]['name']\n")
+    design = kit.design("buggy")
+    with pytest.raises(ValueError, match="tools.py failed in format_search: IndexError"):
+        kit.check(design).search_catalog({"query": "orders"})
+    run = run_team(kit, "buggy", "practice", models["mock-new"], store, repeats=1)[0]
+    assert run.status == "ok" and run.session["tool_calls_failed"] >= 1 and not run.check_details["correct"]
+
+
+# --- running and scoring a team ---------------------------------------------------------------------------------
+
+def test_team_score_for_the_reference_design(kit, models, store):
+    runs = run_team(kit, "reference", "heldback", models["mock-new"], store)
+    score = score_team("reference", "heldback", kit.questions("heldback"), runs)
+    assert (score["correct"], score["sessions"], score["sessions_expected"]) == (10, 10, 10)
+    assert score["tokens_per_correct"] == round(score["tokens_total"] / 10) and score["one_design"]
+    assert score["hit_limit"] == 0 and score["synthetic"] and [q["correct"] for q in score["questions"]] == [2] * 5
+    assert "correct sessions     10 of 10" in format_score(score)
+
+
+def test_running_again_replaces_the_teams_earlier_runs(kit, models, store):
+    folder = write_team(kit, "iter")
+    run_team(kit, "iter", "practice", models["mock-new"], store)
+    first = score_team("iter", "practice", kit.questions("practice"), store.runs(profile=profile_for("practice"), variant="iter"))
+    assert first["correct"] == 2 and first["questions"][1]["traps"] == ["orders_export_full"]
+    shutil.copy(kit.root / "reference" / "notes.yaml", folder / "notes.yaml")
+    run_team(kit, "iter", "practice", models["mock-new"], store)
+    runs = store.runs(profile=profile_for("practice"), variant="iter")
+    second = score_team("iter", "practice", kit.questions("practice"), runs)
+    assert len(runs) == 6 and second["correct"] == 6 and second["one_design"]
+    assert rank_key(second) < rank_key(first)
+
+
+def test_score_ranks_correct_first_then_cost_and_flags_mixed_designs(kit, models, store):
+    for team in ("baseline", "reference"):
+        run_team(kit, team, "practice", models["mock-new"], store, repeats=1)
+    write_team(kit, "plain")
+    run_team(kit, "plain", "practice", models["mock-new"], store, repeats=1)
+    questions = kit.questions("practice")
+    scores = {t: score_team(t, "practice", questions, store.runs(profile=profile_for("practice"), variant=t))
+              for t in ("baseline", "reference", "plain")}
+    assert sorted(scores, key=lambda t: rank_key(scores[t])) == ["reference", "plain", "baseline"]
+    assert scores["baseline"]["hit_limit"] == 3 and scores["baseline"]["tokens_per_correct"] is None
+    mixed = store.runs(profile=profile_for("practice"), variant="reference") + \
+        store.runs(profile=profile_for("practice"), variant="plain")
+    assert not score_team("x", "practice", questions, mixed)["one_design"]
+    assert "WARNING: the design changed" in format_score(score_team("x", "practice", questions, mixed))
+
+
+def test_held_back_questions_that_are_not_here_yet_say_so(kit):
+    (kit.root / "synthetic" / "heldback.yaml").unlink()
+    with pytest.raises(DesignError, match="not on this machine yet"):
+        kit.questions("heldback")
+    with pytest.raises(DesignError, match="no question set"):
+        kit.questions("finals")
+
+
+def test_log_reader_shows_calls_sizes_and_verdict_but_not_the_answer(kit, models, store):
+    write_team(kit, "plain")
+    runs = run_team(kit, "plain", "practice", models["mock-new"], store, repeats=1)
+    p2 = next(r for r in runs if r.task == "discovery:p2")
+    text = format_log(p2)
+    assert ' 1. search_catalog {"query": "orders placed 2026"}' in text and "characters returned" in text
+    assert "datasets queried: orders_export_full" in text and "verdict: wrong: fell into a trap" in text
+    assert "114" not in text                                        # the expected value is never printed
+    assert "[1] orders_export_full" in format_log(p2, show_results=True)
+
+
+# --- the commands -------------------------------------------------------------------------------------------
+
+def test_commands_end_to_end(kit_dir, tmp_path, capsys):
+    base = ["--config", str(kit_dir / "config.yaml"), "--db", f"sqlite:///{tmp_path / 'cli.db'}"]
+
+    def run(*args):
+        code = cli.main(["discovery", *args, *base])
+        return code, capsys.readouterr().out
+
+    assert run("new", "--team", "blue")[0] == 0
+    assert "blue: ok. 0 notes" in run("check", "--team", "blue")[1]
+    assert run("score", "--team", "blue")[0] == 1                       # nothing has run yet
+    code, out = run("run", "--team", "blue")
+    assert code == 0 and "correct sessions     2 of 6" in out and "fell into a trap" in out
+    shutil.copy(kit_dir / "reference" / "notes.yaml", kit_dir / "teams" / "blue" / "notes.yaml")
+    assert "blue: ok. 14 notes" in run("check", "--team", "blue")[1]
+    out_file = tmp_path / "blue.json"
+    code, out = run("run", "--team", "blue", "--questions", "heldback", "--out", str(out_file))
+    assert code == 0 and "correct sessions     10 of 10" in out
+    saved = json.loads(out_file.read_text())
+    assert saved["kind"] == "discovery-score" and saved["team"] == "blue" and saved["correct"] == 10
+    code, out = run("log", "--team", "blue", "--questions", "heldback", "--question", "h5")
+    assert code == 0 and "ANSWER: cannot be answered" in out and "verdict: correct" in out
+    assert run("log", "--team", "blue", "--question", "zz")[0] == 1
+    code, out = run("baseline")
+    assert code == 0 and out.count("hit limit") >= 6 and "hit a limit          6" in out
+
+    (kit_dir / "teams" / "blue" / "tools.yaml").write_text("query: {max_rows: 9999}")
+    code, out = run("run", "--team", "blue")
+    assert code == 2 and "design problem" in out and "the limit is 50" in out
+    assert run("check", "--team", "ghost")[0] == 2
