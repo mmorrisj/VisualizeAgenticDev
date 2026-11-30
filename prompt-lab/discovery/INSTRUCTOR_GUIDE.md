@@ -85,7 +85,7 @@ python -m promptlab.cli discovery export-catalog --config discovery/course.yaml 
 It lists every table and materialized view with its columns, its comment if it has one, and a row count. Review it:
 
 - **Leave descriptions thin.** Improving them is the teams' job. Do not tidy the catalogue.
-- **Mark anything that must never be queried** with `blocked: true`. It stays in the catalogue as a distractor.
+- **Mark anything that must never be queried** by changing its `blocked: false` to `blocked: true`. It stays in the catalogue as a distractor. Do this for every table the role has no grant on, or the doctor will report it.
 - **Datasets should be tables or materialized views.** A plain view is reported as the tables underneath it, which confuses scoring. If a question needs a view, name its base tables as the acceptable datasets.
 
 Point `catalog:` in your config at the file.

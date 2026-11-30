@@ -1,5 +1,11 @@
 {% extends "base.html" %}
-{% block head %}<meta http-equiv="refresh" content="10">{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="10">
+<style>
+  main { max-width: 1400px; }
+  .wide { overflow-x: auto; }
+  .trap { font-size: 0.82rem; overflow-wrap: anywhere; }
+  .tag { white-space: nowrap; }
+</style>{% endblock %}
 {% block title %}Discovery leaderboard · Prompt Lab{% endblock %}
 {% block main %}
 <h1>Dataset discovery: the {{ questions }} questions</h1>
@@ -7,6 +13,7 @@
    This page refreshes every 10 seconds.</p>
 <p>{% for name in sets %}{% if name == questions %}<strong>{{ name }}</strong>{% else %}<a href="/discovery?questions={{ name }}">{{ name }}</a>{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
 {% if not rows %}<p class="note">No team has submitted a score for these questions yet.</p>{% else %}
+<div class="wide" tabindex="0" role="region" aria-label="Leaderboard table">
 <table>
   <caption class="muted">Each question shows correct sessions out of sessions run; a named dataset is the trap that team fell into.</caption>
   <thead><tr>
@@ -27,11 +34,12 @@
     <td>{{ row.failed_tool_calls }}</td>
     <td>{{ row.hit_limit }}</td>
     {% for id in question_ids %}{% set q = (row.questions | selectattr("id", "equalto", id) | list | first) %}
-    <td>{% if q %}{{ q.correct }}/{{ q.sessions }}{% if q.traps %}<br><span class="muted">{{ q.traps | join(", ") }}</span>{% endif %}{% else %}-{% endif %}</td>
+    <td>{% if q %}{{ q.correct }}/{{ q.sessions }}{% if q.traps %}<br><span class="muted trap">{{ q.traps | join(", ") }}</span>{% endif %}{% else %}-{% endif %}</td>
     {% endfor %}
   </tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% endif %}
 {% endblock %}

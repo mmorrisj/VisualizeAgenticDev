@@ -57,7 +57,9 @@ def run_checks(kit: Kit) -> list[Check]:
         except QueryRefused as err:
             missing.append(f"{dataset.name} ({err})")
     checks.append(Check(f"all {len(open_datasets)} datasets in the catalogue can be queried", not missing,
-                        "; ".join(missing[:5]) + (f"; and {len(missing) - 5} more" if len(missing) > 5 else "")))
+                        "; ".join(missing[:5]) + (f"; and {len(missing) - 5} more" if len(missing) > 5 else "")
+                        + ". For each: grant the role SELECT on it, set blocked: true on it in the catalogue, "
+                          "or remove it from the catalogue if it no longer exists."))
     if not open_datasets:
         return checks
     probe = open_datasets[0].name
