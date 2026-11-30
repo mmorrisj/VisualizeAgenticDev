@@ -8,6 +8,7 @@ database, which questions, which limits. Teams' designs are folders under discov
 
 from __future__ import annotations
 
+import os
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -33,8 +34,10 @@ STARTER = "_starter"
 
 
 class DatabaseConfig(BaseModel):
-    kind: Literal["synthetic", "sqlite"] = "synthetic"
+    kind: Literal["synthetic", "sqlite", "postgres"] = "synthetic"
     path: str = ""                       # sqlite: the file, relative to the config file
+    url_env: str = "DISCOVERY_DATABASE_URL"   # postgres: the environment variable holding the connection URL
+    schema_name: str = Field(default="public", alias="schema")   # postgres: the schema the datasets are in
 
 
 class LimitsConfig(BaseModel):
@@ -71,6 +74,16 @@ class Kit:
     @property
     def database(self):
         if self._database is None:
+            if self.config.database.kind == "postgres":
+                from .database_postgres import PostgresDatabase
+                url = os.environ.get(self.config.database.url_env, "")
+                if not url:
+                    raise DesignError(f"set {self.config.database.url_env} to the database's connection URL "
+                                      "(a read-only role; never put the URL in a file here)")
+                self._database = PostgresDatabase(url, blocked=self.catalog.blocked(),
+                                                  timeout_s=self.hard_limits.statement_timeout_s,
+                                                  schema=self.config.database.schema_name)
+                return self._database
             if self.config.database.kind == "synthetic":
                 path = LAB_ROOT / "data" / "discovery-synthetic.db"
                 if not path.is_file():

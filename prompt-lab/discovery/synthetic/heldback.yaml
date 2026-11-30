@@ -102,4 +102,4 @@ questions:
     - query: 0
       right: null
       trap: ops_turnaround_times
-    trap_sql: SELECT ROUND(AVG(avg_days), 1) FROM ops_turnaround_times WHERE month = '2026-09'
+    trap_sql: SELECT ROUND(CAST(AVG(avg_days) AS NUMERIC), 1) FROM ops_turnaround_times WHERE month = '2026-09'

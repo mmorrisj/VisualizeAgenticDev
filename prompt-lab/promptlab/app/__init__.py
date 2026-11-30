@@ -28,6 +28,7 @@ from markupsafe import Markup
 from .. import assess, byot, classkit
 from ..config import load_models
 from ..custom_checks import CustomCheck
+from ..discovery.score import SubmittedScore, leaderboard
 from ..profiles import load_profile
 from ..replay import Recorded
 from ..runner import OWN
@@ -170,13 +171,40 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 or not isinstance(doc.get("runs"), list):
             raise HTTPException(400, "not a class results file (format 1)")
         store.add(Collected(student=str(doc.get("student", ""))[:64], document=doc))
-        return {"ok": True, "collected": len(store.all(Collected))}
+        return {"ok": True, "collected": sum(c.document.get("kind") == "class" for c in store.all(Collected))}
+
+    # --- the dataset discovery challenge's leaderboard ------------------------------------------------
+    @app.post("/discovery/submit")
+    async def discovery_submit(request: Request):
+        if not settings.collector:
+            raise HTTPException(404)
+        try:
+            score = SubmittedScore.model_validate(await request.json())
+        except ValueError:
+            raise HTTPException(400, "send a score file written by `prompt-lab discovery score --out`") from None
+        store.add(Collected(student=score.team, document=score.model_dump()))
+        return {"ok": True, "team": score.team, "question_set": score.question_set}
+
+    @app.get("/discovery", response_class=HTMLResponse)
+    def discovery_board(request: Request, questions: str = "heldback"):
+        if not settings.collector:
+            raise HTTPException(404)
+        latest = {}                                   # a team's newest submission for this question set wins
+        for item in store.all(Collected):
+            doc = item.document
+            if doc.get("kind") == "discovery-score" and doc.get("question_set") == questions:
+                latest[doc["team"]] = doc
+        sets = sorted({c.document.get("question_set") for c in store.all(Collected)
+                       if c.document.get("kind") == "discovery-score"} | {"heldback", "practice"})
+        rows = leaderboard(list(latest.values()))
+        ids = list(dict.fromkeys(q["id"] for row in rows for q in row["questions"]))
+        return page(request, "discovery_board.html", rows=rows, question_ids=ids, questions=questions, sets=sets)
 
     @app.get("/projector", response_class=HTMLResponse)
     def projector(request: Request):
         if not settings.collector:
             raise HTTPException(404)
-        docs = [c.document for c in store.all(Collected)]
+        docs = [c.document for c in store.all(Collected) if c.document.get("kind") == "class"]
         runs = [r for d in docs for r in d.get("runs", []) if r.get("mode") == "one-shot"]
         charts = {}
         for task in profile.task_list():

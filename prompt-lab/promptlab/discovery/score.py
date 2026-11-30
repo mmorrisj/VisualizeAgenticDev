@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import json
 import statistics
+from typing import Literal
+
+from pydantic import BaseModel, Field
 
 from ..store import Run
 from .questions import Question
@@ -63,6 +66,46 @@ def score_team(team: str, question_set: str, questions: list[Question], runs: li
         "one_design": len(fingerprints) <= 1,
         "questions": per_question,
     }
+
+
+class SubmittedQuestion(BaseModel):
+    id: str = Field(max_length=32)
+    kind: str = Field(max_length=32)
+    sessions: int = Field(ge=0, le=100)
+    correct: int = Field(ge=0, le=100)
+    traps: list[str] = Field(default=[], max_length=10)
+
+
+class SubmittedScore(BaseModel):
+    """What the leaderboard accepts: counts and names only. Outcome texts and anything else are dropped,
+    so nothing from a team's data or session can reach the shared page."""
+
+    format: Literal[1]
+    kind: Literal["discovery-score"]
+    team: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+    question_set: str = Field(max_length=32, pattern=r"^[A-Za-z0-9_-]+$")
+    synthetic: bool = False
+    sessions: int = Field(ge=0, le=1000)
+    sessions_expected: int = Field(ge=0, le=1000)
+    correct: int = Field(ge=0, le=1000)
+    tokens_per_correct: int | None = Field(default=None, ge=0)
+    requests_per_session: float | None = Field(default=None, ge=0)
+    failed_tool_calls: int = Field(default=0, ge=0)
+    hit_limit: int = Field(default=0, ge=0)
+    errors: int = Field(default=0, ge=0)
+    one_design: bool = True
+    questions: list[SubmittedQuestion] = Field(default=[], max_length=50)
+
+
+def leaderboard(scores: list[dict]) -> list[dict]:
+    """Ranked rows, best first. Teams with the same score share a place."""
+    ranked = sorted(scores, key=rank_key)
+    rows, place = [], 0
+    for i, score in enumerate(ranked):
+        if i == 0 or rank_key(score) != rank_key(ranked[i - 1]):
+            place = i + 1
+        rows.append({**score, "place": place})
+    return rows
 
 
 def rank_key(score: dict) -> tuple:

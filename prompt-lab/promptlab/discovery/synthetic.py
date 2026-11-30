@@ -60,6 +60,26 @@ class Synthetic:
         return path
 
 
+def load_into(url: str, synthetic: "Synthetic", schema: str | None = None) -> None:
+    """Create the synthetic tables in any SQLAlchemy database, replacing ones with the same names.
+
+    For trying the exercise on PostgreSQL before pointing it at real data, and for the tests.
+    """
+    from sqlalchemy import create_engine, text
+
+    engine = create_engine(url)
+    prefix = f'"{schema}".' if schema else ""
+    with engine.begin() as conn:
+        for t in synthetic.tables:
+            conn.execute(text(f'DROP TABLE IF EXISTS {prefix}"{t.name}"'))
+            conn.execute(text(f'CREATE TABLE {prefix}"{t.name}" ('
+                              + ", ".join(f'"{c}" {kind}' for c, kind in t.columns) + ")"))
+            names = [c for c, _ in t.columns]
+            conn.execute(text(f'INSERT INTO {prefix}"{t.name}" VALUES (' + ", ".join(f":{n}" for n in names) + ")"),
+                         [dict(zip(names, row)) for row in t.rows])
+    engine.dispose()
+
+
 def _load(db: sqlite3.Connection, tables: list[Table]) -> None:
     for t in tables:
         db.execute(f'CREATE TABLE "{t.name}" (' + ", ".join(f'"{c}" {kind}' for c, kind in t.columns) + ")")
@@ -239,7 +259,8 @@ def _questions(db: sqlite3.Connection) -> tuple[list[Question], list[Question]]:
     h3_trap = "SELECT units FROM stock_levels_monthly WHERE sku = 'SKU-104' AND warehouse = 'Leeds' AND month = '2026-09'"
     h4_trap = ("SELECT COUNT(*) FROM support_tickets t JOIN products_old_pricelist p ON p.product_id = t.product_id "
                "WHERE t.priority = 'urgent' AND t.opened_at >= '2026-01-01' AND p.category = 'hardware'")
-    h5_trap = "SELECT ROUND(AVG(avg_days), 1) FROM ops_turnaround_times WHERE month = '2026-09'"
+    # The cast keeps this valid on PostgreSQL, where ROUND(double precision, integer) does not exist.
+    h5_trap = "SELECT ROUND(CAST(AVG(avg_days) AS NUMERIC), 1) FROM ops_turnaround_times WHERE month = '2026-09'"
 
     practice = [
         question("p1", "straightforward", "How many support tickets were opened with urgent priority in August 2026?",

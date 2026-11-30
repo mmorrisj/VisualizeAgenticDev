@@ -9,7 +9,8 @@
     prompt-lab summary                      scores and tokens from the database
     prompt-lab serve [--host H] [--port P]  the app: class kit, bring your own test, collector
     prompt-lab byot summary|purge           part C: verdict counts for instructors; delete expired tests
-    prompt-lab discovery new|check|run|score|log|baseline|synth   the dataset discovery challenge
+    prompt-lab discovery new|check|run|score|log|submit|baseline   the dataset discovery challenge (teams)
+    prompt-lab discovery doctor|export-catalog|synth                the same, for instructors
     prompt-lab variants --model M [--task T] generate the AI-assisted prompt variants
     prompt-lab study run|judge|sample|export --profile P
 """
@@ -141,6 +142,37 @@ def cmd_discovery(args) -> int:
         return 0
     try:
         kit = load_kit(args.config)
+        if args.action == "doctor":
+            from .discovery.doctor import run_checks
+            checks = run_checks(kit)
+            for check in checks:
+                print(f"{'ok  ' if check.ok else 'FAIL'} {check.name}" + (f"\n       {check.detail}" if check.detail and not check.ok else ""))
+            failed = sum(not c.ok for c in checks)
+            print(f"\ndoctor: {'all ' + str(len(checks)) + ' checks passed' if not failed else str(failed) + ' problem(s)'}")
+            return 1 if failed else 0
+        if args.action == "export-catalog":
+            import os
+
+            import yaml
+
+            from .discovery.export import export_catalog
+            config = kit.config.database
+            if config.kind != "postgres":
+                print("export-catalog reads a PostgreSQL database: set database.kind to postgres in the config")
+                return 2
+            url = os.environ.get(config.url_env, "")
+            if not url:
+                print(f"set {config.url_env} to the database's connection URL")
+                return 2
+            if url.startswith(("postgresql://", "postgres://")):
+                url = "postgresql+psycopg://" + url.split("://", 1)[1]
+            catalog = export_catalog(url, config.schema_name, counts=args.counts)
+            target = Path(args.out or "catalog.yaml")
+            target.write_text(yaml.safe_dump(catalog.model_dump(exclude={"datasets": {"__all__": {"note"}}}),
+                                             sort_keys=False, allow_unicode=True, width=110), encoding="utf-8")
+            print(f"wrote {target}: {len(catalog.datasets)} datasets. Review it, mark any that must never be "
+                  "queried as blocked: true, then point config.yaml at it.")
+            return 0
         team = "baseline" if args.action == "baseline" else args.team
         if not team:
             print("say which design: --team NAME (or baseline, reference)")
@@ -180,6 +212,21 @@ def cmd_discovery(args) -> int:
             print(format_log(wanted[0], show_results=args.results))
             return 0
         score = score_team(design.name, args.questions, kit.questions(args.questions), runs)
+        if args.action == "submit":
+            import httpx
+
+            from .discovery.score import SubmittedScore
+            if not args.to:
+                print("say where the leaderboard is: --to http://HOST:PORT")
+                return 2
+            body = SubmittedScore.model_validate(score).model_dump()      # counts and names only
+            try:
+                httpx.post(args.to.rstrip("/") + "/discovery/submit", json=body, timeout=20).raise_for_status()
+            except httpx.HTTPError as err:
+                print(f"not submitted: {err}")
+                return 1
+            print(f"submitted {design.name}: {score['correct']} of {score['sessions']} correct on the {args.questions} questions")
+            return 0
         print(format_score(score))
         if args.out:
             Path(args.out).write_text(json.dumps(score, indent=2) + "\n", encoding="utf-8")
@@ -283,7 +330,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("action", choices=["summary", "purge"])
     p.set_defaults(func=cmd_byot)
     p = sub.add_parser("discovery", parents=[common], help="the dataset discovery challenge")
-    p.add_argument("action", choices=["new", "check", "run", "score", "log", "baseline", "synth"])
+    p.add_argument("action", choices=["new", "check", "run", "score", "log", "submit", "baseline",
+                                      "doctor", "export-catalog", "synth"])
+    p.add_argument("--to", help="submit: the leaderboard's address, e.g. http://instructor-host:8000")
+    p.add_argument("--counts", action="store_true", help="export-catalog: count rows exactly (slow on large tables)")
     p.add_argument("--team", help="a folder under discovery/teams/, or baseline, or reference")
     p.add_argument("--questions", default="practice", help="question set: practice (default) or heldback")
     p.add_argument("--model", help="default: the model in discovery/config.yaml")
@@ -291,7 +341,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--question", help="log: the question id, e.g. p2")
     p.add_argument("--repeat", type=int, default=1, help="log: which run of that question")
     p.add_argument("--results", action="store_true", help="log: also show what each tool returned")
-    p.add_argument("--out", help="score: also write the score as JSON, for the leaderboard")
+    p.add_argument("--out", help="score: also write the score as JSON; export-catalog: the file to write")
     p.add_argument("--config", type=Path, help="default: discovery/config.yaml")
     p.set_defaults(func=cmd_discovery)
     p = sub.add_parser("variants", parents=[common])

@@ -13,9 +13,10 @@ the SQL text:
 The authorizer also reports which tables a query really read, so the scorer
 knows which datasets a session used without parsing SQL.
 
-A real estate on Postgres needs its own class with the same interface: a
-read-only role, `statement_timeout`, and grants instead of the authorizer
-(phase D3).
+The database's own catalogue (sqlite_master here) may not be read either: the
+team's tools are the only way to discover datasets, or a design would not matter.
+
+PostgreSQL has its own class with the same interface, in database_postgres.py.
 """
 
 from __future__ import annotations
@@ -26,6 +27,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 READS = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE}
+
+
+SYSTEM_REFUSAL = "the database's own catalogue may not be queried; use the catalogue tools to find datasets"
 
 
 class QueryRefused(Exception):
@@ -66,7 +70,10 @@ class SQLiteDatabase:
                 if table in self.blocked:
                     refused.append(f"the dataset {arg1} may not be queried")
                     return sqlite3.SQLITE_DENY
-                if not table.startswith("sqlite_") and table not in tables:
+                if table.startswith("sqlite_"):
+                    refused.append(SYSTEM_REFUSAL)
+                    return sqlite3.SQLITE_DENY
+                if table not in tables:
                     tables.append(table)
             return sqlite3.SQLITE_OK
 

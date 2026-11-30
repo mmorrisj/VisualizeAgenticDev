@@ -521,3 +521,271 @@ def test_commands_end_to_end(kit_dir, tmp_path, capsys):
     code, out = run("run", "--team", "blue")
     assert code == 2 and "design problem" in out and "the limit is 50" in out
     assert run("check", "--team", "ghost")[0] == 2
+
+
+# === Phase D3: the leaderboard, the doctor, catalogue export, PostgreSQL ====================================
+
+import os  # noqa: E402
+import sys  # noqa: E402
+import threading  # noqa: E402
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+import promptlab.harness_adapter as adapter  # noqa: E402
+from promptlab.app import create_app  # noqa: E402
+from promptlab.app.settings import Settings  # noqa: E402
+from promptlab.discovery.database_postgres import plan_relations  # noqa: E402
+from promptlab.discovery.doctor import run_checks  # noqa: E402
+from promptlab.discovery.export import export_catalog  # noqa: E402
+from promptlab.discovery.score import SubmittedScore, leaderboard  # noqa: E402
+
+
+def test_mini_harness_loads_safely_from_parallel_sessions(monkeypatch):
+    """Sessions start in parallel. Loading used to race on a temporary module and crash one of them."""
+    monkeypatch.setattr(adapter, "_MINI_HARNESS", None)
+    barrier, errors, loaded = threading.Barrier(8), [], []
+
+    def load():
+        try:
+            barrier.wait(timeout=10)
+            loaded.append(adapter.load_mini_harness())
+        except Exception as err:  # noqa: BLE001
+            errors.append(err)
+
+    threads = [threading.Thread(target=load) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors and len({id(m) for m in loaded}) == 1 and "backends" not in sys.modules
+
+
+def test_the_databases_own_catalogue_cannot_be_read(db):
+    """Otherwise an agent could list every table with SQL and a team's search design would not matter."""
+    for sql in ("SELECT name FROM sqlite_master", "SELECT COUNT(*) FROM sqlite_schema",
+                "SELECT c.cust_id FROM cust_dim c WHERE EXISTS (SELECT 1 FROM sqlite_master)"):
+        with pytest.raises(QueryRefused, match="own catalogue"):
+            db.query(sql, 5)
+
+
+# --- the doctor ------------------------------------------------------------------------------------------------
+
+def test_doctor_passes_on_the_synthetic_setup(kit):
+    checks = run_checks(kit)
+    assert len(checks) >= 20 and all(c.ok for c in checks), [c for c in checks if not c.ok]
+    names = " | ".join(c.name for c in checks)
+    for expected in ("deletes are refused", "own catalogue cannot be read", "stopped by the time limit",
+                     "stop at 50 rows", "h3: the verification query still gives the recorded answer"):
+        assert expected in names
+
+
+def test_doctor_finds_what_an_instructor_needs_to_know(kit_dir):
+    import yaml
+    catalog = yaml.safe_load((kit_dir / "synthetic" / "catalog.yaml").read_text())
+    catalog["datasets"].append({"name": "renamed_last_week", "columns": [{"name": "id", "type": "INTEGER"}]})
+    next(d for d in catalog["datasets"] if d["name"] == "helpdesk_legacy")["blocked"] = True
+    (kit_dir / "synthetic" / "catalog.yaml").write_text(yaml.safe_dump(catalog))
+    questions = yaml.safe_load((kit_dir / "synthetic" / "practice.yaml").read_text())
+    questions["questions"][0]["answer"] = 7.0                       # the data "changed" since it was recorded
+    questions["questions"][1]["datasets"] = [["orders_export_full"]]  # the wrong dataset recorded as right
+    (kit_dir / "synthetic" / "practice.yaml").write_text(yaml.safe_dump(questions))
+    (kit_dir / "synthetic" / "heldback.yaml").unlink()
+
+    failed = {c.name: c.detail for c in run_checks(load_kit(kit_dir / "config.yaml")) if not c.ok}
+    assert "renamed_last_week" in failed["all 200 datasets in the catalogue can be queried"]
+    assert "changed since the answer was recorded" in failed["p1: the verification query still gives the recorded answer"]
+    assert "sls_ord_hdr" in failed["p2: the query reads an acceptable set of datasets"]
+    assert "not on this machine yet" in failed["heldback questions are available"]
+    assert len(failed) == 4
+    passed = [c.name for c in run_checks(load_kit(kit_dir / "config.yaml")) if c.ok]
+    assert "blocked dataset helpdesk_legacy is refused" in passed
+
+
+# --- catalogue export -----------------------------------------------------------------------------------------
+
+def test_export_catalog_from_database_metadata(world):
+    exported = export_catalog(f"sqlite:///{world[1]}", counts=True)
+    assert exported.names() == world[0].catalog.names()
+    orders = exported.get("sls_ord_hdr")
+    assert orders.rows == 900 and [c.name for c in orders.columns][:2] == ["ord_id", "cust_id"]
+    assert orders.description == "" and not orders.blocked           # descriptions and blocking are added by hand
+
+
+def test_plan_relations_reads_nested_plans():
+    plan = [{"Plan": {"Node Type": "Hash Join", "Plans": [
+        {"Node Type": "Seq Scan", "Relation Name": "orders", "Schema": "public"},
+        {"Node Type": "Hash", "Plans": [{"Node Type": "Index Scan", "Relation Name": "pg_class", "Schema": "pg_catalog"},
+                                        {"Node Type": "Seq Scan", "Relation Name": "orders", "Schema": "public"}]}]}}]
+    assert plan_relations(plan) == [("public", "orders"), ("pg_catalog", "pg_class")]
+    assert plan_relations('[{"Plan": {"Node Type": "Result"}}]') == []
+
+
+# --- the leaderboard ------------------------------------------------------------------------------------------
+
+def score_doc(team, correct, cost, **extra):
+    return {"format": 1, "kind": "discovery-score", "team": team, "question_set": "heldback", "sessions": 10,
+            "sessions_expected": 10, "correct": correct, "tokens_per_correct": cost,
+            "questions": [{"id": "h1", "kind": "straightforward", "sessions": 2, "correct": 2, "traps": []}], **extra}
+
+
+@pytest.fixture()
+def board(tmp_path):
+    settings = Settings(db_url=f"sqlite:///{tmp_path / 'app.db'}", class_profile="class-mock", judge="mock-judge",
+                        byot_models=["mock-old", "mock-new"], inline_jobs=True, collector=True)
+    with TestClient(create_app(settings)) as client:
+        yield client
+
+
+def test_leaderboard_ranks_and_shares_places():
+    rows = leaderboard([score_doc("c", 6, 900), score_doc("a", 8, 5000), score_doc("b", 8, 3000),
+                        score_doc("d", 6, 900), score_doc("e", 0, None)])
+    assert [(r["team"], r["place"]) for r in rows] == [("b", 1), ("a", 2), ("c", 3), ("d", 3), ("e", 5)]
+
+
+def test_submitted_scores_carry_counts_and_names_only():
+    doc = score_doc("blue", 7, 4000, design_fingerprints=["abc"], tokens_total=28000)
+    doc["questions"][0]["outcomes"] = ["fell into a trap: SELECT secret FROM payroll"]
+    kept = SubmittedScore.model_validate(doc).model_dump()
+    assert "outcomes" not in kept["questions"][0] and "design_fingerprints" not in kept and "secret" not in str(kept)
+    for bad in ({**doc, "team": "<script>"}, {**doc, "kind": "class"}, {**doc, "correct": -1}, {**doc, "team": "x" * 65}):
+        with pytest.raises(ValueError):
+            SubmittedScore.model_validate(bad)
+
+
+def test_leaderboard_page(board):
+    assert "No team has submitted" in board.get("/discovery").text
+    for doc in (score_doc("blue", 6, 4000), score_doc("red", 9, 7000), score_doc("blue", 9, 5000),
+                {**score_doc("green", 3, 100), "question_set": "practice"}):
+        assert board.post("/discovery/submit", json=doc).status_code == 200
+    page = board.get("/discovery").text
+    assert page.index(">blue") < page.index(">red") and "9 of 10" in page and "6 of 10" not in page   # blue's newest wins
+    assert "green" not in page and "green" in board.get("/discovery?questions=practice").text
+    assert board.post("/discovery/submit", json={"kind": "discovery-score"}).status_code == 400
+    assert board.post("/discovery/submit", content=b"nope", headers={"content-type": "application/json"}).status_code == 400
+    assert "0 results files so far" in board.get("/projector").text   # scores do not leak into the class chart
+
+
+def test_leaderboard_is_off_without_the_collector(tmp_path):
+    settings = Settings(db_url=f"sqlite:///{tmp_path / 'app.db'}", class_profile="class-mock", inline_jobs=True)
+    with TestClient(create_app(settings)) as client:
+        assert client.get("/discovery").status_code == 404
+        assert client.post("/discovery/submit", json=score_doc("a", 1, 1)).status_code == 404
+
+
+def test_a_whole_mock_session_from_baseline_to_leaderboard(kit_dir, tmp_path, board, monkeypatch, capsys):
+    """Spec section 7 on the mock model: the baseline, three teams, the scored run, the leaderboard."""
+    import httpx
+
+    def post(url, json=None, timeout=None):
+        response = board.post("/" + url.split("/", 3)[3], json=json)      # the same path, on the test app
+        return httpx.Response(response.status_code, request=httpx.Request("POST", url), json=response.json())
+
+    monkeypatch.setattr(httpx, "post", post)
+    base = ["--config", str(kit_dir / "config.yaml"), "--db", f"sqlite:///{tmp_path / 'room.db'}"]
+
+    def run(*args):
+        code = cli.main(["discovery", *args, *base])
+        return code, capsys.readouterr().out
+
+    assert run("doctor")[0] == 0
+    assert "hit a limit          6" in run("baseline")[1]
+    for team in ("notes-team", "settings-team", "untouched"):
+        assert run("new", "--team", team)[0] == 0
+    shutil.copy(kit_dir / "reference" / "notes.yaml", kit_dir / "teams" / "notes-team" / "notes.yaml")
+    (kit_dir / "teams" / "settings-team" / "tools.yaml").write_text(
+        "search: {max_results: 3, show: [description, rows, columns]}\nquery: {max_rows: 5}\n")
+    for team in ("notes-team", "settings-team", "untouched", "baseline"):
+        assert run("run", "--team", team, "--questions", "heldback")[0] == 0
+        code, out = run("submit", "--team", team, "--questions", "heldback", "--to", "http://instructor:8000")
+        assert code == 0 and f"submitted {team}" in out
+    assert run("submit", "--team", "untouched", "--questions", "heldback")[0] == 2      # no address given
+
+    page = board.get("/discovery").text
+    order = sorted(("notes-team", "settings-team", "untouched", "baseline"), key=lambda t: page.index(f">{t}"))
+    assert order[0] == "notes-team" and order[-1] == "baseline"       # notes win; settings alone do not (E2)
+    assert "10 of 10" in page and "customers_billing" in page and "mock model" in page
+
+
+# --- PostgreSQL: runs when a test server is given -----------------------------------------------------------------
+
+POSTGRES = os.environ.get("DISCOVERY_TEST_POSTGRES_URL", "")
+needs_postgres = pytest.mark.skipif(not POSTGRES, reason="set DISCOVERY_TEST_POSTGRES_URL (an admin URL) to run")
+
+
+@pytest.fixture(scope="module")
+def pg_reader(world):
+    """The synthetic tables in PostgreSQL, and the URL of a role that can only read them."""
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.engine import make_url
+    admin = POSTGRES.replace("postgresql://", "postgresql+psycopg://", 1)
+    synthetic.load_into(admin, world[0])
+    engine = create_engine(admin)
+    with engine.begin() as conn:
+        conn.execute(text("DROP OWNED BY discovery_reader")) if conn.execute(
+            text("SELECT 1 FROM pg_roles WHERE rolname = 'discovery_reader'")).scalar() else None
+        conn.execute(text("DROP ROLE IF EXISTS discovery_reader"))
+        conn.execute(text("CREATE ROLE discovery_reader LOGIN PASSWORD 'reader'"))
+        conn.execute(text("GRANT SELECT ON ALL TABLES IN SCHEMA public TO discovery_reader"))
+        conn.execute(text("REVOKE ALL ON customers_2023_snapshot FROM discovery_reader"))
+    engine.dispose()
+    return make_url(admin).set(username="discovery_reader", password="reader").render_as_string(hide_password=False)
+
+
+@needs_postgres
+def test_postgres_limits(world, pg_reader):
+    from promptlab.discovery.database_postgres import PostgresDatabase
+    db = PostgresDatabase(pg_reader, blocked={"customers_billing"}, timeout_s=1)
+    assert db.role_problems() == []
+    for q in world[0].practice + world[0].heldback:
+        if q.answer is not None:
+            assert float(db.query(q.verify_sql, 1).rows[0][0]) == q.answer
+    assert db.query(world[0].practice[2].verify_sql, 1).tables == ["cust_dim", "sls_ord_hdr"]
+    capped = db.query("SELECT * FROM sls_ord_hdr", 50)
+    assert len(capped.rows) == 50 and capped.truncated
+    refused = {
+        "DELETE FROM fin_refunds WHERE 1 = 0": "may only read",
+        "INSERT INTO fin_refunds VALUES (1, 1, 1, 'x') RETURNING 1": "may only read",
+        "CREATE TABLE x (a int)": "SQL error",
+        "SELECT 1; SELECT 2": "one statement",
+        "SELECT pg_sleep(5)": "ran longer than",
+        "SELECT COUNT(*) FROM customers_billing": "may not be queried",
+        "WITH x AS (SELECT * FROM customers_billing) SELECT COUNT(*) FROM x": "may not be queried",
+        "SELECT COUNT(*) FROM cust_dim c JOIN customers_billing b ON b.customer_id = c.cust_id": "may not be queried",
+        "SELECT COUNT(*) FROM customers_2023_snapshot": "may only read",       # no grant: the role is the boundary
+        "SELECT table_name FROM information_schema.tables": "own catalogue",
+        "SELECT relname FROM pg_class": "own catalogue",
+        "SELECT set_config('transaction_read_only', 'off', true)": "SQL error",
+        "SELECT nope FROM cust_dim": "SQL error",
+    }
+    for sql, message in refused.items():
+        with pytest.raises(QueryRefused, match=message):
+            db.query(sql, 10)
+    assert float(db.query("SELECT COUNT(*) FROM fin_refunds", 1).rows[0][0]) == 180     # nothing was changed
+
+
+@needs_postgres
+def test_postgres_superuser_is_reported(world, pg_reader):
+    from promptlab.discovery.database_postgres import PostgresDatabase
+    problems = PostgresDatabase(POSTGRES).role_problems()
+    assert any("superuser" in p for p in problems)
+
+
+@needs_postgres
+def test_postgres_end_to_end(kit_dir, pg_reader, models, store, monkeypatch):
+    import yaml
+    config = yaml.safe_load((kit_dir / "config.yaml").read_text())
+    config["database"] = {"kind": "postgres", "schema": "public"}
+    (kit_dir / "config.yaml").write_text(yaml.safe_dump(config))
+    monkeypatch.delenv("DISCOVERY_DATABASE_URL", raising=False)
+    with pytest.raises(DesignError, match="set DISCOVERY_DATABASE_URL"):
+        load_kit(kit_dir / "config.yaml").database
+    monkeypatch.setenv("DISCOVERY_DATABASE_URL", pg_reader)
+    kit = load_kit(kit_dir / "config.yaml")
+    failed = [c for c in run_checks(kit) if not c.ok]
+    assert [c.name for c in failed] == ["all 200 datasets in the catalogue can be queried"]   # the one with no grant
+    assert "customers_2023_snapshot" in failed[0].detail
+    runs = run_team(kit, "reference", "heldback", models["mock-new"], store)
+    assert len(runs) == 10 and all(r.check_details["correct"] for r in runs)
+    exported = export_catalog(pg_reader.replace("postgresql://", "postgresql+psycopg://", 1), "public")
+    # The export lists what exists, whether or not this role may read it.
+    assert exported.names() == kit.catalog.names()
