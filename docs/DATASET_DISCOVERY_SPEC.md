@@ -341,4 +341,13 @@ Each phase ends with a pull request and a stop for review.
 - **The mock agent reads tool results,** so a design changes what it does: it takes the right dataset when the search result shows a team note for it, and otherwise whichever of the right dataset and the trap ranks first. It is still a script. On it, the naive design hits the token limit on all eight questions, a design with no notes gets only the two straightforward ones, and the reference design gets all eight.
 - **Settings over the limits are refused when a design loads,** with the reason, so a team finds out before the scored run.
 
+### As built in phase D2
+
+- **Commands:** `new`, `check`, `run`, `score`, `log`, `baseline` and `synth` under `prompt-lab discovery`. `new` and `check` were added to section 11.5's list: teams need a way to start a folder and to find out a design is invalid before they run it.
+- **`run` replaces a team's earlier runs** on that question set, and every session records a fingerprint of the design's files. A score built from sessions of different designs is flagged.
+- **`tools.py` hooks:** `rank`, `format_search`, `format_describe` and `format_query`. They receive copies of catalogue entries and of rows the limits already allowed, never the database, and their output still passes the size limit. A hook that raises is a failed tool call, not a crash. It is still team-written Python running on the machine that runs the session.
+- **Design problems are reported in words:** a setting over a limit, an unknown dataset in the notes, invalid YAML with its line, a `tools.py` that does not load. Each has a test.
+- **The log reader never prints the expected value.** It shows the verdict and the reason, including the trap by name. That is the feedback teams iterate on during practice.
+- **`discovery/config.yaml`** holds the course's setup. The held-back questions are an ordinary file named there; if it is not on the machine, `run` says so.
+
 Nothing in D1 to D3 needs the real data. As with the Prompt Lab, it is built and tested against the mock model and the synthetic catalogue.

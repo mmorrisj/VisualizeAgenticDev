@@ -9,6 +9,7 @@
     prompt-lab summary                      scores and tokens from the database
     prompt-lab serve [--host H] [--port P]  the app: class kit, bring your own test, collector
     prompt-lab byot summary|purge           part C: verdict counts for instructors; delete expired tests
+    prompt-lab discovery new|check|run|score|log|baseline|synth   the dataset discovery challenge
     prompt-lab variants --model M [--task T] generate the AI-assisted prompt variants
     prompt-lab study run|judge|sample|export --profile P
 """
@@ -128,6 +129,67 @@ def cmd_byot(args) -> int:
     return 0
 
 
+def cmd_discovery(args) -> int:
+    from .discovery import SYNTHETIC_DIR, synthetic
+    from .discovery.kit import load_kit, profile_for, run_team
+    from .discovery.score import format_log, format_score, score_team
+    from .discovery.tools import DesignError
+
+    if args.action == "synth":
+        for path in synthetic.write_files(SYNTHETIC_DIR):
+            print(f"wrote {path.relative_to(SYNTHETIC_DIR.parent.parent)}")
+        return 0
+    try:
+        kit = load_kit(args.config)
+        team = "baseline" if args.action == "baseline" else args.team
+        if not team:
+            print("say which design: --team NAME (or baseline, reference)")
+            return 2
+        if args.action == "new":
+            print(f"created {kit.new_team(team)}: edit tools.yaml and notes.yaml, then run `discovery check`")
+            return 0
+        design = kit.design(team)
+        box = kit.check(design)
+        if args.action == "check":
+            tools = ", ".join(t.definition["name"] for t in box.tools())
+            print(f"{design.name}: ok. {len([n for n in design.notes.values() if n.strip()])} notes; tools: {tools}"
+                  + (f"; tools.py: {', '.join(sorted(design.hooks))}" if design.hooks else ""))
+            return 0
+        store = Store(args.db)
+        profile = profile_for(args.questions)
+        if args.action in ("run", "baseline"):
+            model = load_models(args.models)[args.model or kit.config.model]
+
+            def show(run):
+                verdict = "error: " + run.error if run.status == "error" else (
+                    "correct" if run.check_details.get("correct") else "wrong: " + run.check_details.get("why", ""))
+                print(f"{run.task.removeprefix('discovery:'):6} run {run.repeat}  {run.stop:9} "
+                      f"requests {run.requests:2}  {verdict}")
+            run_team(kit, team, args.questions, model, store, repeats=args.repeats, on_run=show)
+            print()
+        runs = store.runs(profile=profile, variant=design.name)
+        if not runs:
+            print(f"{team} has no runs on the {args.questions} questions yet: `discovery run --team {team}`")
+            return 1
+        if args.action == "log":
+            wanted = [r for r in runs if r.task == f"discovery:{args.question}" and r.repeat == args.repeat]
+            if not wanted:
+                have = sorted({r.task.removeprefix("discovery:") for r in runs})
+                print(f"no such session; this team has runs for questions: {', '.join(have)}")
+                return 1
+            print(format_log(wanted[0], show_results=args.results))
+            return 0
+        score = score_team(design.name, args.questions, kit.questions(args.questions), runs)
+        print(format_score(score))
+        if args.out:
+            Path(args.out).write_text(json.dumps(score, indent=2) + "\n", encoding="utf-8")
+            print(f"\nwrote {args.out}")
+        return 0
+    except DesignError as err:
+        print(f"design problem: {err}")
+        return 2
+
+
 def cmd_summary(args) -> int:
     groups = defaultdict(list)
     for run in Store(args.db).runs():
@@ -220,6 +282,18 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("byot", parents=[common], help="part C: instructor summary, or delete expired tests")
     p.add_argument("action", choices=["summary", "purge"])
     p.set_defaults(func=cmd_byot)
+    p = sub.add_parser("discovery", parents=[common], help="the dataset discovery challenge")
+    p.add_argument("action", choices=["new", "check", "run", "score", "log", "baseline", "synth"])
+    p.add_argument("--team", help="a folder under discovery/teams/, or baseline, or reference")
+    p.add_argument("--questions", default="practice", help="question set: practice (default) or heldback")
+    p.add_argument("--model", help="default: the model in discovery/config.yaml")
+    p.add_argument("--repeats", type=int, help="sessions per question (default: config.yaml)")
+    p.add_argument("--question", help="log: the question id, e.g. p2")
+    p.add_argument("--repeat", type=int, default=1, help="log: which run of that question")
+    p.add_argument("--results", action="store_true", help="log: also show what each tool returned")
+    p.add_argument("--out", help="score: also write the score as JSON, for the leaderboard")
+    p.add_argument("--config", type=Path, help="default: discovery/config.yaml")
+    p.set_defaults(func=cmd_discovery)
     p = sub.add_parser("variants", parents=[common])
     p.add_argument("--model", required=True, help="the primary judge model writes the variants")
     p.add_argument("--task", action="append", help="repeatable; default: all tasks")

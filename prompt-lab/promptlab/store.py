@@ -163,6 +163,18 @@ class Store:
             session.commit()
         return len(expired)
 
+    def delete_runs(self, **filters) -> int:
+        """Delete the runs matching every filter. At least one filter is required."""
+        if not filters:
+            raise ValueError("delete_runs needs at least one filter")
+        statement = delete(Run)
+        for key, value in filters.items():
+            statement = statement.where(getattr(Run, key) == value)
+        with self._write_lock, Session(self.engine) as session:
+            count = session.execute(statement).rowcount
+            session.commit()
+        return count
+
     def runs(self, **filters) -> list[Run]:
         with Session(self.engine) as session:
             query = select(Run).order_by(Run.id)
