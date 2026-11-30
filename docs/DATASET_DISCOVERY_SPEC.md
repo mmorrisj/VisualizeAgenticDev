@@ -332,4 +332,13 @@ Each phase ends with a pull request and a stop for review.
 | D3 | The leaderboard page, an instructor guide with the section 7 run sheet and section 8 checklist, and the adapter notes for a real Postgres catalogue | A full mock session runs from baseline to leaderboard; the guide has been followed from a clean checkout |
 | Real data | Done by the course owner on the secure system: export the catalogue, write and verify the questions, run the baseline and reference | The session's timings are known and the held-back answers are verified |
 
+### As built in phase D1
+
+- **Database:** SQLite only so far, which is what the synthetic catalogue uses. Read-only access, blocked datasets and the time limit are enforced by the connection itself (a read-only file, an authorizer, a progress handler), not by inspecting SQL text. The same authorizer reports which tables a query really read, which is how the scorer knows the datasets a session used. Postgres needs its own class with the same interface (D3).
+- **Only the four tools exist in a session.** `mini-harness`'s own tools (shell, file reads and edits) are not offered, and a call to one is refused. A test confirms a shell command the agent asks for never runs.
+- **The naive baseline** needed one more search setting, `list_everything`, which lists the rest of the catalogue after the matches. Keyword search alone returns only matches, so no setting could "return everything" without it.
+- **Search matches whole words,** with plurals folded and names split into their parts. It cannot tell that two different words mean the same thing unless a note says so.
+- **The mock agent reads tool results,** so a design changes what it does: it takes the right dataset when the search result shows a team note for it, and otherwise whichever of the right dataset and the trap ranks first. It is still a script. On it, the naive design hits the token limit on all eight questions, a design with no notes gets only the two straightforward ones, and the reference design gets all eight.
+- **Settings over the limits are refused when a design loads,** with the reason, so a team finds out before the scored run.
+
 Nothing in D1 to D3 needs the real data. As with the Prompt Lab, it is built and tested against the mock model and the synthetic catalogue.

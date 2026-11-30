@@ -1,0 +1,13 @@
+# The naive design for the opening demonstration (spec section 7): return everything.
+# No notes. Each search result is so large it is cut at the size limit, so the
+# agent cannot rely on it and the session runs out of budget.
+search:
+  max_results: 200
+  list_everything: true
+  show: [description, rows, columns]
+  max_columns: 500
+describe:
+  show: [description, rows, columns]
+  max_columns: 500
+query:
+  max_rows: 50

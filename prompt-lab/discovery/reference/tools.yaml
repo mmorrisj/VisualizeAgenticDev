@@ -1,0 +1,10 @@
+# A good design, for instructors (spec section 11.1). Few results, each with its note.
+search:
+  search_in: [name, note, description, columns]
+  max_results: 5
+  show: [note, description]
+describe:
+  show: [note, description, rows, columns]
+  max_columns: 40
+query:
+  max_rows: 20

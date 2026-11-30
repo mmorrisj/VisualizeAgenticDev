@@ -1,0 +1,22 @@
+# What the raw catalogue does not say. Written by someone who knows the data.
+sls_ord_hdr: >-
+  Orders: the system of record. One row per order placed, 2025 and 2026.
+  Use this for any count or total of orders. ord_ts is when the order was placed.
+orders_export_full: >-
+  A reporting export of orders. It repeats some 2026 orders, so counts from it are too high.
+  Use sls_ord_hdr instead.
+orders_archive: Orders placed before July 2025, from the old system. Nothing from 2026.
+cust_dim: >-
+  Customers: the system of record. One row per customer, with segment, country and signup date (signup_dt).
+customers_billing: >-
+  Billing accounts, not customers: a customer can have several. plan is the billing plan, not the customer segment.
+customers_2023_snapshot: A frozen list of customers as of the end of 2023. Out of date.
+support_tickets: Support tickets from 2025 onwards, with priority, product and the date opened.
+helpdesk_legacy: Tickets from the old helpdesk, 2022 to 2024. Different severity codes.
+product_catalog: Current products with their category and price.
+products_old_pricelist: An old price list. About a third of its categories are out of date; use product_catalog.
+inv_stock_daily: Stock on hand in units for each SKU and warehouse on each day. Use for stock on a given date.
+stock_levels_monthly: Monthly average stock per SKU and warehouse. Not the level on any one day.
+fin_refunds: Refunds issued, with the amount in cents and when it was refunded.
+ops_turnaround_times: >-
+  Average days the support teams took to close tickets, per month. Nothing here is about deliveries to customers.
