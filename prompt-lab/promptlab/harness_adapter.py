@@ -265,7 +265,7 @@ class SessionModel:
             self._end("hit limit", f"{self.limits.max_input_tokens} input tokens")
         body = {"system": system, "tools": tools, "messages": messages}
         request = Request(messages=json.loads(json.dumps(messages)), system=system, tools=tools,
-                          meta={**self.meta, "role": "harness"})
+                          meta={"role": "harness", **self.meta})
         try:
             response = self.backend.complete(request, self.config)
         except BackendError as err:
@@ -305,31 +305,56 @@ class SessionModel:
                 "estimated": usage.synthetic}
 
 
+@dataclass(frozen=True)
+class Tool:
+    """A tool a session adds to (or uses in place of) mini-harness's own."""
+
+    definition: dict                      # {"name", "description", "input_schema"}
+    run: object                           # callable(input: dict) -> str; raise to report a failed call
+
+
 def _lab_harness_class(mini):
     class LabHarness(mini.Harness):
-        """mini-harness, unattended, with run_sql for tasks that have a database."""
+        """mini-harness, unattended, with the session's own tools and a log of every call."""
 
-        def __init__(self, args, backend, database: Path | None):
+        def __init__(self, args, backend, tools=(), only_these_tools=False, system=None):
+            self._system_override = system
             super().__init__(args, backend=backend)
-            self.database = database
-            if database is not None:
-                self.tools.append(RUN_SQL_TOOL)
+            self._extra = {t.definition["name"]: t for t in tools}
+            if only_these_tools:
+                self.tools = []
+            self.tools.extend(t.definition for t in tools)
+            self._offered = {t["name"] for t in self.tools}
             self.calls = Counter()
             self.failed_calls = 0
+            self.call_log = []  # {"tool", "input", "failed", "result_chars"}, in order
+
+        def build_system(self):
+            built = super().build_system()  # also sets loaded_files
+            return self._system_override if self._system_override is not None else built
 
         def ask_user(self, name, inp, reason):
             return "deny", "prompt-lab", "this session runs unattended; nobody can approve it"
 
         def execute(self, block):
-            result = super().execute(block)
+            if block["name"] not in self._offered:
+                # A standard tool the session does not offer must not run just because its method exists.
+                result = {"type": "tool_result", "tool_use_id": block["id"], "is_error": True,
+                          "content": f"Error: there is no tool named {block['name']!r}"}
+            else:
+                result = super().execute(block)
             self.calls[block["name"]] += 1
             self.failed_calls += bool(result.get("is_error"))
+            self.call_log.append({"tool": block["name"], "input": block["input"],
+                                  "failed": bool(result.get("is_error")), "result_chars": len(result["content"])})
             return result
 
-        def tool_run_sql(self, inp):
-            if self.database is None:
-                raise ValueError("this task has no database")
-            return run_sql(self.database, inp["query"])
+        def __getattr__(self, name):
+            # mini-harness looks tools up as methods named tool_<name>.
+            extra = self.__dict__.get("_extra", {})
+            if name.startswith("tool_") and name[5:] in extra:
+                return extra[name[5:]].run
+            raise AttributeError(name)
 
     return LabHarness
 
@@ -343,7 +368,88 @@ def _final_message(messages: list) -> str:
     return ""
 
 
-# --- one session ----------------------------------------------------------------------------------
+# --- one agent session, whatever the tools ----------------------------------------------------------
+
+@dataclass
+class AgentSession:
+    """What one mini-harness session did: for task sessions here and for other kits (the discovery challenge)."""
+
+    stop: str                 # "finished", "hit limit", or "error"
+    limit_hit: str
+    error: str
+    last_stop: str            # the provider's stop reason on the last request
+    usage: Usage
+    records: list             # one per request
+    requests: int
+    served_model: str
+    chars_sent: int
+    chars_received: int
+    input_total: int
+    limit_basis: str
+    final: str                # the final message's text ("" if the session did not finish)
+    messages: list
+    console: str
+    calls: dict
+    failed_calls: int
+    call_log: list
+    latency_s: float
+
+    def tokens(self) -> dict:
+        split = {part: sum(r["split"][part] for r in self.records) for part in ("fixed", "conversation", "tool_results")}
+        return {**self.usage.to_dict(), "split": split, "split_basis": SPLIT_BASIS}
+
+    def record(self, limits: Limits) -> dict:
+        """The JSON stored with a run."""
+        return {
+            "stop": self.stop,
+            "limits": {"max_requests": limits.max_requests, "max_input_tokens": limits.max_input_tokens,
+                       "hit": self.limit_hit or None, "input_tokens_counted": self.input_total,
+                       "counted_from": self.limit_basis},
+            "tool_calls": sum(self.calls.values()),
+            "tool_calls_failed": self.failed_calls,
+            "tools_used": dict(self.calls),
+            "final_message": self.final,
+            "per_request": self.records,
+            "messages": self.messages,
+            "console": self.console[-CONSOLE_TAIL:],
+        }
+
+
+def run_agent(prompt: str, model: ModelConfig, workdir: Path, *, backend=None, limits: Limits = Limits(),
+              meta: dict | None = None, tools: tuple = (), only_these_tools: bool = False,
+              system: str | None = None, on_request=None) -> AgentSession:
+    """Run mini-harness's loop on one prompt in `workdir`, within the limits.
+
+    `tools` are added to mini-harness's own tools, or replace them with
+    `only_these_tools`. `system` replaces mini-harness's system prompt.
+    """
+    mini = load_mini_harness()
+    session_model = SessionModel(model, backend or backend_for(model), limits, meta or {}, mini.BackendError, on_request)
+    console = io.StringIO()
+    with tempfile.TemporaryDirectory(prefix="promptlab-log-") as logs:
+        args = SimpleNamespace(workdir=str(workdir), policy=str(POLICY), log=str(Path(logs) / "usage.jsonl"),
+                               context_limit=model.context_window or 200_000,
+                               max_steps=limits.max_requests + 1,  # the request limit ends the loop, not this
+                               show_requests=False)
+        harness = _lab_harness_class(mini)(args, session_model, tools, only_these_tools, system)
+        start = time.perf_counter()
+        _console.buffer = console
+        try:
+            harness.run_turn(prompt)
+        finally:
+            _console.buffer = None
+        elapsed = round(time.perf_counter() - start, 3)
+    return AgentSession(
+        stop=session_model.stop or "finished", limit_hit=session_model.limit_hit, error=session_model.error,
+        last_stop=session_model.last_stop, usage=sum_usage(session_model.usages), records=session_model.records,
+        requests=len(session_model.records), served_model=session_model.served_model,
+        chars_sent=session_model.chars_sent, chars_received=session_model.chars_received,
+        input_total=session_model.input_total, limit_basis=session_model.limit_basis,
+        final=_final_message(harness.messages), messages=harness.messages, console=console.getvalue(),
+        calls=dict(harness.calls), failed_calls=harness.failed_calls, call_log=harness.call_log, latency_s=elapsed)
+
+
+# --- one task session --------------------------------------------------------------------------------
 
 def run_session(task_id: str, variant: str, model: ModelConfig, *, repeat: int = 1, profile: str = "adhoc",
                 store: Store | None = None, backend=None, limits: Limits = Limits(),
@@ -353,65 +459,37 @@ def run_session(task_id: str, variant: str, model: ModelConfig, *, repeat: int =
     prompt = task.harness_prompt(variant)
     run = Run(profile=profile, mode="harness", task=task_id, variant=variant, model=model.id,
               gateway_id=model.gateway_id, repeat=repeat, effort=model.effort or "", prompt=prompt)
-    mini = load_mini_harness()
-    session_model = SessionModel(model, backend or backend_for(model), limits,
-                                 {"task": task_id, "variant": variant}, mini.BackendError, on_request)
-    console = io.StringIO()
     with tempfile.TemporaryDirectory(prefix=f"promptlab-{task_id}-") as tmp:
         workdir = build_workdir(task, Path(tmp) / "work")
         before = snapshot(workdir)
-        database = workdir / task.spec.harness.database.path if task.spec.harness.database else None
-        args = SimpleNamespace(workdir=str(workdir), policy=str(POLICY), log=str(Path(tmp) / "usage.jsonl"),
-                               context_limit=model.context_window or 200_000,
-                               max_steps=limits.max_requests + 1,  # the request limit ends the loop, not this
-                               show_requests=False)
-        harness = _lab_harness_class(mini)(args, session_model, database)
-        start = time.perf_counter()
-        _console.buffer = console
-        try:
-            harness.run_turn(prompt)
-        finally:
-            _console.buffer = None
-        run.latency_s = round(time.perf_counter() - start, 3)
-        final = _final_message(harness.messages)
-        answer, source = collect_deliverable(task, workdir, before, final)
+        tools = ()
+        if task.spec.harness.database:
+            database = workdir / task.spec.harness.database.path
+            tools = (Tool(RUN_SQL_TOOL, lambda inp: run_sql(database, inp["query"])),)
+        agent = run_agent(prompt, model, workdir, backend=backend, limits=limits,
+                          meta={"task": task_id, "variant": variant}, tools=tools, on_request=on_request)
+        answer, source = collect_deliverable(task, workdir, before, agent.final)
         if keep_dir is not None:
             shutil.copytree(workdir, keep_dir / run.key, dirs_exist_ok=True)
 
-    stop = session_model.stop or "finished"
-    usage = sum_usage(session_model.usages)
-    split = {part: sum(r["split"][part] for r in session_model.records)
-             for part in ("fixed", "conversation", "tool_results")}
-    run.tokens = {**usage.to_dict(), "split": split, "split_basis": SPLIT_BASIS}
-    run.requests = len(session_model.records)
-    run.stop = stop
-    run.served_model = session_model.served_model
-    run.chars_sent, run.chars_received = session_model.chars_sent, session_model.chars_received
+    run.latency_s = agent.latency_s
+    run.tokens = agent.tokens()
+    run.requests = agent.requests
+    run.stop = agent.stop
+    run.served_model = agent.served_model
+    run.chars_sent, run.chars_received = agent.chars_sent, agent.chars_received
     run.output = answer
-    run.error = session_model.error
-    run.session = {
-        "stop": stop,
-        "limits": {"max_requests": limits.max_requests, "max_input_tokens": limits.max_input_tokens,
-                   "hit": session_model.limit_hit or None, "input_tokens_counted": session_model.input_total,
-                   "counted_from": session_model.limit_basis},
-        "tool_calls": sum(harness.calls.values()),
-        "tool_calls_failed": harness.failed_calls,
-        "tools_used": dict(harness.calls),
-        "deliverable": source,
-        "final_message": final,
-        "per_request": session_model.records,
-        "messages": harness.messages,
-        "console": console.getvalue()[-CONSOLE_TAIL:],
-    }
-    if stop == "error":
+    run.error = agent.error
+    run.session = {**agent.record(limits), "deliverable": source}
+    if agent.stop == "error":
         run.status, run.label = "error", "error"
     else:
         result = json.loads(json.dumps(task.check(answer).to_dict(), default=str))
-        run.label = "synthetic" if usage.synthetic else "checked"
-        if stop == "hit limit":
+        run.label = "synthetic" if agent.usage.synthetic else "checked"
+        if agent.stop == "hit limit":
             run.status, run.score = "hit_limit", 0.0
-            run.check_details = {**result, "scored_as_failure": f"the session hit its limit ({session_model.limit_hit})"}
+            run.check_details = {**result, "scored_as_failure": f"the session hit its limit ({agent.limit_hit})"}
         else:
-            run.status = "refused" if session_model.last_stop == "refusal" else "ok"
+            run.status = "refused" if agent.last_stop == "refusal" else "ok"
             run.score, run.check_details = result["score"], result
     return (store or Store()).add(run)

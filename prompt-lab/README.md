@@ -198,6 +198,16 @@ The app uses server-rendered pages and needs no JavaScript; progress pages refre
 
 **Command checks run on the server.** They use a temporary directory, a scrubbed environment and a 30-second timeout, but they are not sandboxed, so they are off unless you turn them on.
 
+## The Dataset Discovery Challenge (in progress)
+
+An advanced course exercise built on this engine: teams design the catalogue tools and notes that let an agent find the right data among about 200 datasets. The design is in [`../docs/DATASET_DISCOVERY_SPEC.md`](../docs/DATASET_DISCOVERY_SPEC.md).
+
+**Built so far: phase D1,** the engine. There are no commands yet (phase D2); the tests in `tests/test_discovery.py` show it working end to end on the mock model.
+
+- `promptlab/discovery/`: the catalogue, keyword search, the four tools with their hard limits, the read-only database guard, one session through `mini-harness`, and scoring a session.
+- `discovery/synthetic/`: a generated catalogue of 200 small tables with planted traps, and eight questions whose answers are computed from the data. Regenerate with `promptlab.discovery.synthetic.write_files`; a test fails if the committed files drift from the generator.
+- `discovery/baseline/` and `discovery/reference/`: the naive design for the opening demonstration, and a good one for instructors.
+
 ## The tasks
 
 Each task folder holds:

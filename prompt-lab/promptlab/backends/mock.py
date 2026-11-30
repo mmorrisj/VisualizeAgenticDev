@@ -55,6 +55,9 @@ class MockBackend:
     def complete(self, request: Request, model: ModelConfig) -> Response:
         task_id = request.meta.get("task")
         role = request.meta.get("role", "answer")
+        if role == "discovery":
+            from .mock_discovery import respond as discover  # the dataset discovery challenge's scripted agent
+            return discover(request, model)
         if role in CUSTOM_ROLES or (role == "judge" and not task_id):
             text = getattr(self, f"_custom_{role}")(request, model)
         else:
