@@ -19,6 +19,7 @@ Checks:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import pathlib
 import re
@@ -85,7 +86,17 @@ CONTENT_SCHEMAS = {
     "prompt-lab-results.json": {"source": str, "created": str, "synthetic": bool, "tasks": list, "models": list,
                                 "one_shot": dict, "harness": dict, "per_correct": list, "judge": dict,
                                 "predictions": list},
+    # Written by tools/import_discovery.py from a recorded discovery demonstration (spec section 6.9).
+    "discovery-results.json": {"generated_by": str, "source": str, "created": str, "agent": dict, "catalogue": dict,
+                               "limits": dict, "questions": list, "designs": list, "sessions": list},
 }
+DISCOVERY_CATALOGUE = SITE_ROOT.parent / "prompt-lab" / "discovery" / "synthetic" / "catalog.yaml"
+DISCOVERY_OUTCOMES = {"correct", "trap", "limit", "wrong"}
+DISCOVERY_PARTS = ("fixed", "conversation", "tool_results")
+DISCOVERY_SESSION_KEYS = {"design": str, "question": str, "outcome": str, "why": str, "queried": list,
+                          "final_message": str, "requests": int, "input_tokens": int, "output_tokens": int,
+                          "tokens_basis": str, "split": dict, "largest_result_chars": int, "per_request": list,
+                          "calls": list}
 PROMPT_LAB_CHARTS = ["sensitivity", "grid", "harness", "harness_tokens", "per_correct", "judge", "predictions"]
 SITE_SECTION_KEYS = {"id": str, "page": str, "title": str, "summary": str}
 STEP_KEYS = {"text": str, "state": dict}
@@ -222,6 +233,8 @@ def check_content(report: Report) -> None:
             check_prompt_lab(report, path, data)
         if path.name == "quizzes.json" and isinstance(data, dict):
             check_quizzes(report, path, data)
+        if path.name == "discovery-results.json" and isinstance(data, dict):
+            check_discovery_results(report, path, data)
 
         # Content links are relative to the site root. The written course may
         # live outside the site, so a missing target is a warning, not an error.
@@ -333,6 +346,86 @@ def check_prompt_lab(report: Report, path: pathlib.Path, data: dict) -> None:
             report.error(path, f"outcomes has no label for '{p.get('outcome')}'")
     if results.get("synthetic") and not data.get("synthetic", "").strip():
         report.error(path, "the results are synthetic, so the page needs its 'synthetic' banner text")
+
+
+def check_discovery_results(report: Report, path: pathlib.Path, data: dict,
+                            catalogue: pathlib.Path = DISCOVERY_CATALOGUE) -> None:
+    """The recorded sessions behind "Finding the right data": published only if synthetic, and the sums must hold."""
+    # Only the committed synthetic catalogue, and only practice questions, may be published.
+    recorded_on = (data.get("catalogue") or {}).get("sha256")
+    if catalogue.is_file():
+        if recorded_on != hashlib.sha256(catalogue.read_bytes()).hexdigest():
+            report.error(path, "the sessions were not recorded on the committed synthetic catalogue; "
+                         "re-record and re-import (see tools/import_discovery.py)")
+    else:
+        report.warn(path, "the synthetic catalogue is not next to the site, so its hash was not checked")
+    if (data.get("catalogue") or {}).get("synthetic") is not True:
+        report.error(path, "catalogue.synthetic must be true: only synthetic data may be published")
+    if (data.get("agent") or {}).get("kind") not in ("mock", "model"):
+        report.error(path, "agent.kind must be 'mock' or 'model'")
+
+    questions = {q.get("id"): q for q in data.get("questions", []) if isinstance(q, dict)}
+    designs = [d.get("id") for d in data.get("designs", []) if isinstance(d, dict)]
+    for qid in questions:
+        if not str(qid).startswith("p"):
+            report.error(path, f"question '{qid}' is not a practice question; held-back questions are never published")
+    if len(set(designs)) != len(designs):
+        report.error(path, "design ids must be unique")
+    for design in data.get("designs", []):
+        check_keys(report, path, design, {"id": str, "results": str, "shows_notes": bool, "has_notes": bool},
+                   f"design {design.get('id') if isinstance(design, dict) else '?'}")
+
+    max_result = (data.get("limits") or {}).get("max_result_chars")
+    seen = []
+    for session in data.get("sessions", []):
+        if not isinstance(session, dict):
+            report.error(path, "every session must be an object")
+            continue
+        where = f"session {session.get('design')}/{session.get('question')}"
+        check_keys(report, path, session, DISCOVERY_SESSION_KEYS, where)
+        seen.append((session.get("design"), session.get("question")))
+        if session.get("design") not in designs or session.get("question") not in questions:
+            report.error(path, f"{where} names an unknown design or question")
+            continue
+        outcome = session.get("outcome")
+        if outcome not in DISCOVERY_OUTCOMES:
+            report.error(path, f"{where} has unknown outcome '{outcome}'")
+        if outcome == "limit" and session.get("answer") is not None:
+            report.error(path, f"{where} stopped at a limit, so it cannot have an answer")
+        if outcome == "limit" and not session.get("limit_hit"):
+            report.error(path, f"{where} stopped at a limit but does not say which")
+        if outcome == "correct":
+            acceptable = [sorted(str(d).lower() for d in option) for option in questions[session["question"]].get("datasets", [])]
+            if sorted(str(d).lower() for d in session.get("queried", [])) not in acceptable:
+                report.error(path, f"{where} is marked correct but did not query an acceptable set of datasets")
+        # The parts of each request add up, and the session's figures are the sums of its requests.
+        requests = [r for r in session.get("per_request", []) if isinstance(r, dict)]
+        for i, request in enumerate(requests, 1):
+            parts = [request.get(part) for part in DISCOVERY_PARTS]
+            if any(not isinstance(v, int) or isinstance(v, bool) or v < 0 for v in parts + [request.get("total")]):
+                report.error(path, f"{where} request {i} needs non-negative whole numbers for its parts and total")
+            elif sum(parts) != request["total"]:
+                report.error(path, f"{where} request {i}: parts sum to {sum(parts)}, total is {request['total']}")
+        if isinstance(session.get("requests"), int) and session["requests"] != len(requests):
+            report.error(path, f"{where} says {session['requests']} requests but lists {len(requests)}")
+        if requests and all(isinstance(r.get("total"), int) for r in requests):
+            if session.get("input_tokens") != sum(r["total"] for r in requests):
+                report.error(path, f"{where} input_tokens is not the sum of its requests")
+            split = session.get("split") if isinstance(session.get("split"), dict) else {}
+            for part in DISCOVERY_PARTS:
+                if split.get(part) != sum(r.get(part, 0) for r in requests if isinstance(r.get(part), int)):
+                    report.error(path, f"{where} split.{part} is not the sum of its requests")
+        sizes = [c.get("result_chars") for c in session.get("calls", []) if isinstance(c, dict)]
+        sizes = [s for s in sizes if isinstance(s, int)]
+        if session.get("largest_result_chars") != max(sizes, default=0):
+            report.error(path, f"{where} largest_result_chars is not its largest tool result")
+        if isinstance(max_result, int) and any(s > max_result for s in sizes):
+            report.error(path, f"{where} has a tool result larger than the {max_result} character limit")
+    wanted = {(d, q) for d in designs for q in questions}
+    for pair in sorted(wanted - set(seen)):
+        report.error(path, f"no session for design '{pair[0]}' on question '{pair[1]}'")
+    for pair in sorted({p for p in seen if seen.count(p) > 1}):
+        report.error(path, f"more than one session for design '{pair[0]}' on question '{pair[1]}'")
 
 
 def check_quizzes(report: Report, path: pathlib.Path, data: dict) -> None:
