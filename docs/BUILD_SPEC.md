@@ -400,7 +400,7 @@ Placed after "Prompts across model generations" and before the final review: sec
 
 **Guided narrative.** One pinned scene with the three session budgets for question `p2` ("How many orders were placed in the second quarter of 2026?"). Under each: requests so far, input tokens so far, and the outcome once reached. Seven steps, with Back and Next mirroring the scroll steps:
 
-1. The question, three empty budgets. The agent has four tools (`search_catalog`, `describe_dataset`, `sample_rows`, `run_query`) and no other way to see the data.
+1. The question, three empty budgets. In these sessions the agent has three tools (`search_catalog`, `describe_dataset`, `run_query`) and no other way to see the data. The engine's fourth tool, `sample_rows`, is off by default and is off here.
 2. First design, after its first search: the result tries to list every dataset and is cut at the tool-result size limit. State its size, how many of the 200 datasets it reached, and how many characters were removed.
 3. First design at the limit: stopped, no answer. State how much of the session's input was tool results, most of it that one search result sent again with every request.
 4. Second design, after its first search: the datasets whose names and descriptions match, with the inviting name first. The right dataset is not among them. Show the text the agent received.
