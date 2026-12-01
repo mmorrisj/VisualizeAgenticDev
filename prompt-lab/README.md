@@ -202,7 +202,9 @@ The app uses server-rendered pages and needs no JavaScript; progress pages refre
 
 An advanced course exercise built on this engine: teams design the catalogue tools and notes that let an agent find the right data among about 200 datasets. The design is in [`../docs/DATASET_DISCOVERY_SPEC.md`](../docs/DATASET_DISCOVERY_SPEC.md).
 
-**Built so far: phases D1 and D2.** The exercise runs end to end on the synthetic catalogue and the mock model. Still to come (D3): the leaderboard page, an instructor guide, and the adapter for a real Postgres catalogue.
+**Built: phases D1 to D3.** The exercise runs end to end on the synthetic catalogue and the mock model, and against PostgreSQL. What remains is yours: your catalogue, your eight questions, and a rehearsal with a real model.
+
+**Instructors: start with [`discovery/INSTRUCTOR_GUIDE.md`](discovery/INSTRUCTOR_GUIDE.md).** It has a 15-minute trial that needs no data, the preparation checklist for your own data, and the run sheet for the session.
 
 ```bash
 python -m promptlab.cli discovery baseline                 # the opening demonstration: the naive design runs out of budget
@@ -225,7 +227,10 @@ Team folders are ignored by git, except the starter.
 **The log reader** shows each tool call, whether it failed, and how many characters came back, then the verdict and the reason. It never prints the expected value.
 
 **For instructors:**
-- `discovery/config.yaml` sets the catalogue, the database, the question files, the model every team uses, and the limits teams cannot change. The committed file uses the synthetic catalogue. Only SQLite is supported so far.
+- `discovery/config.yaml` sets the catalogue, the database, the question files, the model every team uses, and the limits teams cannot change. The committed file uses the synthetic catalogue. SQLite and PostgreSQL are supported; the PostgreSQL URL comes from `DISCOVERY_DATABASE_URL`, never a file.
+- `discovery doctor` tries every limit against the configured database and runs every question's verification query. Run it before a class.
+- `discovery export-catalog` writes a starting catalogue from a PostgreSQL database's own metadata.
+- `discovery submit --to URL` sends a team's score to the leaderboard at `/discovery` in the app (with `PROMPTLAB_COLLECTOR=1`). Only counts and dataset names are sent.
 - `discovery/baseline/` is the naive design and `discovery/reference/` a good one. Run the reference before a session to know your timings.
 - With real data, keep the held-back question file off teams' machines until the scored run. `run --questions heldback` then says the file is not there yet.
 - `tools.py` is team-written code and runs on the machine that runs the session. It receives copies of catalogue entries and of rows the limits already allowed, and its output still passes the size limit, but it is ordinary Python: run sessions on the team's own machine, not a shared one.

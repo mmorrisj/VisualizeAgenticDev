@@ -350,4 +350,15 @@ Each phase ends with a pull request and a stop for review.
 - **The log reader never prints the expected value.** It shows the verdict and the reason, including the trap by name. That is the feedback teams iterate on during practice.
 - **`discovery/config.yaml`** holds the course's setup. The held-back questions are an ordinary file named there; if it is not on the machine, `run` says so.
 
+### As built in phase D3
+
+- **PostgreSQL** is supported with the same interface as SQLite. Each query runs in a read-only transaction that is always rolled back, with a statement timeout. Its plan is read first (`EXPLAIN`, which does not run it) to refuse blocked datasets and the system catalogues, and to report which tables it reads. The read-only database role remains the real boundary; the guide gives the SQL for it. Tested against a real PostgreSQL 16 server, here and in CI.
+- **The database's own catalogue cannot be queried,** on either engine. Without that, an agent could list every table with SQL and a team's search design would not matter. This was a gap in D1.
+- **`discovery doctor`** was added: it tries every limit against the configured database and runs every question's verification query. It is how an instructor learns, before the class, that a role can write, a table was renamed, or an answer has changed.
+- **`discovery export-catalog`** builds a starting catalogue from PostgreSQL metadata, including table comments.
+- **Leaderboard:** `/discovery` in the Prompt Lab app, fed by `discovery submit`. Submissions are validated and reduced to counts and dataset names before they are stored.
+- **A plain view is reported as the tables under it,** because that is what the plan contains. Datasets should be tables or materialized views; the doctor reports a question whose query reads something it did not list.
+- **Instructor guide:** `prompt-lab/discovery/INSTRUCTOR_GUIDE.md`. It was followed from a clean checkout, including its PostgreSQL steps against a local server loaded with the synthetic tables.
+- **A bug fixed on the way:** loading `mini-harness` from sessions that start at the same moment could crash one of them. It dated from the Prompt Lab's harness phase.
+
 Nothing in D1 to D3 needs the real data. As with the Prompt Lab, it is built and tested against the mock model and the synthetic catalogue.

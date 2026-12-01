@@ -70,6 +70,7 @@ class Limits:
 # --- loading the course harness -------------------------------------------------------
 
 _MINI_HARNESS = None
+_LOAD_LOCK = threading.Lock()
 _console = threading.local()  # each session's console buffer, per thread
 
 
@@ -92,6 +93,14 @@ def load_mini_harness():
     harness.py does `from backends import ...`, so its backends.py is visible as
     `backends` only while harness.py is being imported.
     """
+    global _MINI_HARNESS
+    if _MINI_HARNESS is not None:
+        return _MINI_HARNESS
+    with _LOAD_LOCK:  # sessions start in parallel; the temporary `backends` module must not be shared mid-import
+        return _load_mini_harness_locked()
+
+
+def _load_mini_harness_locked():
     global _MINI_HARNESS
     if _MINI_HARNESS is not None:
         return _MINI_HARNESS

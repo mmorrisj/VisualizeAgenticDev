@@ -1,5 +1,5 @@
 # Full dependency set, pinned, for installing from the internal mirror.
-# Generated with pip freeze from a clean environment (Python 3.13); includes the dev and app extras.
+# Generated with pip freeze from a clean environment (Python 3.13); includes the dev, app and postgres extras.
 annotated-types==0.8.0
 anthropic==2.11.0
 anyio==4.16.0
@@ -20,6 +20,8 @@ MarkupSafe==3.0.4
 opentelemetry-api==1.45.2
 packaging==26.3
 pluggy==1.7.0
+psycopg-binary==3.2.3
+psycopg==3.2.3
 pydantic==2.9.2
 pydantic_core==2.23.4
 pytest==8.3.3
