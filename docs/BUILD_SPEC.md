@@ -33,7 +33,7 @@ Development tooling (linters, a test runner) is allowed only if it's optional, a
 
 ## 3. Scope
 
-### In scope: eight interactive sections
+### In scope: nine interactive sections
 
 1. Harness anatomy
 2. Agent loop stepper
@@ -43,6 +43,9 @@ Development tooling (linters, a test runner) is allowed only if it's optional, a
 6. Inside an extension (section 6.7)
 7. Flow simulations: permissions, verification, network/data
 8. Knowledge checks (one per section, plus a final review)
+9. Finding the right data (section 6.9)
+
+The "Prompts across model generations" page is specified in [`PROMPT_LAB_SPEC.md`](PROMPT_LAB_SPEC.md) section 14, not here.
 
 ### Out of scope
 
@@ -376,9 +379,68 @@ retained-copy state with automated tests, plus both themes and desktop widths.
 
 ---
 
+### 6.9 Finding the right data
+
+Placed after "Prompts across model generations" and before the final review: section 9 of 10. It shows the mechanism behind the Dataset Discovery Challenge ([`DATASET_DISCOVERY_SPEC.md`](DATASET_DISCOVERY_SPEC.md)): an agent that is not told which of about 200 datasets answers a question, and has only the tools a team designed for it.
+
+**Concept:** an agent cannot read 200 datasets. What its tools return decides whether it finds the right one, and what the search costs.
+
+**Signature moment:** one question, three tool designs, side by side as three context windows with the same session limit. The first design's search returns every dataset; the window fills and the session stops with no answer. The second returns five results; the agent finishes in a few requests, for few tokens, with the wrong number, because the dataset with the inviting name repeats some rows. The third returns the same five results with a note on each, written by someone who knows the data; the agent reads the note, queries the right dataset, and is right. The second window looks most like success. The student should leave able to say why a session that finished cheaply and confidently can still be wrong, and what would have prevented it.
+
+**Source.** Recorded sessions from the challenge's own engine (`prompt-lab/promptlab/discovery/`) on its committed synthetic catalogue of 200 tables: eight designs, every combination of three settings, on the three practice questions `p1` to `p3`. The three settings: whether a search returns five results or every dataset; whether each result shows the catalogue note; whether notes were written. `promptlab/discovery/demo.py` records the 24 sessions into one results file; `harness-site/tools/import_discovery.py` (standard library) turns it into `content/discovery-results.json`. The page reads that file and runs nothing.
+
+**Honesty rules:**
+- **The agent is the scripted stand-in model** until a real study exists. It is a script that reads tool results: it takes the right dataset when a search result shows a note for it, and otherwise whichever of the right dataset and the trap ranks first. The page carries a banner saying so while the content says the agent is scripted. The request sizes, the limits, the tool results and the scoring come from the real engine. The banner goes when a results file recorded with a real model is imported.
+- **Practice questions only.** The held-back questions `h1` to `h5` never appear. The import refuses a results file that contains one.
+- **Synthetic data only.** The import refuses a results file that was not recorded on the committed synthetic catalogue, identified by the hash of `prompt-lab/discovery/synthetic/catalog.yaml`.
+- "Synthetic catalogue of 200 tables; three practice questions; not a benchmark" appears beside the figures.
+- No leaderboard, team names, ranks or scores between people.
+
+**Visual:** the context window and token blocks from sections 6.2 and 6.3, with the content roles already defined (section 5.1). Fixed overhead, conversation and tool results use the same roles and colors as the agent loop. The limit line is the session's input limit (60,000 tokens in the engine's defaults), labelled as that, not as compaction. One block stands for a fixed number of tokens, stated on the page.
+
+**Guided narrative.** One pinned scene with the three windows for question `p2` ("How many orders were placed in the second quarter of 2026?"). Under each window: requests so far, input tokens so far, and the outcome once reached. Seven steps, with Back and Next mirroring the scroll steps:
+
+1. The question, three empty windows. The agent has four tools (`search_catalog`, `describe_dataset`, `sample_rows`, `run_query`) and no other way to see the data.
+2. First design, after its first search: the result lists every dataset and is cut at the tool-result size limit. State its size and the share of the session's budget one such result uses.
+3. First design at the limit: stopped, no answer.
+4. Second design, after its first search: five results; the dataset with the inviting name ranks first. Show the text the agent received.
+5. Second design, finished: it queried that dataset and reported its number. Few requests, few tokens, finished, wrong. Name the trap as the engine's scorer records it.
+6. Third design, after its first search: the same five results, each with its note. Show the text the agent received, with the note.
+7. All three finished: requests, tokens and outcome side by side. The four tools were the same; what differed is what they returned.
+
+Step text says what the software did, with the real tool names, dataset names and measured figures. Figures are filled in from the results file, not written into the step text.
+
+**Predict, then reveal:** one unscored question before the sandbox: the agent finished in a few requests and reported a number; is it right? The reveal gives the recorded answer, the expected one, and the trap.
+
+**Sandbox, design the tools.** Four groups of buttons: the question (the three practice questions); a search returns (five results, or every dataset); each result shows (name and description, or those and the note); catalogue notes (none, or written). The context window shows the recorded session for that choice, with a stepper over its requests. A side panel shows the outcome, requests, input tokens, the largest tool result, the tokens spent on tool results, the tool calls in order with their arguments and result sizes, and the agent's final two lines. A session that stopped at a limit shows its stop reason wherever an answer would be.
+
+Changing a setting compares before and after, as section 6.8 does. An unchanged outcome is stated with its reason: the notes exist but the results do not show them; the search still returns everything, so the session stops before the setting matters; the question had no trap to avoid.
+
+**Content:** `discovery.json` holds the concept, links, the banner and scope sentences, the narrative steps (each naming a design, a question and a request), control labels, and one explanation per outcome and per kind of comparison. `discovery-results.json` is generated and holds the questions (without verification queries), the eight designs, and the 24 sessions: outcome, reason, answer, datasets named and datasets really queried, requests, the per-request split of input into fixed overhead, conversation and tool results, and each tool call with its result size and the first lines of its result.
+
+**Data:** every number comes from running the engine. Token counts are the course harness's estimate (about 4 characters per token), as elsewhere on the site. A Prompt Lab test regenerates the sessions and fails if the committed content has drifted from the engine.
+
+**Motion:** blocks arrive in the window as each request is stepped; nothing else moves. With reduced motion, each step shows its end state at once.
+
+**Knowledge check:** four questions: what a search that returns every dataset does to a session; what would have prevented a cheap, finished, wrong answer; why written notes changed nothing when the results did not show them; why a right number from the wrong dataset is scored wrong, and how the scorer knows which tables were read. One joins the final review's mixed set.
+
+**Out of scope here:** running the engine in the browser; the leaderboard; anything recorded on real data; the held-back questions; an orchestrator or a verifier, which this repository does not contain.
+
+**Acceptance:**
+- The narrative and the sandbox work with the mouse and with the keyboard alone; Back restores a previous step exactly; focus stays on the control that was used after the scene redraws.
+- For every session, the per-request parts sum to that request's total and to the session's totals; `check.py` validates this, that every design and question pair appears exactly once, that every narrative step refers to a recorded request, and that the content's catalogue hash matches the committed synthetic catalogue.
+- Every one of the 24 setting and question combinations shows a recorded session; every change of setting produces an explanation, including when the outcome does not change.
+- A session that stopped at a limit never shows an empty or undefined answer.
+- The banner is visible whenever the content says the agent is scripted.
+- With reduced motion, no step shows a blank or half-drawn scene.
+- Every scene has an accessible name that describes its current state; step and setting changes are announced in an `aria-live="polite"` region. Outcomes are distinguishable without color.
+- Light and dark themes at 1280, 1440 and 1920px, with no request leaving the local server.
+
+---
+
 ## 7. Landing page
 
-- Title, a two-sentence description, and the course map: eight section cards in recommended order, each with a one-line summary. Landing copy and card text come from `content/site.json`.
+- Title, a two-sentence description, and the course map: one card per section in recommended order, each with a one-line summary. Landing copy and card text come from `content/site.json`.
 - An interactive rendering of the shared visual world (section 5.1) as the hero: selecting the model or one of the six components updates an adjacent explanation, reusing `anatomy.json`. Controls work with mouse, Enter, and Space, with visible focus and a text selection state.
 - Course-map cards name an action students can try in each existing section.
 - A curriculum explorer pairs all seven written modules with an existing visual, a prediction or investigation prompt, and a written lab. Coverage labels distinguish direct simulations from related visuals; no Python or network lab executes in the browser. Module copy and links live in `site.json`.
@@ -429,6 +491,9 @@ Stop after each phase and summarize what changed, what's left, and any deviation
 | 6 | Polish: accessibility pass, responsive pass, README for instructors | Full manual checklist passes |
 | 7a | Inside an extension: measured data and content (section 6.7) | Data reproduces from the course examples; `check.py` validates it |
 | 7b | Inside an extension: page, lenses, cost ledger, knowledge check | Section 6.7 acceptance criteria met; full manual checklist passes |
+| 8a | Finding the right data: recorded sessions, the import tool, generated content and its checks (section 6.9) | The content regenerates from the engine; `check.py` validates it; the three narrative sessions tell the story in the signature moment |
+| 8b | Finding the right data: page, narrative and signature scene | The seven steps play with mouse and keyboard, in both themes, with reduced motion |
+| 8c | Finding the right data: predict, sandbox, knowledge check, navigation and landing card | Section 6.9 acceptance criteria met; full manual checklist passes on a stamped copy |
 
 Commit at the end of each phase with a message describing the phase. Keep each commit focused.
 
@@ -479,3 +544,7 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 **v2.1**
 - Added "Inside an extension" as section 6 of 7: four lenses (MCP, skill, subagent, plugin) on one session, plus a cost ledger (sections 3, 4, 6.7, 7, 9).
 - Added `skill` and `subagent` content roles for that section (section 6.7).
+
+**v2.2**
+- Added "Finding the right data" as section 9 of 10: three tool designs on one question, and a sandbox over eight recorded designs, built on the Dataset Discovery Challenge's synthetic catalogue (sections 3, 6.9, 9).
+- Landing page: one card per section, replacing a fixed count (section 7).
