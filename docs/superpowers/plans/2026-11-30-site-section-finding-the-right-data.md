@@ -323,7 +323,7 @@ export function answerText(session, content)                 // the answer, or t
 
 **`content/discovery.json`** holds: `id` (`"discovery"`), `concept`, `module_link`, `source_note`, `tokens_per_block`, `banner` (the scripted-agent sentence), `scope_note` ("Synthetic catalogue of 200 tables; three practice questions; not a benchmark."), `stop_sentence` (with a placeholder for the limit), `narrative` (`question: "p2"`, `designs: [three ids]`, their column headings), `steps`, and the labels and explanations Task 5 adds. No sentence in it states a number that is in the results file; steps name a design, question and request, and the page fills the figures in.
 
-**The narrative.** One pinned scene: three context windows side by side for question `p2`, each with the 60,000 token limit line (`drawWindow`, with `thresholdLabel` naming the session limit, not compaction), filled by `drawBlocks`. Under each: requests so far, input tokens so far, and the outcome once reached. Seven steps, Back and Next, arrow keys, built with `createScrolly`; `onStep(index)` rebuilds the scene from the index alone:
+**The narrative.** (Corrected after Task 3: the engine's limit is on a session's total input across all requests, not on context size. Draw session budgets, not context windows; `docs/BUILD_SPEC.md` section 6.9 has the corrected steps and takes precedence over the table below.) One pinned scene: three session budgets side by side for question `p2`, each showing the total input sent so far against the 60,000 token limit line, as the token growth page draws total input paid, filled by `drawBlocks`. Under each: requests so far, input tokens so far, and the outcome once reached. Seven steps, Back and Next, arrow keys, built with `createScrolly`; `onStep(index)` rebuilds the scene from the index alone:
 
 | Step | Scene | The text must say |
 |---|---|---|
@@ -362,7 +362,7 @@ Every step's text gives what the software did, with the real tool names, dataset
 | Control | Choices |
 |---|---|
 | Question | the three practice questions, by their kind and text |
-| A search returns | Five results / Every dataset |
+| A search returns | At most five matches / Every dataset |
 | Each result shows | Name and description / Name, description and note |
 | Catalogue notes | None written / Written by someone who knows the data |
 

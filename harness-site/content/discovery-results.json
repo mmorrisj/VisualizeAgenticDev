@@ -1,0 +1,6283 @@
+{
+ "generated_by": "tools/import_discovery.py",
+ "source": "demo.json",
+ "created": "2026-12-01",
+ "agent": {
+  "kind": "mock",
+  "display": "Mock (good with any prompt)"
+ },
+ "catalogue": {
+  "sha256": "4f1c46b4cb91dd3ea7ccb048d5a27ab862d57eb6f993e3043c08d3ada20a9809",
+  "datasets": 200,
+  "synthetic": true
+ },
+ "limits": {
+  "max_requests": 25,
+  "max_input_tokens": 60000,
+  "max_result_chars": 8000,
+  "max_query_rows": 50
+ },
+ "questions": [
+  {
+   "id": "p1",
+   "kind": "straightforward",
+   "text": "How many support tickets were opened with urgent priority in August 2026?",
+   "answer": 6,
+   "datasets": [
+    [
+     "support_tickets"
+    ]
+   ],
+   "trap": null
+  },
+  {
+   "id": "p2",
+   "kind": "misleading",
+   "text": "How many orders were placed in the second quarter of 2026?",
+   "answer": 114,
+   "datasets": [
+    [
+     "sls_ord_hdr"
+    ]
+   ],
+   "trap": {
+    "dataset": "orders_export_full",
+    "value": 125,
+    "why": "an export that repeats some 2026 orders"
+   }
+  },
+  {
+   "id": "p3",
+   "kind": "two-datasets",
+   "text": "How many orders placed in 2026 came from customers in the enterprise segment?",
+   "answer": 58,
+   "datasets": [
+    [
+     "sls_ord_hdr",
+     "cust_dim"
+    ]
+   ],
+   "trap": {
+    "dataset": "customers_billing",
+    "value": 222,
+    "why": "billing accounts: several per customer, and plan is not segment"
+   }
+  }
+ ],
+ "designs": [
+  {
+   "id": "few-shown-notes",
+   "results": "few",
+   "shows_notes": true,
+   "has_notes": true
+  },
+  {
+   "id": "few-shown-none",
+   "results": "few",
+   "shows_notes": true,
+   "has_notes": false
+  },
+  {
+   "id": "few-hidden-notes",
+   "results": "few",
+   "shows_notes": false,
+   "has_notes": true
+  },
+  {
+   "id": "few-hidden-none",
+   "results": "few",
+   "shows_notes": false,
+   "has_notes": false
+  },
+  {
+   "id": "everything-shown-notes",
+   "results": "everything",
+   "shows_notes": true,
+   "has_notes": true
+  },
+  {
+   "id": "everything-shown-none",
+   "results": "everything",
+   "shows_notes": true,
+   "has_notes": false
+  },
+  {
+   "id": "everything-hidden-notes",
+   "results": "everything",
+   "shows_notes": false,
+   "has_notes": true
+  },
+  {
+   "id": "everything-hidden-none",
+   "results": "everything",
+   "shows_notes": false,
+   "has_notes": false
+  }
+ ],
+ "sessions": [
+  {
+   "design": "few-shown-notes",
+   "question": "p1",
+   "outcome": "correct",
+   "why": "",
+   "answer": "6",
+   "declared": [
+    "support_tickets"
+   ],
+   "queried": [
+    "support_tickets"
+   ],
+   "final_message": "I checked the catalogue and the data.\n\nDATASETS: support_tickets\nANSWER: 6",
+   "limit_hit": null,
+   "requests": 4,
+   "input_tokens": 2602,
+   "output_tokens": 170,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 1492,
+    "conversation": 640,
+    "tool_results": 470
+   },
+   "largest_result_chars": 459,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 40,
+     "tool_results": 0,
+     "total": 413,
+     "output": 43,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 119,
+     "tool_results": 114,
+     "total": 606,
+     "output": 39,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 192,
+     "tool_results": 177,
+     "total": 742,
+     "output": 62,
+     "calls": [
+      "run_query"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 289,
+     "tool_results": 179,
+     "total": 841,
+     "output": 26,
+     "calls": []
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "support tickets urgent priority"
+     },
+     "result_chars": 459,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 3,
+     "excerpt": "[1] support_tickets\n    description: Support tickets\n    note: Support tickets from 2025 onwards, with priority, product and the date opened.\n[2] helpdesk_legacy\n    description: Tickets\n    note: Tickets from the old helpdesk, 2022 to 2024. Different severity codes.\n[3] ops_turnaround_times\n    description: Turnaround"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "support_tickets"
+     },
+     "result_chars": 252,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "support_tickets\nrows: 700\ndescription: Support tickets\nnote: Support tickets from 2025 onwards, with priority, product and the date opened.\ncolumns: ticket_id INTEGER, cust_id INTEGER, product_id INTEGER, opened_at TEXT, priority TEXT, resolved_on TEXT"
+    },
+    {
+     "tool": "run_query",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM support_tickets WHERE priority = 'urgent' AND opened_at >= '2026-08-01' AND opened_at < '2026-09-01'"
+     },
+     "result_chars": 10,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "COUNT(*)\n6"
+    }
+   ]
+  },
+  {
+   "design": "few-shown-notes",
+   "question": "p2",
+   "outcome": "correct",
+   "why": "",
+   "answer": "114",
+   "declared": [
+    "sls_ord_hdr"
+   ],
+   "queried": [
+    "sls_ord_hdr"
+   ],
+   "final_message": "I checked the catalogue and the data.\n\nDATASETS: sls_ord_hdr\nANSWER: 114",
+   "limit_hit": null,
+   "requests": 4,
+   "input_tokens": 2596,
+   "output_tokens": 157,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 1492,
+    "conversation": 600,
+    "tool_results": 504
+   },
+   "largest_result_chars": 485,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 36,
+     "tool_results": 0,
+     "total": 409,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 111,
+     "tool_results": 121,
+     "total": 605,
+     "output": 37,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 183,
+     "tool_results": 190,
+     "total": 746,
+     "output": 54,
+     "calls": [
+      "run_query"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 270,
+     "tool_results": 193,
+     "total": 836,
+     "output": 26,
+     "calls": []
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 485,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 3,
+     "excerpt": "[1] orders_archive\n    description: Orders\n    note: Orders placed before July 2025, from the old system. Nothing from 2026.\n[2] orders_export_full\n    description: All orders placed\n    note: A reporting export of orders. It repeats some 2026 orders, so counts from it are too high. Use sls_ord_hdr instead.\n[3] sls_ord"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sls_ord_hdr"
+     },
+     "result_chars": 279,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sls_ord_hdr\nrows: 900\nnote: Orders: the system of record. One row per order placed, 2025 and 2026. Use this for any count or total of orders. ord_ts is when the order was placed.\ncolumns: ord_id INTEGER, cust_id INTEGER, ord_ts TEXT, status TEXT, total_cents INTEGER, region TEXT"
+    },
+    {
+     "tool": "run_query",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM sls_ord_hdr WHERE ord_ts >= '2026-04-01' AND ord_ts < '2026-07-01'"
+     },
+     "result_chars": 12,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "COUNT(*)\n114"
+    }
+   ]
+  },
+  {
+   "design": "few-shown-notes",
+   "question": "p3",
+   "outcome": "correct",
+   "why": "",
+   "answer": "58",
+   "declared": [
+    "sls_ord_hdr",
+    "cust_dim"
+   ],
+   "queried": [
+    "cust_dim",
+    "sls_ord_hdr"
+   ],
+   "final_message": "I checked the catalogue and the data.\n\nDATASETS: sls_ord_hdr, cust_dim\nANSWER: 58",
+   "limit_hit": null,
+   "requests": 6,
+   "input_tokens": 5344,
+   "output_tokens": 246,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 2238,
+    "conversation": 1386,
+    "tool_results": 1720
+   },
+   "largest_result_chars": 786,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 41,
+     "tool_results": 0,
+     "total": 414,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 116,
+     "tool_results": 121,
+     "total": 610,
+     "output": 39,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 192,
+     "tool_results": 317,
+     "total": 882,
+     "output": 37,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 265,
+     "tool_results": 386,
+     "total": 1024,
+     "output": 36,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 336,
+     "tool_results": 447,
+     "total": 1156,
+     "output": 66,
+     "calls": [
+      "run_query"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 436,
+     "tool_results": 449,
+     "total": 1258,
+     "output": 28,
+     "calls": []
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 485,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 3,
+     "excerpt": "[1] orders_archive\n    description: Orders\n    note: Orders placed before July 2025, from the old system. Nothing from 2026.\n[2] orders_export_full\n    description: All orders placed\n    note: A reporting export of orders. It repeats some 2026 orders, so counts from it are too high. Use sls_ord_hdr instead.\n[3] sls_ord"
+    },
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "customers segment"
+     },
+     "result_chars": 786,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 5,
+     "excerpt": "[1] customers_billing\n    description: Customers\n    note: Billing accounts, not customers: a customer can have several. plan is the billing plan, not the customer segment.\n[2] customers_2023_snapshot\n    description: Customer list\n    note: A frozen list of customers as of the end of 2023. Out of date.\n[3] cust_dim\n  "
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sls_ord_hdr"
+     },
+     "result_chars": 279,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sls_ord_hdr\nrows: 900\nnote: Orders: the system of record. One row per order placed, 2025 and 2026. Use this for any count or total of orders. ord_ts is when the order was placed.\ncolumns: ord_id INTEGER, cust_id INTEGER, ord_ts TEXT, status TEXT, total_cents INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "cust_dim"
+     },
+     "result_chars": 247,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "cust_dim\nrows: 300\ndescription: customer dimension\nnote: Customers: the system of record. One row per customer, with segment, country and signup date (signup_dt).\ncolumns: cust_id INTEGER, cust_name TEXT, segment TEXT, signup_dt TEXT, country TEXT"
+    },
+    {
+     "tool": "run_query",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM sls_ord_hdr o JOIN cust_dim c ON c.cust_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND c.segment = 'enterprise'"
+     },
+     "result_chars": 11,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "COUNT(*)\n58"
+    }
+   ]
+  },
+  {
+   "design": "few-shown-none",
+   "question": "p1",
+   "outcome": "correct",
+   "why": "",
+   "answer": "6",
+   "declared": [
+    "support_tickets"
+   ],
+   "queried": [
+    "support_tickets"
+   ],
+   "final_message": "I checked the catalogue and the data.\n\nDATASETS: support_tickets\nANSWER: 6",
+   "limit_hit": null,
+   "requests": 4,
+   "input_tokens": 2283,
+   "output_tokens": 170,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 1492,
+    "conversation": 635,
+    "tool_results": 156
+   },
+   "largest_result_chars": 167,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 40,
+     "tool_results": 0,
+     "total": 413,
+     "output": 43,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 117,
+     "tool_results": 24,
+     "total": 514,
+     "output": 39,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 191,
+     "tool_results": 65,
+     "total": 629,
+     "output": 62,
+     "calls": [
+      "run_query"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 287,
+     "tool_results": 67,
+     "total": 727,
+     "output": 26,
+     "calls": []
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "support tickets urgent priority"
+     },
+     "result_chars": 97,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 2,
+     "excerpt": "[1] support_tickets\n    description: Support tickets\n[2] helpdesk_legacy\n    description: Tickets"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "support_tickets"
+     },
+     "result_chars": 167,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "support_tickets\nrows: 700\ndescription: Support tickets\ncolumns: ticket_id INTEGER, cust_id INTEGER, product_id INTEGER, opened_at TEXT, priority TEXT, resolved_on TEXT"
+    },
+    {
+     "tool": "run_query",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM support_tickets WHERE priority = 'urgent' AND opened_at >= '2026-08-01' AND opened_at < '2026-09-01'"
+     },
+     "result_chars": 10,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "COUNT(*)\n6"
+    }
+   ]
+  },
+  {
+   "design": "few-shown-none",
+   "question": "p2",
+   "outcome": "trap",
+   "why": "fell into a trap: an export that repeats some 2026 orders",
+   "answer": "125",
+   "declared": [
+    "orders_export_full"
+   ],
+   "queried": [
+    "orders_export_full"
+   ],
+   "final_message": "I checked the catalogue and the data.\n\nDATASETS: orders_export_full\nANSWER: 125",
+   "limit_hit": null,
+   "requests": 4,
+   "input_tokens": 2254,
+   "output_tokens": 166,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 1492,
+    "conversation": 606,
+    "tool_results": 156
+   },
+   "largest_result_chars": 156,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 36,
+     "tool_results": 0,
+     "total": 409,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 110,
+     "tool_results": 25,
+     "total": 508,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 185,
+     "tool_results": 64,
+     "total": 622,
+     "output": 57,
+     "calls": [
+      "run_query"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 275,
+     "tool_results": 67,
+     "total": 715,
+     "output": 28,
+     "calls": []
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 100,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 2,
+     "excerpt": "[1] orders_export_full\n    description: All orders placed\n[2] orders_archive\n    description: Orders"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_export_full"
+     },
+     "result_chars": 156,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_export_full\nrows: 945\ndescription: All orders placed\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, status TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "run_query",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM orders_export_full WHERE placed_at >= '2026-04-01' AND placed_at < '2026-07-01'"
+     },
+     "result_chars": 12,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "COUNT(*)\n125"
+    }
+   ]
+  },
+  {
+   "design": "few-shown-none",
+   "question": "p3",
+   "outcome": "trap",
+   "why": "fell into a trap: billing accounts: several per customer, and plan is not segment",
+   "answer": "222",
+   "declared": [
+    "orders_export_full",
+    "customers_billing"
+   ],
+   "queried": [
+    "customers_billing",
+    "orders_export_full"
+   ],
+   "final_message": "I checked the catalogue and the data.\n\nDATASETS: orders_export_full, customers_billing\nANSWER: 222",
+   "limit_hit": null,
+   "requests": 6,
+   "input_tokens": 4212,
+   "output_tokens": 264,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 2238,
+    "conversation": 1393,
+    "tool_results": 581
+   },
+   "largest_result_chars": 257,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 41,
+     "tool_results": 0,
+     "total": 414,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 114,
+     "tool_results": 25,
+     "total": 512,
+     "output": 39,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 190,
+     "tool_results": 89,
+     "total": 652,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 265,
+     "tool_results": 128,
+     "total": 766,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 339,
+     "tool_results": 168,
+     "total": 880,
+     "output": 72,
+     "calls": [
+      "run_query"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 444,
+     "tool_results": 171,
+     "total": 988,
+     "output": 32,
+     "calls": []
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 100,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 2,
+     "excerpt": "[1] orders_export_full\n    description: All orders placed\n[2] orders_archive\n    description: Orders"
+    },
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "customers segment"
+     },
+     "result_chars": 257,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 5,
+     "excerpt": "[1] customers_2023_snapshot\n    description: Customer list\n[2] customers_billing\n    description: Customers\n[3] cust_dim\n    description: customer dimension\n[4] orders_archive\n    description: Orders\n[5] orders_export_full\n    description: All orders placed"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_export_full"
+     },
+     "result_chars": 156,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_export_full\nrows: 945\ndescription: All orders placed\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, status TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "customers_billing"
+     },
+     "result_chars": 160,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "customers_billing\nrows: 500\ndescription: Customers\ncolumns: account_id INTEGER, customer_id INTEGER, customer_name TEXT, created_at TEXT, plan TEXT, status TEXT"
+    },
+    {
+     "tool": "run_query",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM orders_export_full o JOIN customers_billing b ON b.customer_id = o.customer_id WHERE o.placed_at >= '2026-01-01' AND b.plan = 'enterprise'"
+     },
+     "result_chars": 12,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "COUNT(*)\n222"
+    }
+   ]
+  },
+  {
+   "design": "few-hidden-notes",
+   "question": "p1",
+   "outcome": "correct",
+   "why": "",
+   "answer": "6",
+   "declared": [
+    "support_tickets"
+   ],
+   "queried": [
+    "support_tickets"
+   ],
+   "final_message": "I checked the catalogue and the data.\n\nDATASETS: support_tickets\nANSWER: 6",
+   "limit_hit": null,
+   "requests": 4,
+   "input_tokens": 2337,
+   "output_tokens": 170,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 1492,
+    "conversation": 638,
+    "tool_results": 207
+   },
+   "largest_result_chars": 167,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 40,
+     "tool_results": 0,
+     "total": 413,
+     "output": 43,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 118,
+     "tool_results": 41,
+     "total": 532,
+     "output": 39,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 192,
+     "tool_results": 82,
+     "total": 647,
+     "output": 62,
+     "calls": [
+      "run_query"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 288,
+     "tool_results": 84,
+     "total": 745,
+     "output": 26,
+     "calls": []
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "support tickets urgent priority"
+     },
+     "result_chars": 167,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 3,
+     "excerpt": "[1] support_tickets\n    description: Support tickets\n[2] helpdesk_legacy\n    description: Tickets\n[3] ops_turnaround_times\n    description: Turnaround / delivery times"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "support_tickets"
+     },
+     "result_chars": 167,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "support_tickets\nrows: 700\ndescription: Support tickets\ncolumns: ticket_id INTEGER, cust_id INTEGER, product_id INTEGER, opened_at TEXT, priority TEXT, resolved_on TEXT"
+    },
+    {
+     "tool": "run_query",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM support_tickets WHERE priority = 'urgent' AND opened_at >= '2026-08-01' AND opened_at < '2026-09-01'"
+     },
+     "result_chars": 10,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "COUNT(*)\n6"
+    }
+   ]
+  },
+  {
+   "design": "few-hidden-notes",
+   "question": "p2",
+   "outcome": "trap",
+   "why": "fell into a trap: an export that repeats some 2026 orders",
+   "answer": "125",
+   "declared": [
+    "orders_export_full"
+   ],
+   "queried": [
+    "orders_export_full"
+   ],
+   "final_message": "I checked the catalogue and the data.\n\nDATASETS: orders_export_full\nANSWER: 125",
+   "limit_hit": null,
+   "requests": 4,
+   "input_tokens": 2266,
+   "output_tokens": 166,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 1492,
+    "conversation": 606,
+    "tool_results": 168
+   },
+   "largest_result_chars": 156,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 36,
+     "tool_results": 0,
+     "total": 409,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 110,
+     "tool_results": 29,
+     "total": 512,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 185,
+     "tool_results": 68,
+     "total": 626,
+     "output": 57,
+     "calls": [
+      "run_query"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 275,
+     "tool_results": 71,
+     "total": 719,
+     "output": 28,
+     "calls": []
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 116,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 3,
+     "excerpt": "[1] orders_archive\n    description: Orders\n[2] orders_export_full\n    description: All orders placed\n[3] sls_ord_hdr"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_export_full"
+     },
+     "result_chars": 156,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_export_full\nrows: 945\ndescription: All orders placed\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, status TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "run_query",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM orders_export_full WHERE placed_at >= '2026-04-01' AND placed_at < '2026-07-01'"
+     },
+     "result_chars": 12,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "COUNT(*)\n125"
+    }
+   ]
+  },
+  {
+   "design": "few-hidden-notes",
+   "question": "p3",
+   "outcome": "trap",
+   "why": "fell into a trap: billing accounts: several per customer, and plan is not segment",
+   "answer": "222",
+   "declared": [
+    "orders_export_full",
+    "customers_billing"
+   ],
+   "queried": [
+    "customers_billing",
+    "orders_export_full"
+   ],
+   "final_message": "I checked the catalogue and the data.\n\nDATASETS: orders_export_full, customers_billing\nANSWER: 222",
+   "limit_hit": null,
+   "requests": 6,
+   "input_tokens": 4246,
+   "output_tokens": 264,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 2238,
+    "conversation": 1395,
+    "tool_results": 613
+   },
+   "largest_result_chars": 269,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 41,
+     "tool_results": 0,
+     "total": 414,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 115,
+     "tool_results": 29,
+     "total": 517,
+     "output": 39,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 190,
+     "tool_results": 96,
+     "total": 659,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 265,
+     "tool_results": 135,
+     "total": 773,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 339,
+     "tool_results": 175,
+     "total": 887,
+     "output": 72,
+     "calls": [
+      "run_query"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 445,
+     "tool_results": 178,
+     "total": 996,
+     "output": 32,
+     "calls": []
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 116,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 3,
+     "excerpt": "[1] orders_archive\n    description: Orders\n[2] orders_export_full\n    description: All orders placed\n[3] sls_ord_hdr"
+    },
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "customers segment"
+     },
+     "result_chars": 269,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 5,
+     "excerpt": "[1] customers_billing\n    description: Customers\n[2] customers_2023_snapshot\n    description: Customer list\n[3] cust_dim\n    description: customer dimension\n[4] ops_turnaround_times\n    description: Turnaround / delivery times\n[5] orders_archive\n    description: Orders"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_export_full"
+     },
+     "result_chars": 156,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_export_full\nrows: 945\ndescription: All orders placed\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, status TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "customers_billing"
+     },
+     "result_chars": 160,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "customers_billing\nrows: 500\ndescription: Customers\ncolumns: account_id INTEGER, customer_id INTEGER, customer_name TEXT, created_at TEXT, plan TEXT, status TEXT"
+    },
+    {
+     "tool": "run_query",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM orders_export_full o JOIN customers_billing b ON b.customer_id = o.customer_id WHERE o.placed_at >= '2026-01-01' AND b.plan = 'enterprise'"
+     },
+     "result_chars": 12,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "COUNT(*)\n222"
+    }
+   ]
+  },
+  {
+   "design": "few-hidden-none",
+   "question": "p1",
+   "outcome": "correct",
+   "why": "",
+   "answer": "6",
+   "declared": [
+    "support_tickets"
+   ],
+   "queried": [
+    "support_tickets"
+   ],
+   "final_message": "I checked the catalogue and the data.\n\nDATASETS: support_tickets\nANSWER: 6",
+   "limit_hit": null,
+   "requests": 4,
+   "input_tokens": 2283,
+   "output_tokens": 170,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 1492,
+    "conversation": 635,
+    "tool_results": 156
+   },
+   "largest_result_chars": 167,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 40,
+     "tool_results": 0,
+     "total": 413,
+     "output": 43,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 117,
+     "tool_results": 24,
+     "total": 514,
+     "output": 39,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 191,
+     "tool_results": 65,
+     "total": 629,
+     "output": 62,
+     "calls": [
+      "run_query"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 287,
+     "tool_results": 67,
+     "total": 727,
+     "output": 26,
+     "calls": []
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "support tickets urgent priority"
+     },
+     "result_chars": 97,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 2,
+     "excerpt": "[1] support_tickets\n    description: Support tickets\n[2] helpdesk_legacy\n    description: Tickets"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "support_tickets"
+     },
+     "result_chars": 167,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "support_tickets\nrows: 700\ndescription: Support tickets\ncolumns: ticket_id INTEGER, cust_id INTEGER, product_id INTEGER, opened_at TEXT, priority TEXT, resolved_on TEXT"
+    },
+    {
+     "tool": "run_query",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM support_tickets WHERE priority = 'urgent' AND opened_at >= '2026-08-01' AND opened_at < '2026-09-01'"
+     },
+     "result_chars": 10,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "COUNT(*)\n6"
+    }
+   ]
+  },
+  {
+   "design": "few-hidden-none",
+   "question": "p2",
+   "outcome": "trap",
+   "why": "fell into a trap: an export that repeats some 2026 orders",
+   "answer": "125",
+   "declared": [
+    "orders_export_full"
+   ],
+   "queried": [
+    "orders_export_full"
+   ],
+   "final_message": "I checked the catalogue and the data.\n\nDATASETS: orders_export_full\nANSWER: 125",
+   "limit_hit": null,
+   "requests": 4,
+   "input_tokens": 2254,
+   "output_tokens": 166,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 1492,
+    "conversation": 606,
+    "tool_results": 156
+   },
+   "largest_result_chars": 156,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 36,
+     "tool_results": 0,
+     "total": 409,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 110,
+     "tool_results": 25,
+     "total": 508,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 185,
+     "tool_results": 64,
+     "total": 622,
+     "output": 57,
+     "calls": [
+      "run_query"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 275,
+     "tool_results": 67,
+     "total": 715,
+     "output": 28,
+     "calls": []
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 100,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 2,
+     "excerpt": "[1] orders_export_full\n    description: All orders placed\n[2] orders_archive\n    description: Orders"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_export_full"
+     },
+     "result_chars": 156,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_export_full\nrows: 945\ndescription: All orders placed\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, status TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "run_query",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM orders_export_full WHERE placed_at >= '2026-04-01' AND placed_at < '2026-07-01'"
+     },
+     "result_chars": 12,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "COUNT(*)\n125"
+    }
+   ]
+  },
+  {
+   "design": "few-hidden-none",
+   "question": "p3",
+   "outcome": "trap",
+   "why": "fell into a trap: billing accounts: several per customer, and plan is not segment",
+   "answer": "222",
+   "declared": [
+    "orders_export_full",
+    "customers_billing"
+   ],
+   "queried": [
+    "customers_billing",
+    "orders_export_full"
+   ],
+   "final_message": "I checked the catalogue and the data.\n\nDATASETS: orders_export_full, customers_billing\nANSWER: 222",
+   "limit_hit": null,
+   "requests": 6,
+   "input_tokens": 4212,
+   "output_tokens": 264,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 2238,
+    "conversation": 1393,
+    "tool_results": 581
+   },
+   "largest_result_chars": 257,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 41,
+     "tool_results": 0,
+     "total": 414,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 114,
+     "tool_results": 25,
+     "total": 512,
+     "output": 39,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 190,
+     "tool_results": 89,
+     "total": 652,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 265,
+     "tool_results": 128,
+     "total": 766,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 339,
+     "tool_results": 168,
+     "total": 880,
+     "output": 72,
+     "calls": [
+      "run_query"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 444,
+     "tool_results": 171,
+     "total": 988,
+     "output": 32,
+     "calls": []
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 100,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 2,
+     "excerpt": "[1] orders_export_full\n    description: All orders placed\n[2] orders_archive\n    description: Orders"
+    },
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "customers segment"
+     },
+     "result_chars": 257,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": 5,
+     "excerpt": "[1] customers_2023_snapshot\n    description: Customer list\n[2] customers_billing\n    description: Customers\n[3] cust_dim\n    description: customer dimension\n[4] orders_archive\n    description: Orders\n[5] orders_export_full\n    description: All orders placed"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_export_full"
+     },
+     "result_chars": 156,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_export_full\nrows: 945\ndescription: All orders placed\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, status TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "customers_billing"
+     },
+     "result_chars": 160,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "customers_billing\nrows: 500\ndescription: Customers\ncolumns: account_id INTEGER, customer_id INTEGER, customer_name TEXT, created_at TEXT, plan TEXT, status TEXT"
+    },
+    {
+     "tool": "run_query",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM orders_export_full o JOIN customers_billing b ON b.customer_id = o.customer_id WHERE o.placed_at >= '2026-01-01' AND b.plan = 'enterprise'"
+     },
+     "result_chars": 12,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "COUNT(*)\n222"
+    }
+   ]
+  },
+  {
+   "design": "everything-shown-notes",
+   "question": "p1",
+   "outcome": "limit",
+   "why": "the session did not finish (hit limit)",
+   "answer": null,
+   "declared": null,
+   "queried": [],
+   "final_message": "",
+   "limit_hit": "60000 input tokens",
+   "requests": 18,
+   "input_tokens": 60180,
+   "output_tokens": 763,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 6714,
+    "conversation": 13476,
+    "tool_results": 39990
+   },
+   "largest_result_chars": 8000,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 40,
+     "tool_results": 0,
+     "total": 413,
+     "output": 43,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 177,
+     "tool_results": 2000,
+     "total": 2550,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 251,
+     "tool_results": 2063,
+     "total": 2687,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 325,
+     "tool_results": 2107,
+     "total": 2805,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 402,
+     "tool_results": 2165,
+     "total": 2940,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 480,
+     "tool_results": 2204,
+     "total": 3057,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 558,
+     "tool_results": 2239,
+     "total": 3170,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 635,
+     "tool_results": 2265,
+     "total": 3273,
+     "output": 38,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 708,
+     "tool_results": 2334,
+     "total": 3415,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 787,
+     "tool_results": 2377,
+     "total": 3537,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 865,
+     "tool_results": 2403,
+     "total": 3641,
+     "output": 45,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 945,
+     "tool_results": 2435,
+     "total": 3753,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1023,
+     "tool_results": 2473,
+     "total": 3869,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1102,
+     "tool_results": 2515,
+     "total": 3990,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1179,
+     "tool_results": 2556,
+     "total": 4108,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1255,
+     "tool_results": 2581,
+     "total": 4209,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1332,
+     "tool_results": 2617,
+     "total": 4322,
+     "output": 45,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1412,
+     "tool_results": 2656,
+     "total": 4441,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "support tickets urgent priority"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 16172,
+     "results_listed": 65,
+     "excerpt": "[1] support_tickets\n    rows: 700\n    description: Support tickets\n    note: Support tickets from 2025 onwards, with priority, product and the date opened.\n    columns: ticket_id, cust_id, product_id, opened_at, priority, resolved_on\n[2] helpdesk_legacy\n    rows: 200\n    description: Tickets\n    note: Tickets from the "
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "support_tickets"
+     },
+     "result_chars": 252,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "support_tickets\nrows: 700\ndescription: Support tickets\nnote: Support tickets from 2025 onwards, with priority, product and the date opened.\ncolumns: ticket_id INTEGER, cust_id INTEGER, product_id INTEGER, opened_at TEXT, priority TEXT, resolved_on TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "helpdesk_legacy"
+     },
+     "result_chars": 176,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "helpdesk_legacy\nrows: 200\ndescription: Tickets\nnote: Tickets from the old helpdesk, 2022 to 2024. Different severity codes.\ncolumns: ticket_no INTEGER, logged_at TEXT, sev TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "ops_turnaround_times"
+     },
+     "result_chars": 234,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "ops_turnaround_times\nrows: 27\ndescription: Turnaround / delivery times\nnote: Average days the support teams took to close tickets, per month. Nothing here is about deliveries to customers.\ncolumns: team TEXT, month TEXT, avg_days REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "tbl_fac_cleaning_rota"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "tbl_fac_cleaning_rota\nrows: 15\ndescription: cleaning rota\ncolumns: id INTEGER, fy INTEGER, cost_centre TEXT, name TEXT, updated_at TEXT, status TEXT, code TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fin_gl_intercompany_v2"
+     },
+     "result_chars": 143,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fin_gl_intercompany_v2\nrows: 8\ndescription: Extract for reporting\ncolumns: id INTEGER, cost_centre TEXT, updated_at TEXT, status TEXT, pct REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "proc_rfq_response_v2"
+     },
+     "result_chars": 105,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "proc_rfq_response_v2\nrows: 12\ncolumns: id INTEGER, dt TEXT, cost_centre TEXT, fy INTEGER, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sls_ord_hdr"
+     },
+     "result_chars": 279,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sls_ord_hdr\nrows: 900\nnote: Orders: the system of record. One row per order placed, 2025 and 2026. Use this for any count or total of orders. ord_ts is when the order was placed.\ncolumns: ord_id INTEGER, cust_id INTEGER, ord_ts TEXT, status TEXT, total_cents INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "energy_meter_fac_extract"
+     },
+     "result_chars": 175,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "energy_meter_fac_extract\nrows: 9\ndescription: Monthly energy meter\ncolumns: id INTEGER, updated_at TEXT, amount REAL, qty INTEGER, code TEXT, notes TEXT, name TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_dsar_request_mth"
+     },
+     "result_chars": 107,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_dsar_request_mth\nrows: 6\ncolumns: id INTEGER, notes TEXT, code TEXT, dt TEXT, status TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_parking_permit_daily"
+     },
+     "result_chars": 131,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_parking_permit_daily\nrows: 9\ndescription: Loaded nightly\ncolumns: id INTEGER, region TEXT, pct REAL, name TEXT, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_parking_permit"
+     },
+     "result_chars": 154,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_fac_parking_permit\nrows: 11\ndescription: Monthly parking permit\ncolumns: id INTEGER, qty INTEGER, updated_at TEXT, region TEXT, code TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_cleaning_rota_daily"
+     },
+     "result_chars": 171,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_cleaning_rota_daily\nrows: 11\ndescription: Owner: fac team\ncolumns: id INTEGER, fy INTEGER, status TEXT, qty INTEGER, owner TEXT, updated_at TEXT, pct REAL, amount REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_trademark"
+     },
+     "result_chars": 165,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_trademark\nrows: 11\ndescription: Loaded nightly\ncolumns: id INTEGER, code TEXT, region TEXT, dt TEXT, notes TEXT, amount REAL, qty INTEGER, cost_centre TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_nda_log_mth"
+     },
+     "result_chars": 101,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_nda_log_mth\nrows: 5\ncolumns: id INTEGER, updated_at TEXT, owner TEXT, cost_centre TEXT, dt TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_policy_ack"
+     },
+     "result_chars": 146,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_policy_ack\nrows: 6\ndescription: policy ack data\ncolumns: id INTEGER, status TEXT, cost_centre TEXT, dt TEXT, updated_at TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sales_pipeline_stage_mth"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sales_pipeline_stage_mth\nrows: 8\ndescription: Loaded nightly\ncolumns: id INTEGER, notes TEXT, owner TEXT, region TEXT, code TEXT, cost_centre TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "web_error_log_mth"
+     },
+     "result_chars": 118,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": ""
+    }
+   ]
+  },
+  {
+   "design": "everything-shown-notes",
+   "question": "p2",
+   "outcome": "limit",
+   "why": "the session did not finish (hit limit)",
+   "answer": null,
+   "declared": null,
+   "queried": [],
+   "final_message": "",
+   "limit_hit": "60000 input tokens",
+   "requests": 18,
+   "input_tokens": 60110,
+   "output_tokens": 757,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 6714,
+    "conversation": 13350,
+    "tool_results": 40046
+   },
+   "largest_result_chars": 8000,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 36,
+     "tool_results": 0,
+     "total": 409,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 170,
+     "tool_results": 2000,
+     "total": 2543,
+     "output": 39,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 244,
+     "tool_results": 2051,
+     "total": 2668,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 320,
+     "tool_results": 2120,
+     "total": 2813,
+     "output": 38,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 393,
+     "tool_results": 2189,
+     "total": 2955,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 471,
+     "tool_results": 2228,
+     "total": 3072,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 549,
+     "tool_results": 2263,
+     "total": 3185,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 625,
+     "tool_results": 2289,
+     "total": 3287,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 705,
+     "tool_results": 2332,
+     "total": 3410,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 783,
+     "tool_results": 2358,
+     "total": 3514,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 862,
+     "tool_results": 2390,
+     "total": 3625,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 937,
+     "tool_results": 2434,
+     "total": 3744,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1015,
+     "tool_results": 2472,
+     "total": 3860,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1094,
+     "tool_results": 2514,
+     "total": 3981,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1171,
+     "tool_results": 2555,
+     "total": 4099,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1247,
+     "tool_results": 2580,
+     "total": 4200,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1324,
+     "tool_results": 2616,
+     "total": 4313,
+     "output": 45,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1404,
+     "tool_results": 2655,
+     "total": 4432,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 16172,
+     "results_listed": 65,
+     "excerpt": "[1] orders_archive\n    rows: 400\n    description: Orders\n    note: Orders placed before July 2025, from the old system. Nothing from 2026.\n    columns: order_id, customer_id, placed_at, total_cents\n[2] orders_export_full\n    rows: 945\n    description: All orders placed\n    note: A reporting export of orders. It repeats"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_archive"
+     },
+     "result_chars": 206,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_archive\nrows: 400\ndescription: Orders\nnote: Orders placed before July 2025, from the old system. Nothing from 2026.\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_export_full"
+     },
+     "result_chars": 278,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_export_full\nrows: 945\ndescription: All orders placed\nnote: A reporting export of orders. It repeats some 2026 orders, so counts from it are too high. Use sls_ord_hdr instead.\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, status TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sls_ord_hdr"
+     },
+     "result_chars": 279,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sls_ord_hdr\nrows: 900\nnote: Orders: the system of record. One row per order placed, 2025 and 2026. Use this for any count or total of orders. ord_ts is when the order was placed.\ncolumns: ord_id INTEGER, cust_id INTEGER, ord_ts TEXT, status TEXT, total_cents INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "tbl_fac_cleaning_rota"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "tbl_fac_cleaning_rota\nrows: 15\ndescription: cleaning rota\ncolumns: id INTEGER, fy INTEGER, cost_centre TEXT, name TEXT, updated_at TEXT, status TEXT, code TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fin_gl_intercompany_v2"
+     },
+     "result_chars": 143,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fin_gl_intercompany_v2\nrows: 8\ndescription: Extract for reporting\ncolumns: id INTEGER, cost_centre TEXT, updated_at TEXT, status TEXT, pct REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "proc_rfq_response_v2"
+     },
+     "result_chars": 105,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "proc_rfq_response_v2\nrows: 12\ncolumns: id INTEGER, dt TEXT, cost_centre TEXT, fy INTEGER, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "energy_meter_fac_extract"
+     },
+     "result_chars": 175,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "energy_meter_fac_extract\nrows: 9\ndescription: Monthly energy meter\ncolumns: id INTEGER, updated_at TEXT, amount REAL, qty INTEGER, code TEXT, notes TEXT, name TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_dsar_request_mth"
+     },
+     "result_chars": 107,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_dsar_request_mth\nrows: 6\ncolumns: id INTEGER, notes TEXT, code TEXT, dt TEXT, status TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_parking_permit_daily"
+     },
+     "result_chars": 131,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_parking_permit_daily\nrows: 9\ndescription: Loaded nightly\ncolumns: id INTEGER, region TEXT, pct REAL, name TEXT, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "helpdesk_legacy"
+     },
+     "result_chars": 176,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "helpdesk_legacy\nrows: 200\ndescription: Tickets\nnote: Tickets from the old helpdesk, 2022 to 2024. Different severity codes.\ncolumns: ticket_no INTEGER, logged_at TEXT, sev TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_parking_permit"
+     },
+     "result_chars": 154,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_fac_parking_permit\nrows: 11\ndescription: Monthly parking permit\ncolumns: id INTEGER, qty INTEGER, updated_at TEXT, region TEXT, code TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_cleaning_rota_daily"
+     },
+     "result_chars": 171,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_cleaning_rota_daily\nrows: 11\ndescription: Owner: fac team\ncolumns: id INTEGER, fy INTEGER, status TEXT, qty INTEGER, owner TEXT, updated_at TEXT, pct REAL, amount REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_trademark"
+     },
+     "result_chars": 165,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_trademark\nrows: 11\ndescription: Loaded nightly\ncolumns: id INTEGER, code TEXT, region TEXT, dt TEXT, notes TEXT, amount REAL, qty INTEGER, cost_centre TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_nda_log_mth"
+     },
+     "result_chars": 101,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_nda_log_mth\nrows: 5\ncolumns: id INTEGER, updated_at TEXT, owner TEXT, cost_centre TEXT, dt TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_policy_ack"
+     },
+     "result_chars": 146,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_policy_ack\nrows: 6\ndescription: policy ack data\ncolumns: id INTEGER, status TEXT, cost_centre TEXT, dt TEXT, updated_at TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sales_pipeline_stage_mth"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sales_pipeline_stage_mth\nrows: 8\ndescription: Loaded nightly\ncolumns: id INTEGER, notes TEXT, owner TEXT, region TEXT, code TEXT, cost_centre TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "web_error_log_mth"
+     },
+     "result_chars": 118,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": ""
+    }
+   ]
+  },
+  {
+   "design": "everything-shown-notes",
+   "question": "p3",
+   "outcome": "limit",
+   "why": "the session did not finish (hit limit)",
+   "answer": null,
+   "declared": null,
+   "queried": [],
+   "final_message": "",
+   "limit_hit": "60000 input tokens",
+   "requests": 13,
+   "input_tokens": 61266,
+   "output_tokens": 541,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 4849,
+    "conversation": 7763,
+    "tool_results": 48654
+   },
+   "largest_result_chars": 8000,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 41,
+     "tool_results": 0,
+     "total": 414,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 174,
+     "tool_results": 2000,
+     "total": 2547,
+     "output": 39,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 305,
+     "tool_results": 4000,
+     "total": 4678,
+     "output": 39,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 379,
+     "tool_results": 4051,
+     "total": 4803,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 456,
+     "tool_results": 4120,
+     "total": 4949,
+     "output": 38,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 528,
+     "tool_results": 4189,
+     "total": 5090,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 606,
+     "tool_results": 4228,
+     "total": 5207,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 684,
+     "tool_results": 4263,
+     "total": 5320,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 761,
+     "tool_results": 4289,
+     "total": 5423,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 840,
+     "tool_results": 4332,
+     "total": 5545,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 918,
+     "tool_results": 4358,
+     "total": 5649,
+     "output": 45,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 998,
+     "tool_results": 4390,
+     "total": 5761,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1073,
+     "tool_results": 4434,
+     "total": 5880,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 16172,
+     "results_listed": 65,
+     "excerpt": "[1] orders_archive\n    rows: 400\n    description: Orders\n    note: Orders placed before July 2025, from the old system. Nothing from 2026.\n    columns: order_id, customer_id, placed_at, total_cents\n[2] orders_export_full\n    rows: 945\n    description: All orders placed\n    note: A reporting export of orders. It repeats"
+    },
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "customers segment"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 16172,
+     "results_listed": 60,
+     "excerpt": "[1] customers_billing\n    rows: 500\n    description: Customers\n    note: Billing accounts, not customers: a customer can have several. plan is the billing plan, not the customer segment.\n    columns: account_id, customer_id, customer_name, created_at, plan, status\n[2] customers_2023_snapshot\n    rows: 79\n    descriptio"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_archive"
+     },
+     "result_chars": 206,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_archive\nrows: 400\ndescription: Orders\nnote: Orders placed before July 2025, from the old system. Nothing from 2026.\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_export_full"
+     },
+     "result_chars": 278,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_export_full\nrows: 945\ndescription: All orders placed\nnote: A reporting export of orders. It repeats some 2026 orders, so counts from it are too high. Use sls_ord_hdr instead.\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, status TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sls_ord_hdr"
+     },
+     "result_chars": 279,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sls_ord_hdr\nrows: 900\nnote: Orders: the system of record. One row per order placed, 2025 and 2026. Use this for any count or total of orders. ord_ts is when the order was placed.\ncolumns: ord_id INTEGER, cust_id INTEGER, ord_ts TEXT, status TEXT, total_cents INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "tbl_fac_cleaning_rota"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "tbl_fac_cleaning_rota\nrows: 15\ndescription: cleaning rota\ncolumns: id INTEGER, fy INTEGER, cost_centre TEXT, name TEXT, updated_at TEXT, status TEXT, code TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fin_gl_intercompany_v2"
+     },
+     "result_chars": 143,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fin_gl_intercompany_v2\nrows: 8\ndescription: Extract for reporting\ncolumns: id INTEGER, cost_centre TEXT, updated_at TEXT, status TEXT, pct REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "proc_rfq_response_v2"
+     },
+     "result_chars": 105,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "proc_rfq_response_v2\nrows: 12\ncolumns: id INTEGER, dt TEXT, cost_centre TEXT, fy INTEGER, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "energy_meter_fac_extract"
+     },
+     "result_chars": 175,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "energy_meter_fac_extract\nrows: 9\ndescription: Monthly energy meter\ncolumns: id INTEGER, updated_at TEXT, amount REAL, qty INTEGER, code TEXT, notes TEXT, name TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_dsar_request_mth"
+     },
+     "result_chars": 107,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_dsar_request_mth\nrows: 6\ncolumns: id INTEGER, notes TEXT, code TEXT, dt TEXT, status TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_parking_permit_daily"
+     },
+     "result_chars": 131,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_parking_permit_daily\nrows: 9\ndescription: Loaded nightly\ncolumns: id INTEGER, region TEXT, pct REAL, name TEXT, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "helpdesk_legacy"
+     },
+     "result_chars": 176,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "helpdesk_legacy\nrows: 200\ndescription: Tickets\nnote: Tickets from the old helpdesk, 2022 to 2024. Different severity codes.\ncolumns: ticket_no INTEGER, logged_at TEXT, sev TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_parking_permit"
+     },
+     "result_chars": 154,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": ""
+    }
+   ]
+  },
+  {
+   "design": "everything-shown-none",
+   "question": "p1",
+   "outcome": "limit",
+   "why": "the session did not finish (hit limit)",
+   "answer": null,
+   "declared": null,
+   "queried": [],
+   "final_message": "",
+   "limit_hit": "60000 input tokens",
+   "requests": 19,
+   "input_tokens": 63315,
+   "output_tokens": 805,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 7087,
+    "conversation": 15037,
+    "tool_results": 41191
+   },
+   "largest_result_chars": 8000,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 40,
+     "tool_results": 0,
+     "total": 413,
+     "output": 43,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 180,
+     "tool_results": 2000,
+     "total": 2553,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 255,
+     "tool_results": 2041,
+     "total": 2669,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 330,
+     "tool_results": 2065,
+     "total": 2768,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 407,
+     "tool_results": 2104,
+     "total": 2884,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 486,
+     "tool_results": 2139,
+     "total": 2998,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 562,
+     "tool_results": 2165,
+     "total": 3100,
+     "output": 38,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 634,
+     "tool_results": 2195,
+     "total": 3202,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 714,
+     "tool_results": 2238,
+     "total": 3325,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 792,
+     "tool_results": 2264,
+     "total": 3429,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 871,
+     "tool_results": 2296,
+     "total": 3540,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 949,
+     "tool_results": 2334,
+     "total": 3656,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1029,
+     "tool_results": 2376,
+     "total": 3778,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1105,
+     "tool_results": 2417,
+     "total": 3895,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1181,
+     "tool_results": 2442,
+     "total": 3996,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1258,
+     "tool_results": 2478,
+     "total": 4109,
+     "output": 45,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1338,
+     "tool_results": 2517,
+     "total": 4228,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1414,
+     "tool_results": 2546,
+     "total": 4333,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1492,
+     "tool_results": 2574,
+     "total": 4439,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "support tickets urgent priority"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 14775,
+     "results_listed": 71,
+     "excerpt": "[1] support_tickets\n    rows: 700\n    description: Support tickets\n    columns: ticket_id, cust_id, product_id, opened_at, priority, resolved_on\n[2] helpdesk_legacy\n    rows: 200\n    description: Tickets\n    columns: ticket_no, logged_at, sev\n[3] tbl_fac_cleaning_rota\n    rows: 15\n    description: cleaning rota\n    col"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "support_tickets"
+     },
+     "result_chars": 167,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "support_tickets\nrows: 700\ndescription: Support tickets\ncolumns: ticket_id INTEGER, cust_id INTEGER, product_id INTEGER, opened_at TEXT, priority TEXT, resolved_on TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "helpdesk_legacy"
+     },
+     "result_chars": 99,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "helpdesk_legacy\nrows: 200\ndescription: Tickets\ncolumns: ticket_no INTEGER, logged_at TEXT, sev TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "tbl_fac_cleaning_rota"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "tbl_fac_cleaning_rota\nrows: 15\ndescription: cleaning rota\ncolumns: id INTEGER, fy INTEGER, cost_centre TEXT, name TEXT, updated_at TEXT, status TEXT, code TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fin_gl_intercompany_v2"
+     },
+     "result_chars": 143,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fin_gl_intercompany_v2\nrows: 8\ndescription: Extract for reporting\ncolumns: id INTEGER, cost_centre TEXT, updated_at TEXT, status TEXT, pct REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "proc_rfq_response_v2"
+     },
+     "result_chars": 105,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "proc_rfq_response_v2\nrows: 12\ncolumns: id INTEGER, dt TEXT, cost_centre TEXT, fy INTEGER, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sls_ord_hdr"
+     },
+     "result_chars": 122,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sls_ord_hdr\nrows: 900\ncolumns: ord_id INTEGER, cust_id INTEGER, ord_ts TEXT, status TEXT, total_cents INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "energy_meter_fac_extract"
+     },
+     "result_chars": 175,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "energy_meter_fac_extract\nrows: 9\ndescription: Monthly energy meter\ncolumns: id INTEGER, updated_at TEXT, amount REAL, qty INTEGER, code TEXT, notes TEXT, name TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_dsar_request_mth"
+     },
+     "result_chars": 107,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_dsar_request_mth\nrows: 6\ncolumns: id INTEGER, notes TEXT, code TEXT, dt TEXT, status TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_parking_permit_daily"
+     },
+     "result_chars": 131,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_parking_permit_daily\nrows: 9\ndescription: Loaded nightly\ncolumns: id INTEGER, region TEXT, pct REAL, name TEXT, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_parking_permit"
+     },
+     "result_chars": 154,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_fac_parking_permit\nrows: 11\ndescription: Monthly parking permit\ncolumns: id INTEGER, qty INTEGER, updated_at TEXT, region TEXT, code TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_cleaning_rota_daily"
+     },
+     "result_chars": 171,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_cleaning_rota_daily\nrows: 11\ndescription: Owner: fac team\ncolumns: id INTEGER, fy INTEGER, status TEXT, qty INTEGER, owner TEXT, updated_at TEXT, pct REAL, amount REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_trademark"
+     },
+     "result_chars": 165,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_trademark\nrows: 11\ndescription: Loaded nightly\ncolumns: id INTEGER, code TEXT, region TEXT, dt TEXT, notes TEXT, amount REAL, qty INTEGER, cost_centre TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_nda_log_mth"
+     },
+     "result_chars": 101,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_nda_log_mth\nrows: 5\ncolumns: id INTEGER, updated_at TEXT, owner TEXT, cost_centre TEXT, dt TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_policy_ack"
+     },
+     "result_chars": 146,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_policy_ack\nrows: 6\ndescription: policy ack data\ncolumns: id INTEGER, status TEXT, cost_centre TEXT, dt TEXT, updated_at TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sales_pipeline_stage_mth"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sales_pipeline_stage_mth\nrows: 8\ndescription: Loaded nightly\ncolumns: id INTEGER, notes TEXT, owner TEXT, region TEXT, code TEXT, cost_centre TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "web_error_log_mth"
+     },
+     "result_chars": 118,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "web_error_log_mth\nrows: 12\ndescription: Owner: web team\ncolumns: id INTEGER, notes TEXT, cost_centre TEXT, qty INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_cleaning_rota"
+     },
+     "result_chars": 115,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_fac_cleaning_rota\nrows: 9\ncolumns: id INTEGER, updated_at TEXT, name TEXT, qty INTEGER, fy INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "tbl_it_patch_status"
+     },
+     "result_chars": 158,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": ""
+    }
+   ]
+  },
+  {
+   "design": "everything-shown-none",
+   "question": "p2",
+   "outcome": "limit",
+   "why": "the session did not finish (hit limit)",
+   "answer": null,
+   "declared": null,
+   "queried": [],
+   "final_message": "",
+   "limit_hit": "60000 input tokens",
+   "requests": 19,
+   "input_tokens": 63163,
+   "output_tokens": 800,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 7087,
+    "conversation": 14877,
+    "tool_results": 41199
+   },
+   "largest_result_chars": 8000,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 36,
+     "tool_results": 0,
+     "total": 409,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 173,
+     "tool_results": 2000,
+     "total": 2546,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 248,
+     "tool_results": 2039,
+     "total": 2660,
+     "output": 39,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 322,
+     "tool_results": 2071,
+     "total": 2766,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 400,
+     "tool_results": 2110,
+     "total": 2883,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 478,
+     "tool_results": 2145,
+     "total": 2996,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 554,
+     "tool_results": 2171,
+     "total": 3098,
+     "output": 38,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 627,
+     "tool_results": 2201,
+     "total": 3201,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 706,
+     "tool_results": 2244,
+     "total": 3323,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 784,
+     "tool_results": 2270,
+     "total": 3427,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 863,
+     "tool_results": 2302,
+     "total": 3538,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 938,
+     "tool_results": 2326,
+     "total": 3637,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1017,
+     "tool_results": 2364,
+     "total": 3754,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1096,
+     "tool_results": 2406,
+     "total": 3875,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1173,
+     "tool_results": 2447,
+     "total": 3993,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1248,
+     "tool_results": 2472,
+     "total": 4093,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1326,
+     "tool_results": 2508,
+     "total": 4207,
+     "output": 45,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1406,
+     "tool_results": 2547,
+     "total": 4326,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1482,
+     "tool_results": 2576,
+     "total": 4431,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 14775,
+     "results_listed": 70,
+     "excerpt": "[1] orders_export_full\n    rows: 945\n    description: All orders placed\n    columns: order_id, customer_id, placed_at, status, total_cents\n[2] orders_archive\n    rows: 400\n    description: Orders\n    columns: order_id, customer_id, placed_at, total_cents\n[3] tbl_fac_cleaning_rota\n    rows: 15\n    description: cleaning "
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_export_full"
+     },
+     "result_chars": 156,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_export_full\nrows: 945\ndescription: All orders placed\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, status TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_archive"
+     },
+     "result_chars": 128,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_archive\nrows: 400\ndescription: Orders\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "tbl_fac_cleaning_rota"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "tbl_fac_cleaning_rota\nrows: 15\ndescription: cleaning rota\ncolumns: id INTEGER, fy INTEGER, cost_centre TEXT, name TEXT, updated_at TEXT, status TEXT, code TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fin_gl_intercompany_v2"
+     },
+     "result_chars": 143,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fin_gl_intercompany_v2\nrows: 8\ndescription: Extract for reporting\ncolumns: id INTEGER, cost_centre TEXT, updated_at TEXT, status TEXT, pct REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "proc_rfq_response_v2"
+     },
+     "result_chars": 105,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "proc_rfq_response_v2\nrows: 12\ncolumns: id INTEGER, dt TEXT, cost_centre TEXT, fy INTEGER, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sls_ord_hdr"
+     },
+     "result_chars": 122,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sls_ord_hdr\nrows: 900\ncolumns: ord_id INTEGER, cust_id INTEGER, ord_ts TEXT, status TEXT, total_cents INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "energy_meter_fac_extract"
+     },
+     "result_chars": 175,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "energy_meter_fac_extract\nrows: 9\ndescription: Monthly energy meter\ncolumns: id INTEGER, updated_at TEXT, amount REAL, qty INTEGER, code TEXT, notes TEXT, name TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_dsar_request_mth"
+     },
+     "result_chars": 107,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_dsar_request_mth\nrows: 6\ncolumns: id INTEGER, notes TEXT, code TEXT, dt TEXT, status TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_parking_permit_daily"
+     },
+     "result_chars": 131,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_parking_permit_daily\nrows: 9\ndescription: Loaded nightly\ncolumns: id INTEGER, region TEXT, pct REAL, name TEXT, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "helpdesk_legacy"
+     },
+     "result_chars": 99,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "helpdesk_legacy\nrows: 200\ndescription: Tickets\ncolumns: ticket_no INTEGER, logged_at TEXT, sev TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_parking_permit"
+     },
+     "result_chars": 154,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_fac_parking_permit\nrows: 11\ndescription: Monthly parking permit\ncolumns: id INTEGER, qty INTEGER, updated_at TEXT, region TEXT, code TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_cleaning_rota_daily"
+     },
+     "result_chars": 171,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_cleaning_rota_daily\nrows: 11\ndescription: Owner: fac team\ncolumns: id INTEGER, fy INTEGER, status TEXT, qty INTEGER, owner TEXT, updated_at TEXT, pct REAL, amount REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_trademark"
+     },
+     "result_chars": 165,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_trademark\nrows: 11\ndescription: Loaded nightly\ncolumns: id INTEGER, code TEXT, region TEXT, dt TEXT, notes TEXT, amount REAL, qty INTEGER, cost_centre TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_nda_log_mth"
+     },
+     "result_chars": 101,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_nda_log_mth\nrows: 5\ncolumns: id INTEGER, updated_at TEXT, owner TEXT, cost_centre TEXT, dt TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_policy_ack"
+     },
+     "result_chars": 146,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_policy_ack\nrows: 6\ndescription: policy ack data\ncolumns: id INTEGER, status TEXT, cost_centre TEXT, dt TEXT, updated_at TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sales_pipeline_stage_mth"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sales_pipeline_stage_mth\nrows: 8\ndescription: Loaded nightly\ncolumns: id INTEGER, notes TEXT, owner TEXT, region TEXT, code TEXT, cost_centre TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "web_error_log_mth"
+     },
+     "result_chars": 118,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "web_error_log_mth\nrows: 12\ndescription: Owner: web team\ncolumns: id INTEGER, notes TEXT, cost_centre TEXT, qty INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_cleaning_rota"
+     },
+     "result_chars": 115,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": ""
+    }
+   ]
+  },
+  {
+   "design": "everything-shown-none",
+   "question": "p3",
+   "outcome": "limit",
+   "why": "the session did not finish (hit limit)",
+   "answer": null,
+   "declared": null,
+   "queried": [],
+   "final_message": "",
+   "limit_hit": "60000 input tokens",
+   "requests": 13,
+   "input_tokens": 60595,
+   "output_tokens": 541,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 4849,
+    "conversation": 7867,
+    "tool_results": 47879
+   },
+   "largest_result_chars": 8000,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 41,
+     "tool_results": 0,
+     "total": 414,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 178,
+     "tool_results": 2000,
+     "total": 2551,
+     "output": 39,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 314,
+     "tool_results": 4000,
+     "total": 4687,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 390,
+     "tool_results": 4039,
+     "total": 4802,
+     "output": 39,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 463,
+     "tool_results": 4071,
+     "total": 4907,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 541,
+     "tool_results": 4110,
+     "total": 5024,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 619,
+     "tool_results": 4145,
+     "total": 5137,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 696,
+     "tool_results": 4171,
+     "total": 5240,
+     "output": 38,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 768,
+     "tool_results": 4201,
+     "total": 5342,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 847,
+     "tool_results": 4244,
+     "total": 5464,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 925,
+     "tool_results": 4270,
+     "total": 5568,
+     "output": 45,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1005,
+     "tool_results": 4302,
+     "total": 5680,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1080,
+     "tool_results": 4326,
+     "total": 5779,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 14775,
+     "results_listed": 70,
+     "excerpt": "[1] orders_export_full\n    rows: 945\n    description: All orders placed\n    columns: order_id, customer_id, placed_at, status, total_cents\n[2] orders_archive\n    rows: 400\n    description: Orders\n    columns: order_id, customer_id, placed_at, total_cents\n[3] tbl_fac_cleaning_rota\n    rows: 15\n    description: cleaning "
+    },
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "customers segment"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 14775,
+     "results_listed": 70,
+     "excerpt": "[1] customers_2023_snapshot\n    rows: 79\n    description: Customer list\n    columns: customer_id, customer_name, country\n[2] customers_billing\n    rows: 500\n    description: Customers\n    columns: account_id, customer_id, customer_name, created_at, plan, status\n[3] cust_dim\n    rows: 300\n    description: customer dimen"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_export_full"
+     },
+     "result_chars": 156,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_export_full\nrows: 945\ndescription: All orders placed\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, status TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_archive"
+     },
+     "result_chars": 128,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_archive\nrows: 400\ndescription: Orders\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "tbl_fac_cleaning_rota"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "tbl_fac_cleaning_rota\nrows: 15\ndescription: cleaning rota\ncolumns: id INTEGER, fy INTEGER, cost_centre TEXT, name TEXT, updated_at TEXT, status TEXT, code TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fin_gl_intercompany_v2"
+     },
+     "result_chars": 143,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fin_gl_intercompany_v2\nrows: 8\ndescription: Extract for reporting\ncolumns: id INTEGER, cost_centre TEXT, updated_at TEXT, status TEXT, pct REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "proc_rfq_response_v2"
+     },
+     "result_chars": 105,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "proc_rfq_response_v2\nrows: 12\ncolumns: id INTEGER, dt TEXT, cost_centre TEXT, fy INTEGER, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sls_ord_hdr"
+     },
+     "result_chars": 122,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sls_ord_hdr\nrows: 900\ncolumns: ord_id INTEGER, cust_id INTEGER, ord_ts TEXT, status TEXT, total_cents INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "energy_meter_fac_extract"
+     },
+     "result_chars": 175,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "energy_meter_fac_extract\nrows: 9\ndescription: Monthly energy meter\ncolumns: id INTEGER, updated_at TEXT, amount REAL, qty INTEGER, code TEXT, notes TEXT, name TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_dsar_request_mth"
+     },
+     "result_chars": 107,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_dsar_request_mth\nrows: 6\ncolumns: id INTEGER, notes TEXT, code TEXT, dt TEXT, status TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_parking_permit_daily"
+     },
+     "result_chars": 131,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_parking_permit_daily\nrows: 9\ndescription: Loaded nightly\ncolumns: id INTEGER, region TEXT, pct REAL, name TEXT, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "helpdesk_legacy"
+     },
+     "result_chars": 99,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "helpdesk_legacy\nrows: 200\ndescription: Tickets\ncolumns: ticket_no INTEGER, logged_at TEXT, sev TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_parking_permit"
+     },
+     "result_chars": 154,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": ""
+    }
+   ]
+  },
+  {
+   "design": "everything-hidden-notes",
+   "question": "p1",
+   "outcome": "limit",
+   "why": "the session did not finish (hit limit)",
+   "answer": null,
+   "declared": null,
+   "queried": [],
+   "final_message": "",
+   "limit_hit": "60000 input tokens",
+   "requests": 19,
+   "input_tokens": 63233,
+   "output_tokens": 806,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 7087,
+    "conversation": 15029,
+    "tool_results": 41117
+   },
+   "largest_result_chars": 8000,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 40,
+     "tool_results": 0,
+     "total": 413,
+     "output": 43,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 180,
+     "tool_results": 2000,
+     "total": 2553,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 255,
+     "tool_results": 2041,
+     "total": 2669,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 330,
+     "tool_results": 2065,
+     "total": 2768,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 406,
+     "tool_results": 2094,
+     "total": 2873,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 484,
+     "tool_results": 2133,
+     "total": 2990,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 562,
+     "tool_results": 2168,
+     "total": 3103,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 639,
+     "tool_results": 2194,
+     "total": 3206,
+     "output": 38,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 711,
+     "tool_results": 2224,
+     "total": 3308,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 790,
+     "tool_results": 2267,
+     "total": 3430,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 868,
+     "tool_results": 2293,
+     "total": 3534,
+     "output": 45,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 948,
+     "tool_results": 2325,
+     "total": 3646,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1027,
+     "tool_results": 2363,
+     "total": 3763,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1106,
+     "tool_results": 2405,
+     "total": 3884,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1183,
+     "tool_results": 2446,
+     "total": 4002,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1258,
+     "tool_results": 2471,
+     "total": 4102,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1336,
+     "tool_results": 2507,
+     "total": 4216,
+     "output": 45,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1415,
+     "tool_results": 2546,
+     "total": 4334,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1491,
+     "tool_results": 2575,
+     "total": 4439,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "support tickets urgent priority"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 14775,
+     "results_listed": 71,
+     "excerpt": "[1] support_tickets\n    rows: 700\n    description: Support tickets\n    columns: ticket_id, cust_id, product_id, opened_at, priority, resolved_on\n[2] helpdesk_legacy\n    rows: 200\n    description: Tickets\n    columns: ticket_no, logged_at, sev\n[3] ops_turnaround_times\n    rows: 27\n    description: Turnaround / delivery "
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "support_tickets"
+     },
+     "result_chars": 167,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "support_tickets\nrows: 700\ndescription: Support tickets\ncolumns: ticket_id INTEGER, cust_id INTEGER, product_id INTEGER, opened_at TEXT, priority TEXT, resolved_on TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "helpdesk_legacy"
+     },
+     "result_chars": 99,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "helpdesk_legacy\nrows: 200\ndescription: Tickets\ncolumns: ticket_no INTEGER, logged_at TEXT, sev TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "ops_turnaround_times"
+     },
+     "result_chars": 116,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "ops_turnaround_times\nrows: 27\ndescription: Turnaround / delivery times\ncolumns: team TEXT, month TEXT, avg_days REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "tbl_fac_cleaning_rota"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "tbl_fac_cleaning_rota\nrows: 15\ndescription: cleaning rota\ncolumns: id INTEGER, fy INTEGER, cost_centre TEXT, name TEXT, updated_at TEXT, status TEXT, code TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fin_gl_intercompany_v2"
+     },
+     "result_chars": 143,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fin_gl_intercompany_v2\nrows: 8\ndescription: Extract for reporting\ncolumns: id INTEGER, cost_centre TEXT, updated_at TEXT, status TEXT, pct REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "proc_rfq_response_v2"
+     },
+     "result_chars": 105,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "proc_rfq_response_v2\nrows: 12\ncolumns: id INTEGER, dt TEXT, cost_centre TEXT, fy INTEGER, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sls_ord_hdr"
+     },
+     "result_chars": 122,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sls_ord_hdr\nrows: 900\ncolumns: ord_id INTEGER, cust_id INTEGER, ord_ts TEXT, status TEXT, total_cents INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "energy_meter_fac_extract"
+     },
+     "result_chars": 175,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "energy_meter_fac_extract\nrows: 9\ndescription: Monthly energy meter\ncolumns: id INTEGER, updated_at TEXT, amount REAL, qty INTEGER, code TEXT, notes TEXT, name TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_dsar_request_mth"
+     },
+     "result_chars": 107,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_dsar_request_mth\nrows: 6\ncolumns: id INTEGER, notes TEXT, code TEXT, dt TEXT, status TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_parking_permit_daily"
+     },
+     "result_chars": 131,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_parking_permit_daily\nrows: 9\ndescription: Loaded nightly\ncolumns: id INTEGER, region TEXT, pct REAL, name TEXT, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_parking_permit"
+     },
+     "result_chars": 154,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_fac_parking_permit\nrows: 11\ndescription: Monthly parking permit\ncolumns: id INTEGER, qty INTEGER, updated_at TEXT, region TEXT, code TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_cleaning_rota_daily"
+     },
+     "result_chars": 171,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_cleaning_rota_daily\nrows: 11\ndescription: Owner: fac team\ncolumns: id INTEGER, fy INTEGER, status TEXT, qty INTEGER, owner TEXT, updated_at TEXT, pct REAL, amount REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_trademark"
+     },
+     "result_chars": 165,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_trademark\nrows: 11\ndescription: Loaded nightly\ncolumns: id INTEGER, code TEXT, region TEXT, dt TEXT, notes TEXT, amount REAL, qty INTEGER, cost_centre TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_nda_log_mth"
+     },
+     "result_chars": 101,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_nda_log_mth\nrows: 5\ncolumns: id INTEGER, updated_at TEXT, owner TEXT, cost_centre TEXT, dt TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_policy_ack"
+     },
+     "result_chars": 146,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_policy_ack\nrows: 6\ndescription: policy ack data\ncolumns: id INTEGER, status TEXT, cost_centre TEXT, dt TEXT, updated_at TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sales_pipeline_stage_mth"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sales_pipeline_stage_mth\nrows: 8\ndescription: Loaded nightly\ncolumns: id INTEGER, notes TEXT, owner TEXT, region TEXT, code TEXT, cost_centre TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "web_error_log_mth"
+     },
+     "result_chars": 118,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "web_error_log_mth\nrows: 12\ndescription: Owner: web team\ncolumns: id INTEGER, notes TEXT, cost_centre TEXT, qty INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_cleaning_rota"
+     },
+     "result_chars": 115,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": ""
+    }
+   ]
+  },
+  {
+   "design": "everything-hidden-notes",
+   "question": "p2",
+   "outcome": "limit",
+   "why": "the session did not finish (hit limit)",
+   "answer": null,
+   "declared": null,
+   "queried": [],
+   "final_message": "",
+   "limit_hit": "60000 input tokens",
+   "requests": 19,
+   "input_tokens": 63128,
+   "output_tokens": 800,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 7087,
+    "conversation": 14859,
+    "tool_results": 41182
+   },
+   "largest_result_chars": 8000,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 36,
+     "tool_results": 0,
+     "total": 409,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 173,
+     "tool_results": 2000,
+     "total": 2546,
+     "output": 39,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 246,
+     "tool_results": 2032,
+     "total": 2651,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 322,
+     "tool_results": 2071,
+     "total": 2766,
+     "output": 38,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 394,
+     "tool_results": 2101,
+     "total": 2868,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 472,
+     "tool_results": 2140,
+     "total": 2985,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 550,
+     "tool_results": 2175,
+     "total": 3098,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 627,
+     "tool_results": 2201,
+     "total": 3201,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 706,
+     "tool_results": 2244,
+     "total": 3323,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 784,
+     "tool_results": 2270,
+     "total": 3427,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 863,
+     "tool_results": 2302,
+     "total": 3538,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 938,
+     "tool_results": 2326,
+     "total": 3637,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1017,
+     "tool_results": 2364,
+     "total": 3754,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1096,
+     "tool_results": 2406,
+     "total": 3875,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1173,
+     "tool_results": 2447,
+     "total": 3993,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1248,
+     "tool_results": 2472,
+     "total": 4093,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1326,
+     "tool_results": 2508,
+     "total": 4207,
+     "output": 45,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1406,
+     "tool_results": 2547,
+     "total": 4326,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1482,
+     "tool_results": 2576,
+     "total": 4431,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 14775,
+     "results_listed": 70,
+     "excerpt": "[1] orders_archive\n    rows: 400\n    description: Orders\n    columns: order_id, customer_id, placed_at, total_cents\n[2] orders_export_full\n    rows: 945\n    description: All orders placed\n    columns: order_id, customer_id, placed_at, status, total_cents\n[3] sls_ord_hdr\n    rows: 900\n    columns: ord_id, cust_id, ord_t"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_archive"
+     },
+     "result_chars": 128,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_archive\nrows: 400\ndescription: Orders\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_export_full"
+     },
+     "result_chars": 156,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_export_full\nrows: 945\ndescription: All orders placed\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, status TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sls_ord_hdr"
+     },
+     "result_chars": 122,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sls_ord_hdr\nrows: 900\ncolumns: ord_id INTEGER, cust_id INTEGER, ord_ts TEXT, status TEXT, total_cents INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "tbl_fac_cleaning_rota"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "tbl_fac_cleaning_rota\nrows: 15\ndescription: cleaning rota\ncolumns: id INTEGER, fy INTEGER, cost_centre TEXT, name TEXT, updated_at TEXT, status TEXT, code TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fin_gl_intercompany_v2"
+     },
+     "result_chars": 143,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fin_gl_intercompany_v2\nrows: 8\ndescription: Extract for reporting\ncolumns: id INTEGER, cost_centre TEXT, updated_at TEXT, status TEXT, pct REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "proc_rfq_response_v2"
+     },
+     "result_chars": 105,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "proc_rfq_response_v2\nrows: 12\ncolumns: id INTEGER, dt TEXT, cost_centre TEXT, fy INTEGER, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "energy_meter_fac_extract"
+     },
+     "result_chars": 175,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "energy_meter_fac_extract\nrows: 9\ndescription: Monthly energy meter\ncolumns: id INTEGER, updated_at TEXT, amount REAL, qty INTEGER, code TEXT, notes TEXT, name TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_dsar_request_mth"
+     },
+     "result_chars": 107,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_dsar_request_mth\nrows: 6\ncolumns: id INTEGER, notes TEXT, code TEXT, dt TEXT, status TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_parking_permit_daily"
+     },
+     "result_chars": 131,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_parking_permit_daily\nrows: 9\ndescription: Loaded nightly\ncolumns: id INTEGER, region TEXT, pct REAL, name TEXT, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "helpdesk_legacy"
+     },
+     "result_chars": 99,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "helpdesk_legacy\nrows: 200\ndescription: Tickets\ncolumns: ticket_no INTEGER, logged_at TEXT, sev TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_parking_permit"
+     },
+     "result_chars": 154,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_fac_parking_permit\nrows: 11\ndescription: Monthly parking permit\ncolumns: id INTEGER, qty INTEGER, updated_at TEXT, region TEXT, code TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_cleaning_rota_daily"
+     },
+     "result_chars": 171,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_cleaning_rota_daily\nrows: 11\ndescription: Owner: fac team\ncolumns: id INTEGER, fy INTEGER, status TEXT, qty INTEGER, owner TEXT, updated_at TEXT, pct REAL, amount REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_trademark"
+     },
+     "result_chars": 165,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_trademark\nrows: 11\ndescription: Loaded nightly\ncolumns: id INTEGER, code TEXT, region TEXT, dt TEXT, notes TEXT, amount REAL, qty INTEGER, cost_centre TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_nda_log_mth"
+     },
+     "result_chars": 101,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_nda_log_mth\nrows: 5\ncolumns: id INTEGER, updated_at TEXT, owner TEXT, cost_centre TEXT, dt TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_policy_ack"
+     },
+     "result_chars": 146,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_policy_ack\nrows: 6\ndescription: policy ack data\ncolumns: id INTEGER, status TEXT, cost_centre TEXT, dt TEXT, updated_at TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sales_pipeline_stage_mth"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sales_pipeline_stage_mth\nrows: 8\ndescription: Loaded nightly\ncolumns: id INTEGER, notes TEXT, owner TEXT, region TEXT, code TEXT, cost_centre TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "web_error_log_mth"
+     },
+     "result_chars": 118,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "web_error_log_mth\nrows: 12\ndescription: Owner: web team\ncolumns: id INTEGER, notes TEXT, cost_centre TEXT, qty INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_cleaning_rota"
+     },
+     "result_chars": 115,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": ""
+    }
+   ]
+  },
+  {
+   "design": "everything-hidden-notes",
+   "question": "p3",
+   "outcome": "limit",
+   "why": "the session did not finish (hit limit)",
+   "answer": null,
+   "declared": null,
+   "queried": [],
+   "final_message": "",
+   "limit_hit": "60000 input tokens",
+   "requests": 13,
+   "input_tokens": 60559,
+   "output_tokens": 541,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 4849,
+    "conversation": 7848,
+    "tool_results": 47862
+   },
+   "largest_result_chars": 8000,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 41,
+     "tool_results": 0,
+     "total": 414,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 178,
+     "tool_results": 2000,
+     "total": 2551,
+     "output": 39,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 314,
+     "tool_results": 4000,
+     "total": 4687,
+     "output": 39,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 388,
+     "tool_results": 4032,
+     "total": 4793,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 463,
+     "tool_results": 4071,
+     "total": 4907,
+     "output": 38,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 535,
+     "tool_results": 4101,
+     "total": 5009,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 613,
+     "tool_results": 4140,
+     "total": 5126,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 691,
+     "tool_results": 4175,
+     "total": 5239,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 768,
+     "tool_results": 4201,
+     "total": 5342,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 847,
+     "tool_results": 4244,
+     "total": 5464,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 925,
+     "tool_results": 4270,
+     "total": 5568,
+     "output": 45,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1005,
+     "tool_results": 4302,
+     "total": 5680,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1080,
+     "tool_results": 4326,
+     "total": 5779,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 14775,
+     "results_listed": 70,
+     "excerpt": "[1] orders_archive\n    rows: 400\n    description: Orders\n    columns: order_id, customer_id, placed_at, total_cents\n[2] orders_export_full\n    rows: 945\n    description: All orders placed\n    columns: order_id, customer_id, placed_at, status, total_cents\n[3] sls_ord_hdr\n    rows: 900\n    columns: ord_id, cust_id, ord_t"
+    },
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "customers segment"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 14775,
+     "results_listed": 70,
+     "excerpt": "[1] customers_billing\n    rows: 500\n    description: Customers\n    columns: account_id, customer_id, customer_name, created_at, plan, status\n[2] customers_2023_snapshot\n    rows: 79\n    description: Customer list\n    columns: customer_id, customer_name, country\n[3] cust_dim\n    rows: 300\n    description: customer dimen"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_archive"
+     },
+     "result_chars": 128,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_archive\nrows: 400\ndescription: Orders\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_export_full"
+     },
+     "result_chars": 156,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_export_full\nrows: 945\ndescription: All orders placed\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, status TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sls_ord_hdr"
+     },
+     "result_chars": 122,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sls_ord_hdr\nrows: 900\ncolumns: ord_id INTEGER, cust_id INTEGER, ord_ts TEXT, status TEXT, total_cents INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "tbl_fac_cleaning_rota"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "tbl_fac_cleaning_rota\nrows: 15\ndescription: cleaning rota\ncolumns: id INTEGER, fy INTEGER, cost_centre TEXT, name TEXT, updated_at TEXT, status TEXT, code TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fin_gl_intercompany_v2"
+     },
+     "result_chars": 143,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fin_gl_intercompany_v2\nrows: 8\ndescription: Extract for reporting\ncolumns: id INTEGER, cost_centre TEXT, updated_at TEXT, status TEXT, pct REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "proc_rfq_response_v2"
+     },
+     "result_chars": 105,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "proc_rfq_response_v2\nrows: 12\ncolumns: id INTEGER, dt TEXT, cost_centre TEXT, fy INTEGER, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "energy_meter_fac_extract"
+     },
+     "result_chars": 175,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "energy_meter_fac_extract\nrows: 9\ndescription: Monthly energy meter\ncolumns: id INTEGER, updated_at TEXT, amount REAL, qty INTEGER, code TEXT, notes TEXT, name TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_dsar_request_mth"
+     },
+     "result_chars": 107,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_dsar_request_mth\nrows: 6\ncolumns: id INTEGER, notes TEXT, code TEXT, dt TEXT, status TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_parking_permit_daily"
+     },
+     "result_chars": 131,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_parking_permit_daily\nrows: 9\ndescription: Loaded nightly\ncolumns: id INTEGER, region TEXT, pct REAL, name TEXT, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "helpdesk_legacy"
+     },
+     "result_chars": 99,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "helpdesk_legacy\nrows: 200\ndescription: Tickets\ncolumns: ticket_no INTEGER, logged_at TEXT, sev TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_parking_permit"
+     },
+     "result_chars": 154,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": ""
+    }
+   ]
+  },
+  {
+   "design": "everything-hidden-none",
+   "question": "p1",
+   "outcome": "limit",
+   "why": "the session did not finish (hit limit)",
+   "answer": null,
+   "declared": null,
+   "queried": [],
+   "final_message": "",
+   "limit_hit": "60000 input tokens",
+   "requests": 19,
+   "input_tokens": 63315,
+   "output_tokens": 805,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 7087,
+    "conversation": 15037,
+    "tool_results": 41191
+   },
+   "largest_result_chars": 8000,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 40,
+     "tool_results": 0,
+     "total": 413,
+     "output": 43,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 180,
+     "tool_results": 2000,
+     "total": 2553,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 255,
+     "tool_results": 2041,
+     "total": 2669,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 330,
+     "tool_results": 2065,
+     "total": 2768,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 407,
+     "tool_results": 2104,
+     "total": 2884,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 486,
+     "tool_results": 2139,
+     "total": 2998,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 562,
+     "tool_results": 2165,
+     "total": 3100,
+     "output": 38,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 634,
+     "tool_results": 2195,
+     "total": 3202,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 714,
+     "tool_results": 2238,
+     "total": 3325,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 792,
+     "tool_results": 2264,
+     "total": 3429,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 871,
+     "tool_results": 2296,
+     "total": 3540,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 949,
+     "tool_results": 2334,
+     "total": 3656,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1029,
+     "tool_results": 2376,
+     "total": 3778,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1105,
+     "tool_results": 2417,
+     "total": 3895,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1181,
+     "tool_results": 2442,
+     "total": 3996,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1258,
+     "tool_results": 2478,
+     "total": 4109,
+     "output": 45,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1338,
+     "tool_results": 2517,
+     "total": 4228,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1414,
+     "tool_results": 2546,
+     "total": 4333,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1492,
+     "tool_results": 2574,
+     "total": 4439,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "support tickets urgent priority"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 14775,
+     "results_listed": 71,
+     "excerpt": "[1] support_tickets\n    rows: 700\n    description: Support tickets\n    columns: ticket_id, cust_id, product_id, opened_at, priority, resolved_on\n[2] helpdesk_legacy\n    rows: 200\n    description: Tickets\n    columns: ticket_no, logged_at, sev\n[3] tbl_fac_cleaning_rota\n    rows: 15\n    description: cleaning rota\n    col"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "support_tickets"
+     },
+     "result_chars": 167,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "support_tickets\nrows: 700\ndescription: Support tickets\ncolumns: ticket_id INTEGER, cust_id INTEGER, product_id INTEGER, opened_at TEXT, priority TEXT, resolved_on TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "helpdesk_legacy"
+     },
+     "result_chars": 99,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "helpdesk_legacy\nrows: 200\ndescription: Tickets\ncolumns: ticket_no INTEGER, logged_at TEXT, sev TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "tbl_fac_cleaning_rota"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "tbl_fac_cleaning_rota\nrows: 15\ndescription: cleaning rota\ncolumns: id INTEGER, fy INTEGER, cost_centre TEXT, name TEXT, updated_at TEXT, status TEXT, code TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fin_gl_intercompany_v2"
+     },
+     "result_chars": 143,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fin_gl_intercompany_v2\nrows: 8\ndescription: Extract for reporting\ncolumns: id INTEGER, cost_centre TEXT, updated_at TEXT, status TEXT, pct REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "proc_rfq_response_v2"
+     },
+     "result_chars": 105,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "proc_rfq_response_v2\nrows: 12\ncolumns: id INTEGER, dt TEXT, cost_centre TEXT, fy INTEGER, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sls_ord_hdr"
+     },
+     "result_chars": 122,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sls_ord_hdr\nrows: 900\ncolumns: ord_id INTEGER, cust_id INTEGER, ord_ts TEXT, status TEXT, total_cents INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "energy_meter_fac_extract"
+     },
+     "result_chars": 175,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "energy_meter_fac_extract\nrows: 9\ndescription: Monthly energy meter\ncolumns: id INTEGER, updated_at TEXT, amount REAL, qty INTEGER, code TEXT, notes TEXT, name TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_dsar_request_mth"
+     },
+     "result_chars": 107,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_dsar_request_mth\nrows: 6\ncolumns: id INTEGER, notes TEXT, code TEXT, dt TEXT, status TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_parking_permit_daily"
+     },
+     "result_chars": 131,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_parking_permit_daily\nrows: 9\ndescription: Loaded nightly\ncolumns: id INTEGER, region TEXT, pct REAL, name TEXT, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_parking_permit"
+     },
+     "result_chars": 154,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_fac_parking_permit\nrows: 11\ndescription: Monthly parking permit\ncolumns: id INTEGER, qty INTEGER, updated_at TEXT, region TEXT, code TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_cleaning_rota_daily"
+     },
+     "result_chars": 171,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_cleaning_rota_daily\nrows: 11\ndescription: Owner: fac team\ncolumns: id INTEGER, fy INTEGER, status TEXT, qty INTEGER, owner TEXT, updated_at TEXT, pct REAL, amount REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_trademark"
+     },
+     "result_chars": 165,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_trademark\nrows: 11\ndescription: Loaded nightly\ncolumns: id INTEGER, code TEXT, region TEXT, dt TEXT, notes TEXT, amount REAL, qty INTEGER, cost_centre TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_nda_log_mth"
+     },
+     "result_chars": 101,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_nda_log_mth\nrows: 5\ncolumns: id INTEGER, updated_at TEXT, owner TEXT, cost_centre TEXT, dt TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_policy_ack"
+     },
+     "result_chars": 146,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_policy_ack\nrows: 6\ndescription: policy ack data\ncolumns: id INTEGER, status TEXT, cost_centre TEXT, dt TEXT, updated_at TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sales_pipeline_stage_mth"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sales_pipeline_stage_mth\nrows: 8\ndescription: Loaded nightly\ncolumns: id INTEGER, notes TEXT, owner TEXT, region TEXT, code TEXT, cost_centre TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "web_error_log_mth"
+     },
+     "result_chars": 118,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "web_error_log_mth\nrows: 12\ndescription: Owner: web team\ncolumns: id INTEGER, notes TEXT, cost_centre TEXT, qty INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_cleaning_rota"
+     },
+     "result_chars": 115,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_fac_cleaning_rota\nrows: 9\ncolumns: id INTEGER, updated_at TEXT, name TEXT, qty INTEGER, fy INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "tbl_it_patch_status"
+     },
+     "result_chars": 158,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": ""
+    }
+   ]
+  },
+  {
+   "design": "everything-hidden-none",
+   "question": "p2",
+   "outcome": "limit",
+   "why": "the session did not finish (hit limit)",
+   "answer": null,
+   "declared": null,
+   "queried": [],
+   "final_message": "",
+   "limit_hit": "60000 input tokens",
+   "requests": 19,
+   "input_tokens": 63163,
+   "output_tokens": 800,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 7087,
+    "conversation": 14877,
+    "tool_results": 41199
+   },
+   "largest_result_chars": 8000,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 36,
+     "tool_results": 0,
+     "total": 409,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 173,
+     "tool_results": 2000,
+     "total": 2546,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 248,
+     "tool_results": 2039,
+     "total": 2660,
+     "output": 39,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 322,
+     "tool_results": 2071,
+     "total": 2766,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 400,
+     "tool_results": 2110,
+     "total": 2883,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 478,
+     "tool_results": 2145,
+     "total": 2996,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 554,
+     "tool_results": 2171,
+     "total": 3098,
+     "output": 38,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 627,
+     "tool_results": 2201,
+     "total": 3201,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 706,
+     "tool_results": 2244,
+     "total": 3323,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 784,
+     "tool_results": 2270,
+     "total": 3427,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 863,
+     "tool_results": 2302,
+     "total": 3538,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 938,
+     "tool_results": 2326,
+     "total": 3637,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1017,
+     "tool_results": 2364,
+     "total": 3754,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1096,
+     "tool_results": 2406,
+     "total": 3875,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1173,
+     "tool_results": 2447,
+     "total": 3993,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1248,
+     "tool_results": 2472,
+     "total": 4093,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1326,
+     "tool_results": 2508,
+     "total": 4207,
+     "output": 45,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1406,
+     "tool_results": 2547,
+     "total": 4326,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1482,
+     "tool_results": 2576,
+     "total": 4431,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 14775,
+     "results_listed": 70,
+     "excerpt": "[1] orders_export_full\n    rows: 945\n    description: All orders placed\n    columns: order_id, customer_id, placed_at, status, total_cents\n[2] orders_archive\n    rows: 400\n    description: Orders\n    columns: order_id, customer_id, placed_at, total_cents\n[3] tbl_fac_cleaning_rota\n    rows: 15\n    description: cleaning "
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_export_full"
+     },
+     "result_chars": 156,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_export_full\nrows: 945\ndescription: All orders placed\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, status TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_archive"
+     },
+     "result_chars": 128,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_archive\nrows: 400\ndescription: Orders\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "tbl_fac_cleaning_rota"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "tbl_fac_cleaning_rota\nrows: 15\ndescription: cleaning rota\ncolumns: id INTEGER, fy INTEGER, cost_centre TEXT, name TEXT, updated_at TEXT, status TEXT, code TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fin_gl_intercompany_v2"
+     },
+     "result_chars": 143,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fin_gl_intercompany_v2\nrows: 8\ndescription: Extract for reporting\ncolumns: id INTEGER, cost_centre TEXT, updated_at TEXT, status TEXT, pct REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "proc_rfq_response_v2"
+     },
+     "result_chars": 105,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "proc_rfq_response_v2\nrows: 12\ncolumns: id INTEGER, dt TEXT, cost_centre TEXT, fy INTEGER, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sls_ord_hdr"
+     },
+     "result_chars": 122,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sls_ord_hdr\nrows: 900\ncolumns: ord_id INTEGER, cust_id INTEGER, ord_ts TEXT, status TEXT, total_cents INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "energy_meter_fac_extract"
+     },
+     "result_chars": 175,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "energy_meter_fac_extract\nrows: 9\ndescription: Monthly energy meter\ncolumns: id INTEGER, updated_at TEXT, amount REAL, qty INTEGER, code TEXT, notes TEXT, name TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_dsar_request_mth"
+     },
+     "result_chars": 107,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_dsar_request_mth\nrows: 6\ncolumns: id INTEGER, notes TEXT, code TEXT, dt TEXT, status TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_parking_permit_daily"
+     },
+     "result_chars": 131,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_parking_permit_daily\nrows: 9\ndescription: Loaded nightly\ncolumns: id INTEGER, region TEXT, pct REAL, name TEXT, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "helpdesk_legacy"
+     },
+     "result_chars": 99,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "helpdesk_legacy\nrows: 200\ndescription: Tickets\ncolumns: ticket_no INTEGER, logged_at TEXT, sev TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_parking_permit"
+     },
+     "result_chars": 154,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_fac_parking_permit\nrows: 11\ndescription: Monthly parking permit\ncolumns: id INTEGER, qty INTEGER, updated_at TEXT, region TEXT, code TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_cleaning_rota_daily"
+     },
+     "result_chars": 171,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_cleaning_rota_daily\nrows: 11\ndescription: Owner: fac team\ncolumns: id INTEGER, fy INTEGER, status TEXT, qty INTEGER, owner TEXT, updated_at TEXT, pct REAL, amount REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_trademark"
+     },
+     "result_chars": 165,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_trademark\nrows: 11\ndescription: Loaded nightly\ncolumns: id INTEGER, code TEXT, region TEXT, dt TEXT, notes TEXT, amount REAL, qty INTEGER, cost_centre TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_nda_log_mth"
+     },
+     "result_chars": 101,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_nda_log_mth\nrows: 5\ncolumns: id INTEGER, updated_at TEXT, owner TEXT, cost_centre TEXT, dt TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_legal_policy_ack"
+     },
+     "result_chars": 146,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "stg_legal_policy_ack\nrows: 6\ndescription: policy ack data\ncolumns: id INTEGER, status TEXT, cost_centre TEXT, dt TEXT, updated_at TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sales_pipeline_stage_mth"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sales_pipeline_stage_mth\nrows: 8\ndescription: Loaded nightly\ncolumns: id INTEGER, notes TEXT, owner TEXT, region TEXT, code TEXT, cost_centre TEXT, status TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "web_error_log_mth"
+     },
+     "result_chars": 118,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "web_error_log_mth\nrows: 12\ndescription: Owner: web team\ncolumns: id INTEGER, notes TEXT, cost_centre TEXT, qty INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_cleaning_rota"
+     },
+     "result_chars": 115,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": ""
+    }
+   ]
+  },
+  {
+   "design": "everything-hidden-none",
+   "question": "p3",
+   "outcome": "limit",
+   "why": "the session did not finish (hit limit)",
+   "answer": null,
+   "declared": null,
+   "queried": [],
+   "final_message": "",
+   "limit_hit": "60000 input tokens",
+   "requests": 13,
+   "input_tokens": 60595,
+   "output_tokens": 541,
+   "tokens_basis": "reported",
+   "split": {
+    "fixed": 4849,
+    "conversation": 7867,
+    "tool_results": 47879
+   },
+   "largest_result_chars": 8000,
+   "per_request": [
+    {
+     "fixed": 373,
+     "conversation": 41,
+     "tool_results": 0,
+     "total": 414,
+     "output": 40,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 178,
+     "tool_results": 2000,
+     "total": 2551,
+     "output": 39,
+     "calls": [
+      "search_catalog"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 314,
+     "tool_results": 4000,
+     "total": 4687,
+     "output": 41,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 390,
+     "tool_results": 4039,
+     "total": 4802,
+     "output": 39,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 463,
+     "tool_results": 4071,
+     "total": 4907,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 541,
+     "tool_results": 4110,
+     "total": 5024,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 619,
+     "tool_results": 4145,
+     "total": 5137,
+     "output": 42,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 696,
+     "tool_results": 4171,
+     "total": 5240,
+     "output": 38,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 768,
+     "tool_results": 4201,
+     "total": 5342,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 847,
+     "tool_results": 4244,
+     "total": 5464,
+     "output": 43,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 925,
+     "tool_results": 4270,
+     "total": 5568,
+     "output": 45,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1005,
+     "tool_results": 4302,
+     "total": 5680,
+     "output": 40,
+     "calls": [
+      "describe_dataset"
+     ]
+    },
+    {
+     "fixed": 373,
+     "conversation": 1080,
+     "tool_results": 4326,
+     "total": 5779,
+     "output": 44,
+     "calls": [
+      "describe_dataset"
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "orders placed 2026"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 14775,
+     "results_listed": 70,
+     "excerpt": "[1] orders_export_full\n    rows: 945\n    description: All orders placed\n    columns: order_id, customer_id, placed_at, status, total_cents\n[2] orders_archive\n    rows: 400\n    description: Orders\n    columns: order_id, customer_id, placed_at, total_cents\n[3] tbl_fac_cleaning_rota\n    rows: 15\n    description: cleaning "
+    },
+    {
+     "tool": "search_catalog",
+     "input": {
+      "query": "customers segment"
+     },
+     "result_chars": 8000,
+     "failed": false,
+     "cut": true,
+     "removed_chars": 14775,
+     "results_listed": 70,
+     "excerpt": "[1] customers_2023_snapshot\n    rows: 79\n    description: Customer list\n    columns: customer_id, customer_name, country\n[2] customers_billing\n    rows: 500\n    description: Customers\n    columns: account_id, customer_id, customer_name, created_at, plan, status\n[3] cust_dim\n    rows: 300\n    description: customer dimen"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_export_full"
+     },
+     "result_chars": 156,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_export_full\nrows: 945\ndescription: All orders placed\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, status TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "orders_archive"
+     },
+     "result_chars": 128,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "orders_archive\nrows: 400\ndescription: Orders\ncolumns: order_id INTEGER, customer_id INTEGER, placed_at TEXT, total_cents INTEGER"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "tbl_fac_cleaning_rota"
+     },
+     "result_chars": 159,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "tbl_fac_cleaning_rota\nrows: 15\ndescription: cleaning rota\ncolumns: id INTEGER, fy INTEGER, cost_centre TEXT, name TEXT, updated_at TEXT, status TEXT, code TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fin_gl_intercompany_v2"
+     },
+     "result_chars": 143,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fin_gl_intercompany_v2\nrows: 8\ndescription: Extract for reporting\ncolumns: id INTEGER, cost_centre TEXT, updated_at TEXT, status TEXT, pct REAL"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "proc_rfq_response_v2"
+     },
+     "result_chars": 105,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "proc_rfq_response_v2\nrows: 12\ncolumns: id INTEGER, dt TEXT, cost_centre TEXT, fy INTEGER, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "sls_ord_hdr"
+     },
+     "result_chars": 122,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "sls_ord_hdr\nrows: 900\ncolumns: ord_id INTEGER, cust_id INTEGER, ord_ts TEXT, status TEXT, total_cents INTEGER, region TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "energy_meter_fac_extract"
+     },
+     "result_chars": 175,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "energy_meter_fac_extract\nrows: 9\ndescription: Monthly energy meter\ncolumns: id INTEGER, updated_at TEXT, amount REAL, qty INTEGER, code TEXT, notes TEXT, name TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "legal_dsar_request_mth"
+     },
+     "result_chars": 107,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "legal_dsar_request_mth\nrows: 6\ncolumns: id INTEGER, notes TEXT, code TEXT, dt TEXT, status TEXT, owner TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "fac_parking_permit_daily"
+     },
+     "result_chars": 131,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "fac_parking_permit_daily\nrows: 9\ndescription: Loaded nightly\ncolumns: id INTEGER, region TEXT, pct REAL, name TEXT, updated_at TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "helpdesk_legacy"
+     },
+     "result_chars": 99,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": "helpdesk_legacy\nrows: 200\ndescription: Tickets\ncolumns: ticket_no INTEGER, logged_at TEXT, sev TEXT"
+    },
+    {
+     "tool": "describe_dataset",
+     "input": {
+      "name": "stg_fac_parking_permit"
+     },
+     "result_chars": 154,
+     "failed": false,
+     "cut": false,
+     "removed_chars": null,
+     "results_listed": null,
+     "excerpt": ""
+    }
+   ]
+  }
+ ]
+}
