@@ -60,6 +60,13 @@
       "activity": "Compare models and prompts"
     },
     {
+      "id": "discovery",
+      "page": "sections/discovery.html",
+      "title": "Finding the right data",
+      "summary": "An agent looks for one dataset among 200. What its tools return decides whether it finds it, and what the search costs.",
+      "activity": "Change the tool design"
+    },
+    {
       "id": "review",
       "page": "sections/review.html",
       "title": "Final review",

@@ -410,7 +410,7 @@ Placed after "Prompts across model generations" and before the final review: sec
 
 Step text says what the software did, with the real tool names, dataset names and measured figures. Figures are filled in from the results file, not written into the step text.
 
-**Predict, then reveal:** one unscored question before the sandbox: the agent finished in a few requests and reported a number; is it right? The reveal gives the recorded answer, the expected one, and the trap.
+**Predict, then reveal:** one unscored question before the sandbox, about a case the narrative does not show: notes are written, but search results still show only names and descriptions. What does the agent answer? The reveal gives the recorded answer and why: the right dataset now appears in the results, as a bare name, and the note that says to use it never reaches the agent. (The narrative already shows whether the cheap answer was right, so asking that afterwards would not be a prediction.)
 
 **Sandbox, design the tools.** Four groups of buttons: the question (the three practice questions); a search returns (at most five matches, or every dataset); each result shows (name and description, or those and the note); catalogue notes (none, or written). The session budget shows the recorded session for that choice, with a stepper over its requests. A side panel shows the outcome, requests, input tokens, the largest tool result, the tokens spent on tool results, the tool calls in order with their arguments and result sizes, and the agent's final two lines. A session that stopped at a limit shows its stop reason wherever an answer would be.
 

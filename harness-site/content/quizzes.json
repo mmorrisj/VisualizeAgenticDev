@@ -12,6 +12,7 @@
       "inside-subagent-return",
       "review-rm-build",
       "lab-private-gap",
+      "disc-cheap-wrong",
       "flows-retention"
     ]
   },
@@ -275,6 +276,54 @@
       ],
       "answer": 1,
       "explanation": "Tool descriptions go straight into the model's context, so they can carry instructions. This one tries to send your config files to the server. Don't install it; report it."
+    },
+    {
+      "id": "disc-list-everything",
+      "section": "discovery",
+      "prompt": "A search tool returns every dataset in a catalogue of 200. In the recorded session, what happens next?",
+      "choices": [
+        "The agent reads the full list once and then answers from it correctly.",
+        "The cut-off result is sent again on every request until the budget is spent.",
+        "The context window overflows on the very first request, so the model refuses."
+      ],
+      "answer": 1,
+      "explanation": "The result is cut at the size limit, so most of the catalogue never arrives. What does arrive stays in the conversation and is paid for again on every later request. The session reached its limit on total input while its largest single request was still small."
+    },
+    {
+      "id": "disc-cheap-wrong",
+      "section": "discovery",
+      "prompt": "A session finished in four requests, far under its budget, and answered 125. The expected answer was 114. What would have prevented it?",
+      "choices": [
+        "A stricter prompt telling the agent to double-check its answer before finishing.",
+        "A catalogue note on the dataset that repeats orders, shown in search results.",
+        "A larger token budget, so the agent could describe every dataset before choosing."
+      ],
+      "answer": 1,
+      "explanation": "The agent queried a dataset whose name invited it and whose rows repeat. Nothing it received said so. A note written by someone who knows the data, and shown where the agent looks, is what changed the outcome in the recording. The query it ran was valid, so checking the answer again would return the same number."
+    },
+    {
+      "id": "disc-notes-hidden",
+      "section": "discovery",
+      "prompt": "Notes were written for the datasets, but search results showed names and descriptions only. The agent still chose the wrong dataset. Why did the notes not help?",
+      "choices": [
+        "The agent never received them: a note helps only if a tool result shows it.",
+        "The notes were too long, so the engine cut them before the model could read them.",
+        "Notes only change how results are ranked, and ranking cannot affect the answer."
+      ],
+      "answer": 0,
+      "explanation": "The notes did change the search: the right dataset began to appear in the results. But it arrived as a bare name, and the sentence saying which dataset to trust stayed in the catalogue. An agent can act only on what its tools return."
+    },
+    {
+      "id": "disc-wrong-dataset",
+      "section": "discovery",
+      "prompt": "The challenge's scorer marks a correct number as wrong when it came from a dataset other than an accepted one. Why, and how can it tell?",
+      "choices": [
+        "The number was luck and may not hold next time; the database reports which tables each query read.",
+        "The scorer compares the agent's SQL text with the instructor's query, and the two did not match.",
+        "Any answer that names more than one dataset is rejected, whatever value it gives."
+      ],
+      "answer": 0,
+      "explanation": "Two datasets can agree today and differ next quarter, so a right value from the wrong source is not evidence the design works. The scorer does not trust the agent's own account: the database connection records the tables each query really read, and the datasets the agent names must be among them."
     },
     {
       "id": "review-choose",
