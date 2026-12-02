@@ -29,7 +29,8 @@ Any internal static web server works too. The site has no build step, no depende
 | 6. Inside an extension | One session (triage, fix, regression test, password check) through four lenses: MCP server, skill, subagent, plugin. Each shows what the mechanism adds to the request and when, with the recorded MCP wire messages. A cost ledger toggles each one, with an illustrative test-suite-size control that shows where the skill starts saving tokens. | Module 5, Extensibility (Labs A to D) |
 | 7. Flow simulations | Change permission gates, compare a source fix with a weakened test, and trace request transport and retained copies. | Modules 2, 4, and 6 |
 | 8. Prompts across model generations | The Prompt Lab's study: how much the prompt matters on each model, technique against information, what a harness finds on its own and what that costs, where harness tokens go, cost per correct result, the AI judge against the checks, and the predictions with their outcomes. A task filter redraws the charts. | [`../prompt-lab/README.md`](../prompt-lab/README.md) and the course's material on how prompting has changed |
-| 9. Final review | A mixed knowledge check across all sections. | Course README, section 12 |
+| 9. Finding the right data | An agent looks for one dataset among 200. Three tool designs on one question, each drawn as the total input its session sent against the session limit: one spends the whole budget, one finishes cheaply with the wrong number, one is right. A sandbox changes three settings (how much a search returns, whether results show notes, whether notes were written) and shows the recorded session that results, saying so when the outcome does not change. | [`../docs/DATASET_DISCOVERY_SPEC.md`](../docs/DATASET_DISCOVERY_SPEC.md); the exercise itself is in [`../prompt-lab/discovery/`](../prompt-lab/discovery/) |
+| 10. Final review | A mixed knowledge check across all sections. | Course README, section 12 |
 
 Each section ends with a short knowledge check adapted from the matching module's "Check your understanding". Use the site after students read a module, or project it while you teach the module and let students explore afterwards.
 
@@ -45,7 +46,7 @@ Each section ends with a short knowledge check adapted from the matching module'
 | Where | Keys |
 |---|---|
 | Harness anatomy walkthrough | <kbd>Space</kbd> play or pause, <kbd>Left</kbd> <kbd>Right</kbd> step |
-| Agent loop, context replay, simulator, cost ledger | <kbd>Left</kbd> <kbd>Right</kbd> step |
+| Agent loop, context replay, simulator, cost ledger, finding the right data | <kbd>Left</kbd> <kbd>Right</kbd> step |
 | Inside an extension lenses | <kbd>Space</kbd> play or pause, <kbd>Left</kbd> <kbd>Right</kbd> step |
 | Diagram parts and tabs | <kbd>Tab</kbd> to reach, <kbd>Enter</kbd> or <kbd>Space</kbd> to select, <kbd>Left</kbd> <kbd>Right</kbd> between tabs |
 
@@ -63,7 +64,7 @@ python3 tools/check.py
 
 Re-run it after committing a new study, then commit the regenerated content file. Until a real study exists, the committed file is a **synthetic sample** from the lab's mock models, and the page shows a banner saying so. The banner disappears when the imported file is not synthetic. Every chart carries the study date, the number of tasks, and "not a benchmark". Costs across model families are shown in characters, because a token is a different size in each family.
 
-**The "Finding the right data" page (spec section 6.9, not yet built) has its data in place.** `content/discovery-results.json` holds 24 recorded sessions from the Dataset Discovery Challenge's engine on its synthetic catalogue: eight tool designs on the three practice questions. Two steps build it:
+**Section 9, "Finding the right data" (spec section 6.9), draws recorded sessions too.** `content/discovery-results.json` holds 24 recorded sessions from the Dataset Discovery Challenge's engine on its synthetic catalogue: eight tool designs on the three practice questions. Two steps build it:
 
 ```bash
 cd prompt-lab && python -m promptlab.discovery.demo /some/scratch/demo.json      # needs the Prompt Lab's dependencies
@@ -71,7 +72,7 @@ python3 harness-site/tools/import_discovery.py --results /some/scratch/demo.json
 python3 harness-site/tools/check.py
 ```
 
-Re-run both after the engine, the synthetic catalogue or the reference design changes; a Prompt Lab test (`tests/test_discovery_demo.py`) fails when the committed file has drifted, and prints these commands. The import refuses any results file not recorded on the committed synthetic catalogue, and any that contains a held-back question, so nothing from real data and no held-back question can reach the site. The agent in these sessions is the Prompt Lab's scripted stand-in model: the request sizes, limits, tool results and scoring are the engine's, the agent's choices are a script, and the page will say so. Each request's input is the total the backend reported; its split into overhead, conversation and tool results is estimated from the text, with the small remainder counted as conversation.
+Re-run both after the engine, the synthetic catalogue or the reference design changes; a Prompt Lab test (`tests/test_discovery_demo.py`) fails when the committed file has drifted, and prints these commands. The import refuses any results file not recorded on the committed synthetic catalogue, and any that contains a held-back question, so nothing from real data and no held-back question can reach the site. The agent in these sessions is the Prompt Lab's scripted stand-in model: the request sizes, limits, tool results and scoring are the engine's, the agent's choices are a script, and the page says so in a banner that goes away when sessions recorded with a real model are imported. The page shows the three practice questions only, with their traps and the reference notes; show it after teams have tuned on those questions, not before. Each request's input is the total the backend reported; its split into overhead, conversation and tool results is estimated from the text, with the small remainder counted as conversation.
 
 Two discrepancies in the course material, found while measuring, are worth knowing if a student compares numbers:
 
@@ -88,7 +89,8 @@ All explanatory text lives in `content/`:
 | `anatomy.json`, `loop.json`, `context.json`, `tokens.json`, `extensions.json`, `inside-extensions.json` | Each section's concept statement, "Go deeper" link, narrative steps, and simulation defaults |
 | `prompt-lab.json` | Section 8's text: chart titles and introductions, prompt and prediction wording, readout sentences |
 | `prompt-lab-results.json` | Section 8's data. Generated by `tools/import_prompt_lab.py`; do not edit by hand |
-| `discovery-results.json` | Recorded sessions for "Finding the right data" (page not yet built). Generated by `tools/import_discovery.py`; do not edit by hand |
+| `discovery.json` | Section 9's text: narrative steps, the predict question, sandbox labels, and one sentence for every outcome and every kind of change. Figures are placeholders such as `{trap.input}`, filled from the results file |
+| `discovery-results.json` | Section 9's data. Generated by `tools/import_discovery.py`; do not edit by hand |
 | `quizzes.json` | Knowledge-check questions (3 to 4 per section, tagged by `section`), plus the review page's concept, link, and `question_ids` for its mixed set |
 
 To change a question, edit its `prompt`, `choices`, `answer` (zero-based index of the correct choice), and `explanation`. Keep wrong choices about as long and specific as the right one, so the answer cannot be guessed from its length. After any edit, run the checks.

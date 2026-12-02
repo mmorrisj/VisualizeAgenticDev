@@ -130,7 +130,57 @@ export function narrativeVars(results, content) {
   for (const design of narrative.designs) {
     Object.assign(vars, sessionVars(design.key, sessionById(results, design.id, narrative.question)));
   }
+  // The predict question is about one more recorded session.
+  if (content.predict) {
+    Object.assign(vars, sessionVars("predict", sessionById(results, content.predict.design, content.predict.question)));
+  }
   return vars;
+}
+
+/* Sandbox ------------------------------------------------------------------------ */
+
+/** Figures about the session a student has chosen, for the sandbox's explanations. */
+export function sandboxVars(results, session) {
+  const question = results.questions.find((q) => q.id === session.question);
+  return {
+    answer: session.answer ?? "",
+    expected: question.answer,
+    queried: session.queried.join(" and "),
+    right_dataset: question.datasets[0].join(" and "),
+    trap_dataset: question.trap ? question.trap.dataset : "",
+    trap_why: question.trap ? question.trap.why : "",
+    why: session.why,
+    requests: session.requests,
+    input: fmt(session.input_tokens),
+    results_tokens: fmt(session.split.tool_results),
+    largest_chars: fmt(session.largest_result_chars),
+    limit: fmt(results.limits.max_input_tokens),
+    datasets: results.catalogue.datasets,
+  };
+}
+
+/**
+ * Which explanation applies after a student changes one setting.
+ *
+ * `before` and `after` are { settings, session } for the same question. A
+ * change that leaves the outcome as it was still gets a reason: an earlier
+ * step may have made the setting irrelevant.
+ */
+export function compareKey(before, after, question) {
+  if (before.session.design === after.session.design) return "unchanged";
+  const outcome = after.session.outcome;
+  if (before.session.outcome !== outcome) return `now-${outcome}`;
+  if (outcome === "limit") return "unchanged-limit";
+  if (outcome === "correct" && !question.trap) return "unchanged-nothing-to-fix";
+  if (outcome === "trap" && after.settings.has_notes && !after.settings.shows_notes) return "unchanged-notes-hidden";
+  if (outcome === "trap" && after.settings.shows_notes && !after.settings.has_notes) return "unchanged-no-notes";
+  return "unchanged";
+}
+
+/** The tool calls the agent has made by the time it has sent `upto` requests' replies. */
+export function callsUpTo(session, upto) {
+  const made = session.per_request.slice(0, upto).reduce((n, r) => n + r.calls.length, 0);
+  return session.calls.slice(0, made);
 }
 
 /** One line describing a tool result's size, chosen by whether it was cut. */

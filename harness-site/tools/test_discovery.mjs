@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  PARTS, answerText, budgetSegments, callText, designId, fill, inputSoFar, narrativeVars, outcomeKey,
-  placeholders, received, sessionById, sessionFor,
+  PARTS, answerText, budgetSegments, callText, callsUpTo, compareKey, designId, fill, inputSoFar, narrativeVars,
+  outcomeKey, placeholders, received, sandboxVars, sessionById, sessionFor,
 } from '../assets/js/discovery-model.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../content/${name}.json`, import.meta.url)));
@@ -62,7 +62,9 @@ for (const [key, session] of Object.entries(byKey)) assert(session, `narrative d
 const templates = [content.block_scale, content.scope_note, ...Object.values(content.scene),
   ...Object.values(content.outcomes), ...Object.values(content.received), ...content.steps.map((s) => s.text)];
 const local = new Set(['answer', 'limit', 'max_requests', 'requests', 'input', 'chars', 'removed', 'listed', 'datasets']);
-for (const template of content.steps.map((s) => s.text).concat([content.block_scale, content.scope_note])) {
+templates.push(content.predict.question_text, content.predict.reveal, ...content.predict.choices);
+for (const template of content.steps.map((s) => s.text).concat([content.block_scale, content.scope_note,
+  content.predict.question_text, content.predict.reveal, ...content.predict.choices])) {
   for (const name of placeholders(template)) assert(name in vars, `no measured figure for {${name}}`);
   const text = fill(template, vars);
   assert(!/\{[a-z_.]+\}/.test(text) && !/undefined|NaN/.test(text), text);
@@ -97,4 +99,54 @@ assert(byKey.right.calls[0].excerpt.includes('note:'));
 assert.equal(callText(byKey.trap.calls[0]), 'search_catalog(query: "orders placed 2026")');
 assert.equal(vars['trap.first'], vars.trap_dataset);
 
+// The predict question: notes written but not shown. The recording must bear out what the reveal says.
+const predicted = sessionById(results, content.predict.design, content.predict.question);
+assert.equal(predicted.outcome, 'trap');
+assert.equal(vars['predict.answer'], vars['trap.answer']);
+assert(predicted.calls[0].excerpt.includes(vars.right_dataset), 'the right dataset should be found once notes are written');
+assert(!predicted.calls[0].excerpt.includes('note:'), 'and its note should not be shown');
+assert.equal(new Set(content.predict.choices.map((c) => fill(c, vars))).size, content.predict.choices.length);
+
+// The sandbox: every setting has its labels, every outcome and every kind of change has an explanation.
+const sandbox = content.sandbox;
+const settingsList = [];
+for (const r of sandbox.controls.results.options) for (const s of sandbox.controls.shows_notes.options) for (const h of sandbox.controls.has_notes.options) {
+  settingsList.push({ results: r.value, shows_notes: s.value, has_notes: h.value });
+}
+assert.equal(settingsList.length, results.designs.length);
+assert(sessionFor(results, sandbox.default, sandbox.default.question), 'the sandbox default must be a recorded session');
+let comparisons = 0;
+const seenKeys = new Set();
+for (const question of results.questions) {
+  assert(sandbox.controls.question.kinds[question.kind], `no label for question kind ${question.kind}`);
+  for (const a of settingsList) {
+    const before = { settings: a, session: sessionFor(results, a, question.id) };
+    const sv = sandboxVars(results, before.session);
+    const explained = fill(sandbox.explain[before.session.outcome], sv);
+    assert(explained && !/\{[a-z_.]+\}|undefined|NaN/.test(explained), explained);
+    if (before.session.outcome !== 'limit') assert(explained.includes(String(before.session.answer)));
+    assert.equal(callsUpTo(before.session, 0).length, 0);
+    assert.equal(callsUpTo(before.session, before.session.requests).length, before.session.calls.length);
+    for (const b of settingsList) {
+      comparisons++;
+      const after = { settings: b, session: sessionFor(results, b, question.id) };
+      const key = compareKey(before, after, question);
+      seenKeys.add(key);
+      assert(sandbox.compare[key], `no explanation for ${key}`);
+      assert(!/\{[a-z_.]+\}/.test(fill(sandbox.compare[key], sandboxVars(results, after.session))));
+      const same = before.session.outcome === after.session.outcome;
+      assert.equal(key.startsWith('now-'), !same && designId(a) !== designId(b));
+      if (designId(a) === designId(b)) assert.equal(key, 'unchanged');
+      // Notes that exist but are not shown: said so exactly when that is why the wrong answer stayed.
+      const hidden = designId(a) !== designId(b) && same && after.session.outcome === 'trap' && b.has_notes && !b.shows_notes;
+      assert.equal(key === 'unchanged-notes-hidden', hidden, `${designId(a)} -> ${designId(b)} on ${question.id}`);
+      if (same && after.session.outcome === 'limit' && designId(a) !== designId(b)) assert.equal(key, 'unchanged-limit');
+    }
+  }
+}
+for (const key of Object.keys(sandbox.compare)) {
+  if (key !== 'now-wrong') assert(seenKeys.has(key), `the explanation for ${key} is never used`);
+}
+
+console.log(`discovery model: ${comparisons} setting changes explained;`);
 console.log(`discovery model: ${cases} sessions and ${content.steps.length} narrative steps passed`);

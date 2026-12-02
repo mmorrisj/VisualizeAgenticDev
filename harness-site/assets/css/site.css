@@ -1131,3 +1131,13 @@ kbd {
 .discovery-received .note { margin: 0 0 6px; min-height: 1.4em; overflow-wrap: anywhere; }
 /* A fixed height, so the pinned scene does not move when the text changes. */
 .discovery-excerpt { height: 6.6em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 6px; }
+.discovery-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 32px; margin: 12px 0 20px; }
+.discovery-control-label { display: block; color: var(--muted); font-size: 0.9rem; }
+.discovery-control .choices { margin: 4px 0 8px; }
+.discovery-calls { margin: 6px 0 12px; padding-left: 1.4em; font-size: 0.9rem; }
+.discovery-calls li { margin-bottom: 8px; overflow-wrap: anywhere; }
+.discovery-calls summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; }
+.discovery-calls .wire { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 12em; overflow: auto; }
+.discovery-final { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9em; overflow: auto; }
+.sandbox .panel h3 { font-size: 0.95rem; margin: 12px 0 4px; }
+.discovery-panel-outcome { font-weight: 650; margin: 12px 0 0; }

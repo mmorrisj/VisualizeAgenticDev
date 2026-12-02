@@ -94,13 +94,16 @@ CONTENT_SCHEMAS = {
 CONTENT_SCHEMAS["discovery.json"] = {
     "id": str, "concept": str, "module_link": str, "source_note": str, "tokens_per_block": int, "block_scale": str,
     "banner": str, "scope_note": str, "legend": dict, "scene": dict, "outcomes": dict, "received": dict,
-    "narrative": dict, "steps": list}
+    "narrative": dict, "steps": list, "predict": dict, "sandbox": dict}
+# Every kind of change a student can make in the sandbox (compareKey in assets/js/discovery-model.js).
+DISCOVERY_COMPARE = {"now-correct", "now-trap", "now-wrong", "now-limit", "unchanged-notes-hidden", "unchanged-no-notes",
+                     "unchanged-limit", "unchanged-nothing-to-fix", "unchanged"}
 # Placeholders the page can fill (narrativeVars and the local ones in assets/js/discovery-model.js).
 DISCOVERY_SESSION_VARS = {"requests", "input", "results", "result_share", "largest", "resends", "answer", "dataset",
                           "why", "search_chars", "removed", "listed", "first"}
 DISCOVERY_VARS = {"question", "expected", "right_dataset", "trap_dataset", "trap_why", "datasets", "limit",
                   "result_limit", "tokens_per_block", "answer", "max_requests", "requests", "input", "chars",
-                  "removed", "listed"}
+                  "removed", "listed", "queried", "why", "results_tokens", "largest_chars", "n", "total"}
 PLACEHOLDER_RE = re.compile(r"\{([a-z_.]+)\}")
 DISCOVERY_CATALOGUE = SITE_ROOT.parent / "prompt-lab" / "discovery" / "synthetic" / "catalog.yaml"
 DISCOVERY_OUTCOMES = {"correct", "trap", "limit", "wrong"}
@@ -474,7 +477,27 @@ def check_discovery(report: Report, path: pathlib.Path, data: dict) -> None:
     for i, design in enumerate(designs):
         check_keys(report, path, design, {"key": str, "id": str, "label": str, "sub": str}, f"narrative.designs[{i}]")
     keys = {d.get("key"): d.get("id") for d in designs}
-    allowed = DISCOVERY_VARS | {f"{key}.{name}" for key in keys for name in DISCOVERY_SESSION_VARS}
+    allowed = DISCOVERY_VARS | {f"{key}.{name}" for key in list(keys) + ["predict"] for name in DISCOVERY_SESSION_VARS}
+
+    # The sandbox: a label for every choice, and a sentence for every outcome and every kind of change,
+    # so no setting a student picks leaves the panel blank.
+    sandbox = data.get("sandbox") if isinstance(data.get("sandbox"), dict) else {}
+    for kind, wanted in (("explain", DISCOVERY_OUTCOMES), ("compare", DISCOVERY_COMPARE)):
+        have = sandbox.get(kind) if isinstance(sandbox.get(kind), dict) else {}
+        for key in sorted(wanted - {k for k, v in have.items() if str(v).strip()}):
+            report.error(path, f"sandbox.{kind} has no sentence for '{key}'")
+        for key in sorted(set(have) - wanted):
+            report.error(path, f"sandbox.{kind} has a sentence for '{key}', which the page never uses")
+    for key, sentence in (sandbox.get("compare") or {}).items():
+        if key.startswith("unchanged") and "did not change" not in str(sentence):
+            report.error(path, f"sandbox.compare.{key} must say the outcome did not change")
+    controls = sandbox.get("controls") if isinstance(sandbox.get("controls"), dict) else {}
+    for control in ("question", "results", "shows_notes", "has_notes"):
+        if not str((controls.get(control) or {}).get("label", "")).strip():
+            report.error(path, f"sandbox.controls.{control} needs a label")
+    predict = data.get("predict") if isinstance(data.get("predict"), dict) else {}
+    if len(predict.get("choices") or []) < 2 or not str(predict.get("reveal", "")).strip():
+        report.error(path, "predict needs at least two choices and a reveal")
     for string in strings_in(data):
         for name in PLACEHOLDER_RE.findall(string):
             if name not in allowed:
@@ -492,6 +515,24 @@ def check_discovery(report: Report, path: pathlib.Path, data: dict) -> None:
     if narrative.get("question") not in {q.get("id") for q in results.get("questions", [])}:
         report.error(path, f"narrative.question '{narrative.get('question')}' is not a recorded question")
         return
+    # The sandbox's choices must be exactly the values the recorded designs take.
+    designs = [d for d in results.get("designs", []) if isinstance(d, dict)]
+    for control in ("results", "shows_notes", "has_notes"):
+        offered = [o.get("value") for o in (controls.get(control) or {}).get("options", []) if isinstance(o, dict)]
+        if sorted(map(str, offered)) != sorted({str(d.get(control)) for d in designs}):
+            report.error(path, f"sandbox.controls.{control} options do not match the recorded designs")
+    kinds = (controls.get("question") or {}).get("kinds") or {}
+    for question in results.get("questions", []):
+        if not str(kinds.get(question.get("kind"), "")).strip():
+            report.error(path, f"sandbox.controls.question.kinds has no label for '{question.get('kind')}'")
+    pairs = {(s.get("design"), s.get("question")) for s in results.get("sessions", [])}
+    default = sandbox.get("default") if isinstance(sandbox.get("default"), dict) else {}
+    default_design = "-".join([str(default.get("results")), "shown" if default.get("shows_notes") else "hidden",
+                               "notes" if default.get("has_notes") else "none"])
+    if (default_design, default.get("question")) not in pairs:
+        report.error(path, "sandbox.default is not a recorded session")
+    if (predict.get("design"), predict.get("question")) not in pairs:
+        report.error(path, "predict names a session that was not recorded")
     recorded = {key: next((s for s in results.get("sessions", []) if s.get("design") == design_id
                            and s.get("question") == narrative["question"]), None) for key, design_id in keys.items()}
     for key, session in recorded.items():

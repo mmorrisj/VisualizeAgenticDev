@@ -22,6 +22,7 @@
           <li><a href="../sections/inside-extensions.html">Inside an extension</a></li>
           <li><a href="../sections/flows.html">Flow simulations</a></li>
           <li><a href="../sections/prompt-lab.html">Prompts across models</a></li>
+          <li><a href="../sections/discovery.html">Finding the right data</a></li>
           <li><a href="../sections/review.html">Final review</a></li>
         </ul>
       </nav>
@@ -62,7 +63,53 @@
       </div>
     </section>
 
-    <!-- Phase 8c adds the predict question, the sandbox and the knowledge check here. -->
+    <!-- Predict, then reveal. Unscored. -->
+    <section class="section-block panel" aria-labelledby="predict-heading">
+      <h2 id="predict-heading">Predict</h2>
+      <p id="predict-question"></p>
+      <div class="choices" id="predict-choices" role="group" aria-labelledby="predict-heading"></div>
+      <p class="reveal" id="predict-reveal" aria-live="polite"></p>
+    </section>
+
+    <!-- Sandbox: change the design, see the recorded session that results. -->
+    <section class="section-block" aria-labelledby="sandbox-heading">
+      <h2 id="sandbox-heading">Design the tools</h2>
+      <p class="note" id="sandbox-intro"></p>
+      <div class="discovery-controls" id="sandbox-controls"></div>
+      <div class="sandbox">
+        <div>
+          <p class="discovery-question" id="sandbox-question"></p>
+          <div class="visual-frame" id="sandbox-scene"></div>
+          <ul class="legend" id="sandbox-legend"></ul>
+          <div class="stepper">
+            <button type="button" class="button" id="sandbox-prev">Back</button>
+            <button type="button" class="button button-primary" id="sandbox-next">Next</button>
+            <button type="button" class="button" id="sandbox-first">Start over</button>
+            <button type="button" class="button" id="sandbox-all">Whole session</button>
+            <span class="stepper-status" id="sandbox-status" aria-live="polite"></span>
+          </div>
+          <p class="note keys">Keys: <kbd>Left</kbd> <kbd>Right</kbd> step through the requests</p>
+        </div>
+
+        <div class="panel">
+          <p class="stage-label" id="panel-design"></p>
+          <p id="panel-explain" aria-live="polite"></p>
+          <p class="discovery-panel-outcome" id="panel-outcome"></p>
+          <dl class="readouts" id="panel-readouts"></dl>
+          <h3 id="panel-calls-heading"></h3>
+          <ol class="discovery-calls" id="panel-calls"></ol>
+          <h3 id="panel-final-heading"></h3>
+          <pre class="wire discovery-final" id="panel-final" tabindex="0" aria-labelledby="panel-final-heading"></pre>
+          <p class="note" id="panel-expected"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block panel quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check your understanding</h2>
+      <div id="quiz" data-quiz="discovery"></div>
+    </section>
+
 
     <p class="section-block"><a href="../index.html" data-content="module-link">Go deeper: the Dataset Discovery Challenge, in the Prompt Lab</a></p>
     <p class="note" id="source-note"></p>
@@ -76,5 +123,6 @@
   </footer>
 
   <script type="module" src="../assets/js/discovery.js"></script>
+  <script type="module" src="../assets/js/quiz.js"></script>
 </body>
 </html>
