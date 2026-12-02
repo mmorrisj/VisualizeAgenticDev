@@ -1120,3 +1120,14 @@ kbd {
 .scene .lab-disagree:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 .scene .lab-bubble-count { font-size: 12px; font-weight: 700; pointer-events: none; }
 .scene .lab-disagree .lab-bubble-count { fill: var(--bg); }
+
+/* Finding the right data (discovery.js) */
+.discovery-question { font-weight: 600; margin: 0 0 8px; }
+.scrolly-visual #narrative-scene svg { display: block; width: 100%; height: auto; }
+.scene .discovery-outcome.is-running { fill: var(--muted); font-weight: 400; }
+.scene .discovery-outcome.is-limit { fill: var(--danger); }
+.discovery-received { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.discovery-received h3 { font-size: 0.95rem; margin: 0 0 4px; }
+.discovery-received .note { margin: 0 0 6px; min-height: 1.4em; overflow-wrap: anywhere; }
+/* A fixed height, so the pinned scene does not move when the text changes. */
+.discovery-excerpt { height: 6.6em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 6px; }

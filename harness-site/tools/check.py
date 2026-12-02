@@ -90,6 +90,18 @@ CONTENT_SCHEMAS = {
     "discovery-results.json": {"generated_by": str, "source": str, "created": str, "agent": dict, "catalogue": dict,
                                "limits": dict, "questions": list, "designs": list, "sessions": list},
 }
+# The page's text for those sessions. Figures are placeholders, filled from the results.
+CONTENT_SCHEMAS["discovery.json"] = {
+    "id": str, "concept": str, "module_link": str, "source_note": str, "tokens_per_block": int, "block_scale": str,
+    "banner": str, "scope_note": str, "legend": dict, "scene": dict, "outcomes": dict, "received": dict,
+    "narrative": dict, "steps": list}
+# Placeholders the page can fill (narrativeVars and the local ones in assets/js/discovery-model.js).
+DISCOVERY_SESSION_VARS = {"requests", "input", "results", "result_share", "largest", "resends", "answer", "dataset",
+                          "why", "search_chars", "removed", "listed", "first"}
+DISCOVERY_VARS = {"question", "expected", "right_dataset", "trap_dataset", "trap_why", "datasets", "limit",
+                  "result_limit", "tokens_per_block", "answer", "max_requests", "requests", "input", "chars",
+                  "removed", "listed"}
+PLACEHOLDER_RE = re.compile(r"\{([a-z_.]+)\}")
 DISCOVERY_CATALOGUE = SITE_ROOT.parent / "prompt-lab" / "discovery" / "synthetic" / "catalog.yaml"
 DISCOVERY_OUTCOMES = {"correct", "trap", "limit", "wrong"}
 DISCOVERY_PARTS = ("fixed", "conversation", "tool_results")
@@ -235,6 +247,8 @@ def check_content(report: Report) -> None:
             check_quizzes(report, path, data)
         if path.name == "discovery-results.json" and isinstance(data, dict):
             check_discovery_results(report, path, data)
+        if path.name == "discovery.json" and isinstance(data, dict):
+            check_discovery(report, path, data)
 
         # Content links are relative to the site root. The written course may
         # live outside the site, so a missing target is a warning, not an error.
@@ -426,6 +440,81 @@ def check_discovery_results(report: Report, path: pathlib.Path, data: dict,
         report.error(path, f"no session for design '{pair[0]}' on question '{pair[1]}'")
     for pair in sorted({p for p in seen if seen.count(p) > 1}):
         report.error(path, f"more than one session for design '{pair[0]}' on question '{pair[1]}'")
+
+
+def strings_in(value):
+    """Every string inside a JSON value."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from strings_in(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from strings_in(item)
+
+
+def check_discovery(report: Report, path: pathlib.Path, data: dict) -> None:
+    """The page's text must point at sessions that were recorded, and must not carry figures of its own."""
+    # Figures come from the results file. A number written into the text would go stale silently.
+    for string in strings_in({k: v for k, v in data.items() if k != "tokens_per_block"}):
+        if re.search(r"\d{3,}", string):
+            report.error(path, f"text holds a figure; use a placeholder filled from the results: '{string[:60]}'")
+    for part in DISCOVERY_PARTS:
+        if not str((data.get("legend") or {}).get(part, "")).strip():
+            report.error(path, f"legend has no label for '{part}'")
+    for outcome in sorted(DISCOVERY_OUTCOMES):
+        if not str((data.get("outcomes") or {}).get(outcome, "")).strip():
+            report.error(path, f"outcomes has no sentence for '{outcome}'")
+    if "{limit}" not in str((data.get("outcomes") or {}).get("limit", "")):
+        report.error(path, "outcomes.limit must name the limit, so a stopped session says why it has no answer")
+
+    narrative = data.get("narrative") if isinstance(data.get("narrative"), dict) else {}
+    designs = [d for d in narrative.get("designs", []) if isinstance(d, dict)]
+    for i, design in enumerate(designs):
+        check_keys(report, path, design, {"key": str, "id": str, "label": str, "sub": str}, f"narrative.designs[{i}]")
+    keys = {d.get("key"): d.get("id") for d in designs}
+    allowed = DISCOVERY_VARS | {f"{key}.{name}" for key in keys for name in DISCOVERY_SESSION_VARS}
+    for string in strings_in(data):
+        for name in PLACEHOLDER_RE.findall(string):
+            if name not in allowed:
+                report.error(path, f"unknown placeholder {{{name}}} in '{string[:60]}'")
+
+    page = SITE_ROOT / "sections" / "discovery.html"
+    if not page.is_file() or 'id="agent-banner"' not in page.read_text(encoding="utf-8"):
+        report.error(page, "the page needs its #agent-banner element, shown while the agent is scripted")
+    try:
+        results = json.loads((path.parent / "discovery-results.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return  # reported when that file is checked
+    if (results.get("agent") or {}).get("kind") == "mock" and not str(data.get("banner", "")).strip():
+        report.error(path, "the recorded agent is scripted, so the page needs its 'banner' text")
+    if narrative.get("question") not in {q.get("id") for q in results.get("questions", [])}:
+        report.error(path, f"narrative.question '{narrative.get('question')}' is not a recorded question")
+        return
+    recorded = {key: next((s for s in results.get("sessions", []) if s.get("design") == design_id
+                           and s.get("question") == narrative["question"]), None) for key, design_id in keys.items()}
+    for key, session in recorded.items():
+        if session is None:
+            report.error(path, f"narrative design '{key}' ({keys[key]}) has no recorded session")
+    for i, step in enumerate(data.get("steps", []), 1):
+        state = step.get("state") if isinstance(step, dict) and isinstance(step.get("state"), dict) else {}
+        shown = state.get("shown") if isinstance(state.get("shown"), dict) else {}
+        if set(shown) != set(keys):
+            report.error(path, f"steps[{i}].state.shown must give a request count for each narrative design")
+        for key, count in shown.items():
+            session = recorded.get(key)
+            if session and count != "all" and not (isinstance(count, int) and 0 <= count <= session.get("requests", 0)):
+                report.error(path, f"steps[{i}] shows request {count} of design '{key}', which was not recorded")
+        receive = state.get("receive")
+        if receive is None:
+            continue
+        session = recorded.get(receive.get("design")) if isinstance(receive, dict) else None
+        if session is None:
+            report.error(path, f"steps[{i}].state.receive names an unknown narrative design")
+        elif not receive.get("final") and not (isinstance(receive.get("call"), int)
+                                               and 0 <= receive["call"] < len(session.get("calls", []))):
+            report.error(path, f"steps[{i}].state.receive names a tool call that was not recorded")
 
 
 def check_quizzes(report: Report, path: pathlib.Path, data: dict) -> None:

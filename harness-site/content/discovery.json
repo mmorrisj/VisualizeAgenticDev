@@ -1,0 +1,77 @@
+{
+  "id": "discovery",
+  "concept": "An agent cannot read every dataset. What its tools return decides whether it finds the right one, and what the search costs.",
+  "module_link": "../prompt-lab/README.md",
+  "source_note": "Recorded sessions from the Dataset Discovery Challenge's engine on its synthetic catalogue, imported with tools/import_discovery.py. Each request's input is the total the engine counted against the session limit. Its split into fixed overhead, conversation and tool results is estimated from the request's text at about 4 characters per token, with the small remainder counted as conversation.",
+  "tokens_per_block": 250,
+  "block_scale": "One block = {tokens_per_block} tokens of input. Each request adds its whole input to the session's total. Fixed overhead is the system prompt and the tool definitions; conversation is the question, the agent's messages and its tool calls.",
+  "banner": "The agent in these recordings is a scripted stand-in, not a language model. It takes the dataset a note points it to when a search result shows one, and otherwise the first match. The request sizes, the limits, the tool results and the scoring come from the real engine.",
+  "scope_note": "Synthetic catalogue of {datasets} tables. Three practice questions. Not a benchmark.",
+  "legend": {
+    "fixed": "Fixed overhead",
+    "conversation": "Conversation",
+    "tool_results": "Tool results"
+  },
+  "scene": {
+    "limit": "Session limit: {limit} input tokens",
+    "requests": "{requests} requests",
+    "one_request": "1 request",
+    "no_requests": "Not started",
+    "input": "{input} tokens sent",
+    "running": "In progress",
+    "label": "Total input sent by three sessions on the same question, against the session limit."
+  },
+  "outcomes": {
+    "correct": "Finished. Answered {answer}: right.",
+    "trap": "Finished. Answered {answer}: wrong.",
+    "wrong": "Finished. Answered {answer}: wrong.",
+    "limit": "Stopped at {limit} input tokens. No answer."
+  },
+  "received": {
+    "heading": "What the agent received",
+    "final_heading": "What the agent answered",
+    "nothing_heading": "What the agent received",
+    "nothing": "Nothing yet. No tool has been called.",
+    "more": "\n[the page shows only the start of this result]",
+    "size": "{chars} characters.",
+    "size_cut": "{chars} characters, the size limit. {removed} more were removed. {listed} of {datasets} datasets arrived."
+  },
+  "narrative": {
+    "question": "p2",
+    "designs": [
+      {"key": "naive", "id": "everything-shown-none", "label": "Design one", "sub": "A search returns every dataset"},
+      {"key": "trap", "id": "few-shown-none", "label": "Design two", "sub": "At most five matches, no notes"},
+      {"key": "right", "id": "few-shown-notes", "label": "Design three", "sub": "At most five matches, with notes"}
+    ]
+  },
+  "steps": [
+    {
+      "text": "The question: \"{question}\" The agent is not told which of {datasets} datasets holds the answer. In these sessions it has three tools, search_catalog, describe_dataset and run_query, and no other way to see the data. A session may send {limit} tokens of input in total, across all its requests.",
+      "state": {"shown": {"naive": 0, "trap": 0, "right": 0}, "receive": null}
+    },
+    {
+      "text": "Design one: search_catalog returns every dataset. The engine cuts the result at {result_limit} characters. {naive.listed} of the {datasets} datasets arrive and {naive.removed} characters are removed. Nothing tells the agent whether the dataset it needs was in the part that was removed.",
+      "state": {"shown": {"naive": 2, "trap": 0, "right": 0}, "receive": {"design": "naive", "call": 0}}
+    },
+    {
+      "text": "That result stays in the conversation, so each later request sends it again. The agent describes datasets one at a time. After {naive.requests} requests the session has sent {naive.input} tokens and stops at the limit with no answer. {naive.results} of those tokens were tool results, mostly that one search result sent {naive.resends} times. The largest single request was only {naive.largest} tokens.",
+      "state": {"shown": {"naive": "all", "trap": 0, "right": 0}, "receive": {"design": "naive", "final": true}}
+    },
+    {
+      "text": "Design two: search_catalog returns at most five matches. {trap.listed} datasets match the words in the question, with {trap.first} first. The dataset that holds the answer, {right_dataset}, is not in the list: nothing in its name or description uses the question's words.",
+      "state": {"shown": {"naive": "all", "trap": 2, "right": 0}, "receive": {"design": "trap", "call": 0}}
+    },
+    {
+      "text": "The agent describes {trap.dataset}, runs one query against it and answers {trap.answer}. The session finished in {trap.requests} requests and {trap.input} tokens. The expected answer is {expected}. The scorer's record of the dataset it used: {trap_why}.",
+      "state": {"shown": {"naive": "all", "trap": "all", "right": 0}, "receive": {"design": "trap", "final": true}}
+    },
+    {
+      "text": "Design three: the same search, over a catalogue with notes written by someone who knows the data, shown in each result. {right_dataset} now matches, because its note uses the question's words, and the note on {trap_dataset} says its counts are too high.",
+      "state": {"shown": {"naive": "all", "trap": "all", "right": 2}, "receive": {"design": "right", "call": 0}}
+    },
+    {
+      "text": "The agent queries {right.dataset} and answers {right.answer}, the expected value, in {right.requests} requests and {right.input} tokens. All three designs gave the same agent the same three tools. Design two sent {trap.input} tokens and was wrong. Design three sent {right.input} and was right.",
+      "state": {"shown": {"naive": "all", "trap": "all", "right": "all"}, "receive": {"design": "right", "final": true}}
+    }
+  ]
+}
