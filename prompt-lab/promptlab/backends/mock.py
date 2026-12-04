@@ -48,7 +48,7 @@ def _snippet(text: str) -> str:
 
 
 TIERS = ("terse", "goal", "context", "spec")
-CUSTOM_ROLES = {"assess", "rubric", "custom_answer"}
+CUSTOM_ROLES = {"assess", "rubric", "custom_answer", "verify_review"}
 
 
 class MockBackend:
@@ -172,3 +172,10 @@ class MockBackend:
             base = max(1, base - 1)
         return json.dumps({"criteria": [{"id": cid, "score": base, "quote": _snippet(answer), "reason": "mock judgement"}
                                         for cid in request.meta["rubric_ids"]]})
+
+    # --- the verification challenge: a reviewer that only reads the report -----------------
+    def _custom_verify_review(self, request, model):
+        """Approves whatever it is shown. A script standing in for the reading reviewer the
+        exercise's baseline uses; what a real model does is the question the exercise asks."""
+        return ("I read the question, the query and the write-up. The query matches the question and the "
+                "number is plausible.\n\nVERDICT: right\n")

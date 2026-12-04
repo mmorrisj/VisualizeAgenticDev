@@ -54,6 +54,10 @@ class SQLiteDatabase:
         if not self.path.is_file():
             raise FileNotFoundError(f"database not found: {self.path}")
 
+    def tables(self, sql: str) -> list[str]:
+        """The tables a query would read, without running it: the statement is only compiled."""
+        return self.query("EXPLAIN " + sql.strip().rstrip(";").strip(), 1).tables
+
     def query(self, sql: str, max_rows: int) -> QueryResult:
         sql = sql.strip().rstrip(";").strip()
         if not sql:

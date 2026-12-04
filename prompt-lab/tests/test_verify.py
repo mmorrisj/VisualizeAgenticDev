@@ -1,0 +1,360 @@
+"""Verification Challenge, phase V1: the synthetic pack, the check tools and their budgets,
+the runner that does not trust team code, and scoring."""
+
+import shutil
+import textwrap
+
+import pytest
+
+from promptlab.verify import FAULTS, SYNTHETIC_DIR, VERIFY_DIR, synthetic
+from promptlab.verify.kit import SetupError, load_kit
+from promptlab.verify.reports import load_key, load_reports
+from promptlab.verify.runner import load_checks, run_report, run_reports
+from promptlab.verify.score import rank_key, score, verdicts
+from promptlab.verify.tools import Budget, BudgetExceeded, CheckTools, QueryError, replace_table
+from promptlab import LAB_ROOT
+
+
+@pytest.fixture(scope="module")
+def pack():
+    return synthetic.build()
+
+
+@pytest.fixture()
+def kit_dir(tmp_path):
+    """A private copy of verify/ beside the discovery catalogue it refers to."""
+    shutil.copytree(VERIFY_DIR, tmp_path / "verify", ignore=shutil.ignore_patterns("__pycache__"))
+    target = tmp_path / "discovery" / "synthetic"
+    target.mkdir(parents=True)
+    shutil.copy(LAB_ROOT / "discovery" / "synthetic" / "catalog.yaml", target / "catalog.yaml")
+    return tmp_path / "verify"
+
+
+@pytest.fixture()
+def kit(kit_dir):
+    return load_kit(kit_dir / "config.yaml")
+
+
+def write_checks(kit_dir, source, team="t"):
+    folder = kit_dir / "teams" / team
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "checks.py").write_text(textwrap.dedent(source))
+    return folder / "checks.py"
+
+
+def tools_for(kit, report, **budget):
+    return CheckTools(report, kit.database, kit.catalog, Budget(**budget), lambda prompt: ("VERDICT: right", 100))
+
+
+# --- the synthetic pack -----------------------------------------------------------------------
+
+def test_pack_shape(pack):
+    assert (len(pack.practice), len(pack.heldback)) == (6, 10)
+    practice_faults = sorted(k.fault for k in pack.practice_key if not k.right)
+    heldback_faults = sorted(k.fault for k in pack.heldback_key if not k.right)
+    assert practice_faults == ["duplicate-rows", "join-fan-out", "number-mismatch"]
+    assert heldback_faults == ["date-boundary", "dropped-rows", "join-fan-out", "stale-source", "unit-change"]
+    assert sum(k.right for k in pack.practice_key) == 3 and sum(k.right for k in pack.heldback_key) == 5
+    assert set(practice_faults) | set(heldback_faults) == set(FAULTS)
+    ids = [r.id for r in pack.practice + pack.heldback]
+    assert ids == [f"r{i:02d}" for i in range(1, 17)]
+    for key in (pack.practice_key, pack.heldback_key):                 # position says nothing about the verdict
+        pattern = [k.right for k in key]
+        assert pattern != sorted(pattern) and pattern != sorted(pattern, reverse=True)
+
+
+def test_every_fault_changes_the_number_and_right_reports_are_right(pack, kit):
+    for report, key in zip(pack.practice + pack.heldback, pack.practice_key + pack.heldback_key):
+        correct = float(kit.database.query(key.verify_sql, 1).rows[0][0])
+        assert correct == pytest.approx(key.correct_value)
+        returned = float(kit.database.query(report.sql, 1).rows[0][0])
+        if key.right:
+            assert report.value == pytest.approx(correct) and returned == pytest.approx(correct)
+        else:
+            assert report.value != pytest.approx(correct)
+            assert (returned == pytest.approx(correct)) == (key.fault == "number-mismatch")
+
+
+def test_generation_refuses_a_fault_that_changes_nothing(monkeypatch):
+    spec = list(synthetic.SPECS[0])
+    spec[3] = spec[4]                                   # the "faulty" query is now the correct one
+    monkeypatch.setattr(synthetic, "SPECS", [tuple(spec)] + synthetic.SPECS[1:])
+    with pytest.raises(AssertionError, match="does not change the number"):
+        synthetic.build()
+
+
+def test_generation_refuses_a_right_report_that_is_wrong(monkeypatch):
+    index = next(i for i, s in enumerate(synthetic.SPECS) if s[5] is None)
+    spec = list(synthetic.SPECS[index])
+    spec[3] = "SELECT COUNT(*) + 1 FROM sls_ord_hdr"
+    monkeypatch.setattr(synthetic, "SPECS", synthetic.SPECS[:index] + [tuple(spec)] + synthetic.SPECS[index + 1:])
+    with pytest.raises(AssertionError, match="disagrees with its verification"):
+        synthetic.build()
+
+
+def test_committed_files_match_the_generator():
+    for name, text in synthetic.render(synthetic.build()).items():
+        assert (SYNTHETIC_DIR / name).read_text(encoding="utf-8") == text, f"regenerate {name}"
+    assert len(load_reports(SYNTHETIC_DIR / "heldback.yaml")) == 10
+    assert len(load_key(SYNTHETIC_DIR / "heldback-key.yaml")) == 10
+
+
+def test_reports_do_not_carry_their_answers(pack):
+    """A team's file must not give the verdict away."""
+    for report in pack.practice + pack.heldback:
+        fields = set(report.model_dump())
+        assert fields == {"id", "question", "datasets", "sql", "value", "writeup"}
+    text = (SYNTHETIC_DIR / "heldback.yaml").read_text()
+    for word in ("right", "fault", "correct_value", "verify_sql", *FAULTS):
+        assert word not in text, word
+
+
+def test_the_discovery_catalogue_is_untouched(pack, kit):
+    from promptlab.discovery import synthetic as discovery
+    base = discovery.build()
+    assert len(base.catalog.datasets) == 200 and not base.catalog.names() & pack.catalog.names()
+    assert len(kit.catalog.datasets) == 200 + len(pack.tables)
+
+
+# --- the tools and their budgets: one test per limit -----------------------------------------------
+
+def test_budget_queries(kit, pack):
+    tools = tools_for(kit, pack.practice[0], queries=3)
+    for _ in range(2):
+        tools.query("SELECT 1")
+    assert tools.tables("SELECT COUNT(*) FROM cust_dim") == ["cust_dim"]           # counts as a query
+    with pytest.raises(BudgetExceeded, match="3 queries are used up"):
+        tools.query("SELECT 1")
+    with pytest.raises(BudgetExceeded):
+        tools.tables("SELECT 1")
+    assert tools.usage.queries == 3
+
+
+def test_budget_query_rows(kit, pack):
+    assert len(tools_for(kit, pack.practice[0]).query("SELECT * FROM sls_ord_hdr")) == 50
+    assert len(tools_for(kit, pack.practice[0], query_rows=7).query("SELECT * FROM sls_ord_hdr")) == 7
+
+
+def test_budget_model_calls_tokens_and_size(kit, pack):
+    tools = tools_for(kit, pack.practice[0], model_calls=2)
+    assert tools.ask("is it right?") == "VERDICT: right" and tools.ask("again?")
+    with pytest.raises(BudgetExceeded, match="2 model calls are used up"):
+        tools.ask("once more")
+    assert (tools.usage.model_calls, tools.usage.model_input_tokens) == (2, 200)
+
+    tight = tools_for(kit, pack.practice[0], model_calls=9, model_input_tokens=150)
+    tight.ask("one")
+    tight.ask("two")                                       # 100 used: still under 150 before this call
+    with pytest.raises(BudgetExceeded, match="input tokens are used up"):
+        tight.ask("three")
+    with pytest.raises(BudgetExceeded, match="longer than"):
+        tools_for(kit, pack.practice[0]).ask("x" * 40_001)
+
+
+def test_model_can_be_turned_off_for_a_course(kit, pack):
+    with pytest.raises(BudgetExceeded, match="not available"):
+        tools_for(kit, pack.practice[0], model_calls=0).ask("hello")
+    with pytest.raises(BudgetExceeded, match="not available"):
+        CheckTools(pack.practice[0], kit.database, kit.catalog).ask("hello")
+
+
+def test_queries_go_through_the_read_only_guard(kit, pack):
+    tools = tools_for(kit, pack.practice[0])
+    for sql in ("DELETE FROM fin_refunds", "SELECT name FROM sqlite_master", "SELECT 1; SELECT 2", "SELECT nope FROM cust_dim"):
+        with pytest.raises(QueryError):
+            tools.query(sql)
+    assert tools.usage.queries == 4                        # a refused query still spends budget
+
+
+def test_replace_table():
+    dedup = "SELECT DISTINCT * FROM orders"
+    assert replace_table("SELECT COUNT(*) FROM orders WHERE x = 1", "orders", dedup) == \
+        f"SELECT COUNT(*) FROM ({dedup}) AS orders WHERE x = 1"
+    assert replace_table("SELECT SUM(o.t) FROM orders o JOIN c ON c.id = o.c", "orders", dedup) == \
+        f"SELECT SUM(o.t) FROM ({dedup}) AS o JOIN c ON c.id = o.c"
+    assert replace_table("SELECT 1 FROM orders AS o", "orders", dedup) == f"SELECT 1 FROM ({dedup}) AS o"
+    assert replace_table('SELECT orders.id FROM "orders" JOIN x ON x.id = orders.id', "orders", dedup) == \
+        f"SELECT orders.id FROM ({dedup}) AS orders JOIN x ON x.id = orders.id"
+    untouched = "SELECT 1 FROM orders_archive, my_orders"
+    assert replace_table(untouched, "orders", dedup) == untouched           # other names that contain it
+
+
+def test_replace_table_makes_a_working_differential_check(kit, pack):
+    report = next(r for r, k in zip(pack.practice, pack.practice_key) if k.fault == "duplicate-rows")
+    tools = tools_for(kit, report)
+    deduped = tools.replace_table(report.sql, "orders_export_full", "SELECT DISTINCT * FROM orders_export_full")
+    assert float(tools.query(report.sql)[0][0]) == report.value
+    assert float(tools.query(deduped)[0][0]) == 114.0 != report.value
+
+
+# --- the runner does not trust team code -----------------------------------------------------------
+
+GOOD = """
+    def check_number_matches(report, tools):
+        rows = tools.query(report.sql)
+        if float(rows[0][0]) != float(report.value):
+            return tools.finding("number-mismatch", f"the SQL returns {rows[0][0]}, the report says {report.value}")
+"""
+
+
+def test_a_working_check_flags_the_mismatch_and_nothing_else(kit, kit_dir, pack):
+    checks = write_checks(kit_dir, GOOD)
+    results = run_reports(kit, checks, pack.practice)
+    flagged = {r.report_id for r in results if r.verdict == "flag"}
+    mismatch = next(k.id for k in pack.practice_key if k.fault == "number-mismatch")
+    assert flagged == {mismatch}
+    result = next(r for r in results if r.report_id == mismatch)
+    assert result.findings[0]["kind"] == "number-mismatch" and result.findings[0]["check"] == "check_number_matches"
+    assert result.usage["queries"] == 1 and result.checks_run == ["check_number_matches"] and not result.errors
+
+
+def test_a_check_that_raises_is_recorded_and_the_next_one_still_runs(kit, kit_dir, pack):
+    checks = write_checks(kit_dir, """
+        def check_a_broken(report, tools):
+            return 1 / 0
+        def check_b_bad_sql(report, tools):
+            tools.query("SELEKT")
+        def check_c_exits(report, tools):
+            raise SystemExit(3)
+        def check_d_fine(report, tools):
+            return "looks odd"
+    """)
+    result = run_report(kit, checks, pack.practice[0])
+    assert result.checks_run == ["check_a_broken", "check_b_bad_sql", "check_c_exits", "check_d_fine"]
+    errors = {e["check"]: e["error"] for e in result.errors}
+    assert "ZeroDivisionError" in errors["check_a_broken"] and "line 3" in errors["check_a_broken"]
+    assert "QueryError" in errors["check_b_bad_sql"] and "SystemExit" in errors["check_c_exits"]
+    assert result.verdict == "flag" and result.findings == [
+        {"kind": "unspecified", "evidence": "looks odd", "check": "check_d_fine"}]
+    assert not result.crashed and not result.timed_out
+
+
+def test_a_check_that_loops_is_stopped_and_earlier_findings_stand(kit_dir, pack):
+    config = kit_dir / "config.yaml"
+    config.write_text(config.read_text().replace("wall_seconds: 120", "wall_seconds: 1.5"))
+    kit = load_kit(config)
+    checks = write_checks(kit_dir, """
+        def check_a_quick(report, tools):
+            return tools.finding("duplicate-rows", "found before the loop")
+        def check_b_forever(report, tools):
+            while True:
+                pass
+        def check_c_never_reached(report, tools):
+            return "unreachable"
+    """)
+    result = run_report(kit, checks, pack.practice[0])
+    assert result.timed_out and result.checks_run == ["check_a_quick"] and result.seconds < 10
+    assert result.verdict == "flag" and [f["evidence"] for f in result.findings] == ["found before the loop"]
+
+
+def test_a_check_that_kills_the_process_ends_only_that_report(kit, kit_dir, pack):
+    checks = write_checks(kit_dir, """
+        import os
+        def check_a(report, tools):
+            if report.id == "r01":
+                os._exit(7)
+            return None
+    """)
+    results = run_reports(kit, checks, pack.practice[:3])
+    assert "stopped unexpectedly" in results[0].crashed and results[0].verdict == "pass"
+    assert [r.crashed for r in results[1:]] == ["", ""] and all(r.checks_run == ["check_a"] for r in results[1:])
+
+
+def test_a_check_cannot_carry_state_from_one_report_to_the_next(kit, kit_dir, pack):
+    checks = write_checks(kit_dir, """
+        SEEN = []
+        def check_memory(report, tools):
+            SEEN.append(report.id)
+            if len(SEEN) > 1:
+                return "saw another report"
+    """)
+    assert all(r.verdict == "pass" for r in run_reports(kit, checks, pack.practice))
+
+
+def test_budget_errors_reach_the_check_and_can_be_handled(kit_dir, pack):
+    config = kit_dir / "config.yaml"
+    config.write_text(config.read_text().replace("queries: 20", "queries: 2"))
+    kit = load_kit(config)
+    checks = write_checks(kit_dir, """
+        def check_greedy(report, tools):
+            done = 0
+            try:
+                for _ in range(10):
+                    tools.query("SELECT 1")
+                    done += 1
+            except Exception as err:
+                return tools.finding("note", f"{done} queries, then {type(err).__name__}")
+        def check_asks_the_model(report, tools):
+            if "VERDICT: wrong" in tools.ask("Is this right? " + report.writeup):
+                return "the model objected"
+    """)
+    result = run_report(kit, checks, pack.practice[0])
+    assert result.findings[0]["evidence"] == "2 queries, then BudgetExceeded" and len(result.findings) == 1
+    assert result.usage == {"queries": 2, "model_calls": 1, "model_input_tokens": result.usage["model_input_tokens"]}
+    assert result.usage["model_input_tokens"] > 0 and not result.errors      # the mock reviewer approved
+
+
+def test_files_that_do_not_load_are_reported_in_words(kit, kit_dir, pack):
+    cases = {"def check_x(:\n": "could not be loaded: SyntaxError", "import nope_not_a_module\n": "ModuleNotFoundError",
+             "raise SystemExit(1)\n": "SystemExit", "x = 1\n": "defines no checks"}
+    for i, (source, message) in enumerate(cases.items()):
+        path = write_checks(kit_dir, source, team=f"bad{i}")
+        with pytest.raises(SetupError, match=message):
+            load_checks(path)
+        with pytest.raises(SetupError):
+            run_reports(kit, path, pack.practice[:1])
+    with pytest.raises(SetupError, match="no checks.py"):
+        load_checks(kit_dir / "teams" / "nobody" / "checks.py")
+
+
+# --- scoring ---------------------------------------------------------------------------------------------
+
+def submitted(pack_key, flag, kinds=None, **extra):
+    return [{"id": k.id, "verdict": "flag" if k.id in flag else "pass", "kinds": (kinds or {}).get(k.id, []),
+             "queries": 2, "model_input_tokens": 0, **extra} for k in pack_key]
+
+
+def test_flagging_everything_and_nothing_both_score_half(pack):
+    key = {k.id: k for k in pack.heldback_key}
+    nothing = score(submitted(pack.heldback_key, set()), key)
+    everything = score(submitted(pack.heldback_key, set(key)), key)
+    assert (nothing["correct"], nothing["catches"], nothing["false_alarms"]) == (5, 0, 0)
+    assert (everything["correct"], everything["catches"], everything["false_alarms"]) == (5, 5, 5)
+
+
+def test_score_counts_catches_false_alarms_and_named_faults(pack):
+    key = {k.id: k for k in pack.heldback_key}
+    wrong = [k.id for k in pack.heldback_key if not k.right]
+    right = [k.id for k in pack.heldback_key if k.right]
+    kinds = {wrong[0]: [key[wrong[0]].fault.replace("-", "_").upper()], wrong[1]: ["something-else"]}
+    result = score(submitted(pack.heldback_key, {wrong[0], wrong[1], wrong[2], right[0]}, kinds), key)
+    assert (result["correct"], result["catches"], result["false_alarms"], result["named_fault"]) == (7, 3, 1, 1)
+    assert result["queries_per_report"] == 2 and len(result["rows"]) == 10
+    assert next(r for r in result["rows"] if r["id"] == right[0])["correct"] is False
+
+
+def test_a_report_with_no_verdict_counts_as_passed(pack):
+    key = {k.id: k for k in pack.heldback_key}
+    result = score([], key)
+    assert result["correct"] == 5 and all(r["missing"] for r in result["rows"])
+
+
+def test_rank_is_correct_verdicts_then_cost(pack):
+    key = {k.id: k for k in pack.heldback_key}
+    wrong = {k.id for k in pack.heldback_key if not k.right}
+    cheap = score(submitted(pack.heldback_key, wrong), key)
+    costly = score(submitted(pack.heldback_key, wrong, queries=15), key)
+    worse = score(submitted(pack.heldback_key, set()), key)
+    assert sorted([worse, costly, cheap], key=rank_key) == [cheap, costly, worse]
+    assert cheap["correct"] == 10
+
+
+def test_verdicts_for_submission_carry_no_evidence(kit, kit_dir, pack):
+    checks = write_checks(kit_dir, """
+        def check_leaky(report, tools):
+            rows = tools.query("SELECT cust_name FROM cust_dim LIMIT 1")
+            return tools.finding("Duplicate Rows", f"saw {rows[0][0]}")
+    """)
+    out = verdicts(run_reports(kit, checks, pack.practice[:2]))
+    assert out[0]["kinds"] == ["duplicate-rows"] and out[0]["verdict"] == "flag" and out[0]["queries"] == 1
+    assert "Customer" not in str(out) and "evidence" not in out[0]
