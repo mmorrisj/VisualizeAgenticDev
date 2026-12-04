@@ -236,6 +236,16 @@ Team folders are ignored by git, except the starter.
 - `tools.py` is team-written code and runs on the machine that runs the session. It receives copies of catalogue entries and of rows the limits already allowed, and its output still passes the size limit, but it is ordinary Python: run sessions on the team's own machine, not a shared one.
 - `discovery synth` regenerates the synthetic catalogue and its questions; a test fails if the committed files drift from the generator.
 
+## The Verification Challenge (in progress)
+
+A second advanced exercise: teams receive finished analyses an agent produced, half of them confidently wrong, and write the checks that tell which. The design is in [`../docs/VERIFICATION_CHALLENGE_SPEC.md`](../docs/VERIFICATION_CHALLENGE_SPEC.md).
+
+**Built so far: phase V1,** the engine. There are no commands yet (phase V2); `tests/test_verify.py` shows it working.
+
+- `promptlab/verify/`: reports and keys, the tools a check gets with their budgets, a runner that isolates team code in a process per report, and scoring from verdicts and a key.
+- `verify/synthetic/`: six extra tables and sixteen generated reports, eight right and eight wrong, with both keys. The discovery challenge's catalogue is unchanged.
+- `verify/config.yaml`: the course's setup, including the per-report budget.
+
 ## The tasks
 
 Each task folder holds:

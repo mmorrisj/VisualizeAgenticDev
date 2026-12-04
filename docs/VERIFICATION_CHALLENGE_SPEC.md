@@ -288,6 +288,17 @@ Each phase ends with a pull request and a stop for review.
 | V3 | Leaderboard scoring of submitted verdicts; the doctor; an instructor guide; notes for recording reports from real agent runs | A whole mock session runs from baseline to leaderboard; the held-back key is never read on a team's side; the guide has been followed from a clean checkout |
 | Real data | Done by the course owner: the reports, the key, the doctor, a rehearsal with a real model | The baseline's and the reference's scores on real reports are known |
 
+### As built in phase V1
+
+- **Checks run in a separate process per report,** started fresh each time. A check that raises is recorded and the next one runs. A check that loops is stopped at the report's wall time and earlier findings stand. A check that kills the process ends only that report. A check cannot carry state from one report to the next. Each of these has a test.
+- **`tools.tables(sql)` reads the tables from the database without running the query:** a compile on SQLite, the plan on PostgreSQL. Both database classes gained a `tables` method for it.
+- **`tools.replace_table` is a text substitution, not a SQL parser.** It keeps an existing alias, leaves `table.column` references alone, and does not touch longer names that contain the table's name. It can be wrong for a table name that is also a column name or appears inside a string; its docstring says so.
+- **A refused query still spends budget.** Otherwise a check could probe without limit.
+- **The pack adds six tables** beside the discovery challenge's 200, which are unchanged. The sixteen reports and both keys are generated; a test fails if the committed files drift from the generator.
+- **Generation refuses** a fault that leaves the number unchanged, and a "right" report whose query disagrees with its verification. Both refusals have a test.
+- **Submitted verdicts carry finding kinds and costs, never evidence text.** Scoring normalizes fault names on the receiving side, so `Duplicate Rows` and `duplicate_rows` both match.
+- **The mock reviewer approves everything.** It stands in for the reading reviewer of the baseline; expectation E1 is about what a real model does.
+
 Nothing in V1 to V3 needs the real data.
 
 ---
