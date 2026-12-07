@@ -181,6 +181,13 @@ def test_limit_result_size(world, db):
 
 # --- what the tools report -------------------------------------------------------------------------------
 
+def test_tables_of_a_query_without_running_it(db):
+    assert db.tables("SELECT COUNT(*) FROM sls_ord_hdr o JOIN cust_dim c ON c.cust_id = o.cust_id") == ["cust_dim", "sls_ord_hdr"]
+    for sql in ("DELETE FROM fin_refunds", "SELECT name FROM sqlite_master"):
+        with pytest.raises(QueryRefused):
+            db.tables(sql)
+
+
 def test_tools_report_the_tables_a_query_really_read(world, db):
     box = toolbox(world, db)
     box.run_query({"sql": "SELECT COUNT(*) FROM sls_ord_hdr o JOIN cust_dim c ON c.cust_id = o.cust_id"})
@@ -740,6 +747,9 @@ def test_postgres_limits(world, pg_reader):
         if q.answer is not None:
             assert float(db.query(q.verify_sql, 1).rows[0][0]) == q.answer
     assert db.query(world[0].practice[2].verify_sql, 1).tables == ["cust_dim", "sls_ord_hdr"]
+    assert db.tables(world[0].practice[2].verify_sql) == ["cust_dim", "sls_ord_hdr"]      # from the plan alone
+    with pytest.raises(QueryRefused, match="may not be queried"):
+        db.tables("SELECT COUNT(*) FROM customers_billing")
     capped = db.query("SELECT * FROM sls_ord_hdr", 50)
     assert len(capped.rows) == 50 and capped.truncated
     refused = {

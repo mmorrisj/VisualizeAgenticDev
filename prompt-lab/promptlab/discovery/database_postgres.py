@@ -67,7 +67,11 @@ class PostgresDatabase:
         """A table's name as the catalogue writes it: bare in the exercise's schema, qualified elsewhere."""
         return table.lower() if schema in ("", self.schema) else f"{schema}.{table}".lower()
 
-    def query(self, sql: str, max_rows: int) -> QueryResult:
+    def tables(self, sql: str) -> list[str]:
+        """The tables a query would read, without running it: only its plan is read."""
+        return self.query(sql, 0, plan_only=True).tables
+
+    def query(self, sql: str, max_rows: int, plan_only: bool = False) -> QueryResult:
         sql = sql.strip().rstrip(";").strip()
         if not sql:
             raise QueryRefused("the query is empty")
@@ -89,6 +93,8 @@ class PostgresDatabase:
                 for table in tables:
                     if table in self.blocked:
                         raise QueryRefused(f"the dataset {table} may not be queried")
+                if plan_only:
+                    return QueryResult([], [], False, sorted(tables))
                 result = conn.exec_driver_sql(sql)
                 if not result.returns_rows:
                     raise QueryRefused("only read queries are allowed")

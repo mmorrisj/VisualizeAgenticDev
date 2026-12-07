@@ -1,0 +1,24 @@
+# The Verification Challenge as configured for this course (docs/VERIFICATION_CHALLENGE_SPEC.md).
+# This committed file uses the synthetic pack, so the exercise runs anywhere.
+catalogs:
+  - ../discovery/synthetic/catalog.yaml     # the discovery challenge's 200 tables, unchanged
+  - synthetic/catalog.yaml                  # this exercise's extra tables
+database:
+  kind: synthetic              # built on first use into data/verify-synthetic.db
+reports:
+  practice:
+    reports: synthetic/practice.yaml
+    key: synthetic/practice-key.yaml
+  heldback:
+    reports: synthetic/heldback.yaml
+    key: synthetic/heldback-key.yaml       # with real data, this file stays on the instructor's machine
+model: mock-new                # the model tools.ask reaches; override per run
+
+# Per report, for all of a team's checks together. Teams cannot change these.
+budget:
+  queries: 20
+  query_rows: 50
+  model_calls: 3               # 0 turns tools.ask off, if rows must not reach the model gateway
+  model_input_tokens: 20000
+  wall_seconds: 120
+  statement_timeout_s: 30
