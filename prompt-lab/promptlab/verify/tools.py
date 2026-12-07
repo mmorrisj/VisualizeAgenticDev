@@ -83,6 +83,7 @@ class CheckTools:
         self.report, self.catalog, self.budget = report, catalog, budget
         self._database, self._ask_model = database, ask_model
         self.usage = Usage()
+        self.log: list[dict] = []        # every tool use, in order, for `verify explain`
 
     def _spend_query(self):
         if self.usage.queries >= self.budget.queries:
@@ -92,18 +93,28 @@ class CheckTools:
     def query(self, sql: str) -> list[tuple]:
         """Run one read-only query and return its rows (at most the row cap)."""
         self._spend_query()
+        entry = {"tool": "query", "sql": sql, "ok": False}
+        self.log.append(entry)
         try:
-            return self._database.query(sql, self.budget.query_rows).rows
+            rows = self._database.query(sql, self.budget.query_rows).rows
         except QueryRefused as err:
+            entry["error"] = str(err)
             raise QueryError(str(err)) from None
+        entry.update(ok=True, rows=len(rows))
+        return rows
 
     def tables(self, sql: str) -> list[str]:
         """The tables a query would read, without running it. Counts as a query."""
         self._spend_query()
+        entry = {"tool": "tables", "sql": sql, "ok": False}
+        self.log.append(entry)
         try:
-            return self._database.tables(sql)
+            found = self._database.tables(sql)
         except QueryRefused as err:
+            entry["error"] = str(err)
             raise QueryError(str(err)) from None
+        entry["ok"] = True
+        return found
 
     @staticmethod
     def replace_table(sql: str, table: str, subquery: str) -> str:
@@ -122,6 +133,7 @@ class CheckTools:
         self.usage.model_calls += 1
         text, tokens = self._ask_model(prompt)
         self.usage.model_input_tokens += tokens
+        self.log.append({"tool": "ask", "prompt_chars": len(prompt), "input_tokens": tokens, "ok": True})
         return text
 
     @staticmethod

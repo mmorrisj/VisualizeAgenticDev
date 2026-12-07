@@ -240,11 +240,29 @@ Team folders are ignored by git, except the starter.
 
 A second advanced exercise: teams receive finished analyses an agent produced, half of them confidently wrong, and write the checks that tell which. The design is in [`../docs/VERIFICATION_CHALLENGE_SPEC.md`](../docs/VERIFICATION_CHALLENGE_SPEC.md).
 
-**Built so far: phase V1,** the engine. There are no commands yet (phase V2); `tests/test_verify.py` shows it working.
+**Built so far: phases V1 and V2.** The exercise runs end to end on the synthetic pack and the mock model. Still to come (V3): the leaderboard, a doctor, and an instructor guide.
 
-- `promptlab/verify/`: reports and keys, the tools a check gets with their budgets, a runner that isolates team code in a process per report, and scoring from verdicts and a key.
-- `verify/synthetic/`: six extra tables and sixteen generated reports, eight right and eight wrong, with both keys. The discovery challenge's catalogue is unchanged.
-- `verify/config.yaml`: the course's setup, including the per-report budget.
+```bash
+python -m promptlab.cli verify baseline                    # the opening demonstration: a model reviews by reading
+python -m promptlab.cli verify new --team blue             # creates verify/teams/blue/checks.py from the starter
+python -m promptlab.cli verify check --team blue           # do the checks load?
+python -m promptlab.cli verify run --team blue             # the practice reports, with the key: verdicts and score
+python -m promptlab.cli verify explain --team blue --report r04   # one report: each check's queries and outcome
+python -m promptlab.cli verify run --team blue --reports heldback # the scored run
+```
+
+**A team's verifier is one file,** `verify/teams/<team>/checks.py`. Every function named `check_*` runs on each report and returns nothing or a finding; a report is flagged if any check returns one. The starter file documents the report's fields and the tools. Team folders are ignored by git, except the starter.
+
+**Scoring** is correct verdicts (wrong reports flagged, right reports passed), then cost. Flagging everything and flagging nothing both score half. Catches, false alarms and whether the fault was named are shown beside the score.
+
+**Team code is not trusted.** Each report's checks run in a fresh process inside a budget of queries, rows, model calls and time. A check that raises, loops, exits or crashes cannot stall a run, and what it prints is discarded.
+
+**For instructors:**
+- `verify/baseline/` is the model-review verifier and `verify/reference/` a good one with seven checks, none of which asks a model. Read `reference/checks.py` before a session: it is also the answer teams are working towards.
+- On the synthetic pack the reference scores ten of ten. The same author wrote its checks and the pack's faults, so expect less on real reports.
+- `verify/config.yaml` sets the catalogue, the database, the report sets, the model and the per-report budget. Set `budget.model_calls: 0` if query results must not reach the model gateway.
+- With real data, keep the held-back key off teams' machines. `run --reports heldback` then prints verdicts with no score.
+- `verify synth` regenerates the synthetic pack; a test fails if the committed files drift from the generator.
 
 ## The tasks
 

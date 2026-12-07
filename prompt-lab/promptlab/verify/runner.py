@@ -9,20 +9,27 @@ process, so that:
 - a check that exits or crashes the interpreter ends only that report's
   checks.
 
-The process is started fresh for each report ("spawn"), so a check cannot
-leave state behind for the next report, and it works the same on every
-operating system.
+The process is a fresh interpreter for each report (`python -m
+promptlab.verify.worker`), so a check cannot leave state behind for the next
+report, nothing depends on how the caller was started, and it works the same
+on every operating system. What a check prints is discarded.
 """
 
 from __future__ import annotations
 
 import importlib.util
-import multiprocessing
+import json
+import os
+import queue
+import subprocess
+import sys
+import threading
 import time
 import traceback
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from .. import LAB_ROOT
 from ..backends import BackendError
 from ..config import load_models
 from ..runner import run_parallel
@@ -42,6 +49,7 @@ class ReportResult:
     findings: list[dict] = field(default_factory=list)
     errors: list[dict] = field(default_factory=list)   # {"check", "error"}: a check that raised
     checks_run: list[str] = field(default_factory=list)
+    detail: list[dict] = field(default_factory=list)   # per check: name, what it used, its finding or error
     usage: dict = field(default_factory=dict)
     timed_out: bool = False
     crashed: str = ""
@@ -76,15 +84,26 @@ def _as_finding(result, check: str) -> Finding | None:
     return Finding("unspecified", str(result), check)       # a bare string or anything else truthy
 
 
-def _worker(conn, config_path: str, checks_path: str, report_data: dict, model_id: str, models_path: str | None):
-    """Runs in the child process. Sends ("ready"), then one message per event, then ("end")."""
+def worker_main() -> None:
+    """The child process: read one job as JSON on stdin, write one JSON event per line on stdout.
+
+    Anything a check prints goes to stderr, so it cannot be mistaken for an event.
+    """
+    events = sys.stdout
+    sys.stdout = sys.stderr
+
+    def send(kind, payload=None):
+        events.write(json.dumps([kind, payload], default=str) + "\n")
+        events.flush()
+
     try:
-        kit = load_kit(Path(config_path))
-        report = Report.model_validate(report_data)
-        checks = load_checks(Path(checks_path))
+        job = json.loads(sys.stdin.read())
+        kit = load_kit(Path(job["config"]))
+        report = Report.model_validate(job["report"])
+        checks = load_checks(Path(job["checks"]))
         ask_model = None
         if kit.budget.model_calls > 0:
-            model = load_models(Path(models_path) if models_path else None)[model_id]
+            model = load_models(Path(job["models"]) if job["models"] else None)[job["model"]]
 
             def ask_model(prompt: str):
                 from ..llm import ask
@@ -93,51 +112,67 @@ def _worker(conn, config_path: str, checks_path: str, report_data: dict, model_i
                 return response.text, reported if reported is not None else estimate_tokens(prompt)
 
         tools = CheckTools(report, kit.database, kit.catalog, kit.budget, ask_model)
-        conn.send(("ready", None))
+        send("ready")
         for name, fn in checks:
+            used, outcome = len(tools.log), {"finding": None, "error": None}
             try:
                 finding = _as_finding(fn(report, tools), name)
                 if finding:
-                    conn.send(("finding", asdict(finding)))
+                    outcome["finding"] = asdict(finding)
+                    send("finding", asdict(finding))
             except BackendError as err:
-                conn.send(("error", {"check": name, "error": f"the model call failed: {err}"}))
+                outcome["error"] = f"the model call failed: {err}"
+                send("error", {"check": name, "error": outcome["error"]})
             except BaseException as err:  # noqa: BLE001 - team code: SystemExit and KeyboardInterrupt included
                 line = traceback.extract_tb(err.__traceback__)[-1].lineno if err.__traceback__ else "?"
-                conn.send(("error", {"check": name, "error": f"{type(err).__name__}: {err} (line {line})"}))
-            conn.send(("ran", {"check": name, "usage": tools.usage.to_dict()}))
-        conn.send(("end", None))
+                outcome["error"] = f"{type(err).__name__}: {err} (line {line})"
+                send("error", {"check": name, "error": outcome["error"]})
+            send("ran", {"check": name, "usage": tools.usage.to_dict(), "used": tools.log[used:], **outcome})
+        send("end")
     except BaseException as err:  # noqa: BLE001
-        conn.send(("fatal", f"{type(err).__name__}: {err}"))
-    finally:
-        conn.close()
+        send("fatal", f"{type(err).__name__}: {err}")
 
 
 def run_report(kit: VerifyKit, checks_path: Path, report: Report, model_id: str | None = None,
                models_path: Path | None = None) -> ReportResult:
     result = ReportResult(report_id=report.id)
-    context = multiprocessing.get_context("spawn")
-    receiver, sender = context.Pipe(duplex=False)
-    process = context.Process(target=_worker, daemon=True, args=(
-        sender, str(kit.config_path), str(checks_path), report.model_dump(), model_id or kit.config.model,
-        str(models_path) if models_path else None))
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(LAB_ROOT), os.environ.get("PYTHONPATH", "")]).rstrip(os.pathsep)}
+    process = subprocess.Popen([sys.executable, "-m", "promptlab.verify.worker"], stdin=subprocess.PIPE,
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env,
+                               cwd=str(LAB_ROOT))
     started = time.monotonic()
-    process.start()
-    sender.close()
+    events: queue.Queue = queue.Queue()
+
+    def pump():
+        for line in process.stdout:
+            events.put(line)
+        events.put(None)                          # the process closed its output: it ended or died
+
+    threading.Thread(target=pump, daemon=True).start()
+    process.stdin.write(json.dumps({"config": str(kit.config_path), "checks": str(checks_path),
+                                    "report": report.model_dump(), "model": model_id or kit.config.model,
+                                    "models": str(models_path) if models_path else None}))
+    process.stdin.close()
     deadline = started + STARTUP_SECONDS
-    clock = None
+    clock, ended = None, False
     try:
         while True:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 result.timed_out = True
                 break
-            if not receiver.poll(min(remaining, 0.25)):
-                continue
             try:
-                kind, payload = receiver.recv()
-            except EOFError:
-                result.crashed = "the checks stopped unexpectedly (the process exited)"
+                line = events.get(timeout=min(remaining, 0.25))
+            except queue.Empty:
+                continue
+            if line is None:
+                if not ended:
+                    result.crashed = "the checks stopped unexpectedly (the process exited)"
                 break
+            try:
+                kind, payload = json.loads(line)
+            except ValueError:
+                continue
             if kind == "ready":
                 clock = time.monotonic()
                 deadline = clock + kit.budget.wall_seconds
@@ -148,19 +183,19 @@ def run_report(kit: VerifyKit, checks_path: Path, report: Report, model_id: str 
             elif kind == "ran":
                 result.checks_run.append(payload["check"])
                 result.usage = payload["usage"]
+                result.detail.append({"check": payload["check"], "used": payload["used"],
+                                      "finding": payload["finding"], "error": payload["error"]})
             elif kind == "fatal":
                 result.crashed = payload
                 break
             elif kind == "end":
+                ended = True
                 break
     finally:
-        if process.is_alive():
-            process.terminate()
-            process.join(2)
-            if process.is_alive():
-                process.kill()
-        process.join(2)
-        receiver.close()
+        if process.poll() is None:
+            process.kill()
+        process.wait(5)
+        process.stdout.close()
     result.seconds = round(time.monotonic() - (clock or started), 2)
     result.verdict = "flag" if result.findings else "pass"
     return result

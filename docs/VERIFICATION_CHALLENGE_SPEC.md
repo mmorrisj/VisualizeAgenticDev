@@ -299,6 +299,18 @@ Each phase ends with a pull request and a stop for review.
 - **Submitted verdicts carry finding kinds and costs, never evidence text.** Scoring normalizes fault names on the receiving side, so `Duplicate Rows` and `duplicate_rows` both match.
 - **The mock reviewer approves everything.** It stands in for the reading reviewer of the baseline; expectation E1 is about what a real model does.
 
+### As built in phase V2
+
+- **Commands:** `new`, `check`, `run`, `explain`, `baseline` and `synth` under `prompt-lab verify`. `submit` and `doctor` are V3.
+- **The runner was reworked.** Each report's checks now run in a fresh interpreter started as its own command, not as a copy of the caller. The V1 approach re-ran whatever script had started it, which failed when there was none to re-run. What a check prints is discarded, so it cannot be mistaken for the runner's own messages; a test tries to forge them.
+- **On the synthetic pack the baseline scores five of ten and the reference ten of ten, with no false alarms.** The reference also scores ten of ten on packs generated from six other seeds.
+- **Read that reference score with care.** The same author wrote the faults and the checks, so it measures that the checks work as intended, not how a verifier does on faults nobody planted. Section 11's "expected to be imperfect" still applies to real data, and the rehearsal there is what will show it.
+- **The reference reads SQL with regular expressions and stays silent on what it cannot read.** A test gives it a query with nested subqueries and no aliases; it raises nothing and flags nothing.
+- **`explain` shows each check's queries, in order, with what came back and the finding or error.** It shows the key's verdict only when the key is on the machine.
+- **Without the key, `run` prints verdicts only.** A test removes the held-back key and confirms nothing in the output reveals right or wrong.
+- **Each saved run records a fingerprint of the checks that produced it,** for V3's submission.
+- **The starter** has two checks. On the practice set it catches one fault of three; on the held-back set, none of five.
+
 Nothing in V1 to V3 needs the real data.
 
 ---

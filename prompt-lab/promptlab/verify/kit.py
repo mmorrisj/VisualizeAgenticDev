@@ -6,7 +6,10 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
+import shutil
 from pathlib import Path
 
 import yaml
@@ -19,6 +22,9 @@ from ..discovery.kit import DatabaseConfig
 from . import VERIFY_DIR, synthetic
 from .reports import KeyEntry, Report, load_key, load_reports
 from .tools import Budget
+
+
+BUILT_IN = ("baseline", "reference")
 
 
 class ReportSet(BaseModel):
@@ -106,7 +112,45 @@ class VerifyKit:
         return load_key(path) if path and path.is_file() else None
 
     def team_folder(self, team: str) -> Path:
-        return self.root / team if team in ("baseline", "reference") else self.root / "teams" / team
+        return self.root / team if team in BUILT_IN else self.root / "teams" / team
+
+    def checks_path(self, team: str) -> Path:
+        path = self.team_folder(team) / "checks.py"
+        if not path.is_file():
+            raise SetupError(f"there is no {path.relative_to(self.root)}: `verify new --team {team}` creates it")
+        return path
+
+    def fingerprint(self, team: str) -> str:
+        """Changes whenever the team's checks change, so a result can say which checks produced it."""
+        return hashlib.sha256(self.checks_path(team).read_bytes()).hexdigest()[:12]
+
+    def new_team(self, team: str) -> Path:
+        if not team.replace("-", "").replace("_", "").isalnum() or team.startswith("_") or team in BUILT_IN:
+            raise SetupError("a team name is letters, digits, hyphens and underscores, and not baseline or reference")
+        target = self.root / "teams" / team
+        if target.exists():
+            raise SetupError(f"{target} already exists")
+        shutil.copytree(self.root / "teams" / "_starter", target, ignore=shutil.ignore_patterns("__pycache__"))
+        return target
+
+    # --- saved runs: what `explain` reads, and (phase V3) what `submit` sends ------------------------
+    def results_path(self, team: str, report_set: str) -> Path:
+        return self.root / "results" / f"{team}--{report_set}.json"
+
+    def save_results(self, team: str, report_set: str, results: list) -> Path:
+        path = self.results_path(team, report_set)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"team": team, "report_set": report_set, "fingerprint": self.fingerprint(team),
+                                    "model": self.config.model, "results": [r.to_dict() for r in results]},
+                                   indent=1, default=str), encoding="utf-8")
+        return path
+
+    def load_results(self, team: str, report_set: str) -> dict:
+        path = self.results_path(team, report_set)
+        if not path.is_file():
+            raise SetupError(f"{team} has not run the {report_set} reports yet: `verify run --team {team}"
+                             + ("" if report_set == "practice" else f" --reports {report_set}") + "`")
+        return json.loads(path.read_text(encoding="utf-8"))
 
 
 def load_kit(path: Path | None = None) -> VerifyKit:
