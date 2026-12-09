@@ -13,6 +13,7 @@
       "review-rm-build",
       "lab-private-gap",
       "disc-cheap-wrong",
+      "verify-rerun",
       "flows-retention"
     ]
   },
@@ -486,6 +487,54 @@
       ],
       "answer": 1,
       "explanation": "Each family's tokenizer splits text differently, so a token is not a common unit. Dividing everything consumed by the runs that passed also charges a model for its failures."
+    },
+    {
+      "id": "verify-reading",
+      "section": "verify",
+      "prompt": "A reviewer reads a report's question, SQL, number and write-up, and runs no query. What can it not learn?",
+      "choices": [
+        "Whether the SQL is valid for the database it was written for.",
+        "Whether a joined table holds more than one row per key.",
+        "Whether the write-up describes what the SQL does."
+      ],
+      "answer": 1,
+      "explanation": "How many rows a table holds per key is a fact about the data, and the report does not contain the data. Only a query can find it."
+    },
+    {
+      "id": "verify-rerun",
+      "section": "verify",
+      "prompt": "Re-running a report's own query returns exactly the number in the report. What has that shown?",
+      "choices": [
+        "The reported number is what that query returns, and nothing about whether the query is right.",
+        "The answer is correct, because two runs agree.",
+        "The tables have not changed since the report was written, so the data can be trusted."
+      ],
+      "answer": 0,
+      "explanation": "A query with a join that repeats rows gives the same wrong number every time it runs. Agreement with itself only rules out a number that was mistyped or invented."
+    },
+    {
+      "id": "verify-differential",
+      "section": "verify",
+      "prompt": "A check re-runs the query with the joined table reduced to one row per key. The number does not move. What should the check do?",
+      "choices": [
+        "Flag the report anyway, because any join can repeat rows.",
+        "Stay quiet: this join repeats nothing that affects the answer.",
+        "Ask a model whether the join looks safe."
+      ],
+      "answer": 1,
+      "explanation": "The test already answered the question for this query on this data. Flagging it anyway is how a verifier raises false alarms, and a verifier that flags right reports stops being believed."
+    },
+    {
+      "id": "verify-balanced",
+      "section": "verify",
+      "prompt": "Half of a set of reports are right. Why does a verifier that flags every report score no better than one that flags none?",
+      "choices": [
+        "Because flagging costs more queries than passing does.",
+        "Because the scorer ignores verdicts that come without a named fault.",
+        "Because each flag on a right report is a wrong verdict, as each pass on a wrong one is."
+      ],
+      "answer": 2,
+      "explanation": "A verdict is correct when a wrong report is flagged or a right one is passed. Flagging everything gets the wrong half right and the right half wrong; passing everything does the reverse."
     }
   ]
 }

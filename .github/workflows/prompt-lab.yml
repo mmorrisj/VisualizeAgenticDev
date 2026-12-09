@@ -8,11 +8,13 @@ on:
     paths: ["prompt-lab/**", "course/mini-harness/**", ".github/workflows/prompt-lab.yml",
             # a Prompt Lab test regenerates this site content and fails if it has drifted
             "harness-site/content/discovery-results.json", "harness-site/tools/import_discovery.py",
+            "harness-site/content/verify-results.json", "harness-site/tools/import_verify.py",
             "harness-site/tools/check.py"]
   pull_request:
     paths: ["prompt-lab/**", "course/mini-harness/**", ".github/workflows/prompt-lab.yml",
             # a Prompt Lab test regenerates this site content and fails if it has drifted
             "harness-site/content/discovery-results.json", "harness-site/tools/import_discovery.py",
+            "harness-site/content/verify-results.json", "harness-site/tools/import_verify.py",
             "harness-site/tools/check.py"]
   workflow_dispatch:
 

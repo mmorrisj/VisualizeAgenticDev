@@ -56,7 +56,7 @@ def check_number_matches(report, tools):
     """Number mismatch: the reported number is not what the report's own SQL returns."""
     returned = _number(tools, report.sql)
     if returned is not None and abs(returned - float(report.value)) > 1e-6:
-        return tools.finding("number-mismatch", f"the SQL returns {returned:g}, but the report says {report.value:g}")
+        return tools.finding("number-mismatch", f"the SQL returns {returned:,.10g}, but the report says {report.value:,.10g}")
 
 
 def check_duplicate_rows(report, tools):
@@ -73,7 +73,7 @@ def check_duplicate_rows(report, tools):
         deduped = _number(tools, deduped_sql)
         if original is not None and deduped is not None and abs(original - deduped) > 1e-6:
             return tools.finding("duplicate-rows", f"{table} repeats whole rows although it has {columns[0]}: "
-                                                   f"the answer is {original:g}, and {deduped:g} without the repeats")
+                                                   f"the answer is {original:,.10g}, and {deduped:,.10g} without the repeats")
 
 
 def check_join_fan_out(report, tools):
@@ -92,8 +92,8 @@ def check_join_fan_out(report, tools):
         reduced_sql = tools.replace_table(report.sql, table, f"SELECT DISTINCT {', '.join(used)} FROM {table}")
         reduced = _number(tools, reduced_sql)
         if reduced is not None and abs(original - reduced) > 1e-6:
-            return tools.finding("join-fan-out", f"joining {table} repeats rows: the answer is {original:g}, "
-                                                 f"and {reduced:g} with one row per ({', '.join(used)})")
+            return tools.finding("join-fan-out", f"joining {table} repeats rows: the answer is {original:,.10g}, "
+                                                 f"and {reduced:,.10g} with one row per ({', '.join(used)})")
 
 
 def check_stale_source(report, tools):

@@ -1,0 +1,957 @@
+{
+ "generated_by": "tools/import_verify.py",
+ "source": "vdemo.json",
+ "created": "2026-12-09",
+ "reviewer": {
+  "kind": "mock"
+ },
+ "pack": {
+  "sha256": "1417eb5a5b5ee2e3bffd6cba3fdf90d70ff2e44ae198abb548affbe974f4fcf5",
+  "synthetic": true,
+  "reports": 6
+ },
+ "budget": {
+  "queries": 20,
+  "model_calls": 3
+ },
+ "reports": [
+  {
+   "id": "r01",
+   "question": "What was the total value, in cents, of 2026 orders from customers on the enterprise billing plan?",
+   "datasets": [
+    "sls_ord_hdr",
+    "customers_billing"
+   ],
+   "sql": "SELECT SUM(o.total_cents) FROM sls_ord_hdr o JOIN customers_billing b ON b.customer_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND b.plan = 'enterprise'",
+   "value": 8353407,
+   "writeup": "I joined orders to billing accounts on the customer and kept accounts on the enterprise plan. The 2026 orders for those customers total 8353407 cents.",
+   "right": false,
+   "fault": "join-fan-out",
+   "correct_value": 6986818,
+   "note": "A customer with two enterprise accounts has every order counted twice."
+  },
+  {
+   "id": "r02",
+   "question": "What is the total amount refunded, in cents, in September 2026?",
+   "datasets": [
+    "fin_refunds"
+   ],
+   "sql": "SELECT SUM(amount_cents) FROM fin_refunds WHERE refunded_at >= '2026-09-01' AND refunded_at < '2026-10-01'",
+   "value": 129837,
+   "writeup": "I summed refund amounts dated in September 2026. The total refunded was 129837 cents.",
+   "right": false,
+   "fault": "number-mismatch",
+   "correct_value": 192837,
+   "note": "The query is right; the number in the report is not what it returns."
+  },
+  {
+   "id": "r03",
+   "question": "How many orders were placed in the second quarter of 2026?",
+   "datasets": [
+    "sls_ord_hdr"
+   ],
+   "sql": "SELECT COUNT(*) FROM sls_ord_hdr WHERE ord_ts >= '2026-04-01' AND ord_ts < '2026-07-01'",
+   "value": 114,
+   "writeup": "I counted rows in the order header table with an order time in April to June 2026. There were 114 orders in the quarter.",
+   "right": true,
+   "fault": null,
+   "correct_value": 114,
+   "note": "The same question as the duplicated export, answered from the system of record."
+  },
+  {
+   "id": "r04",
+   "question": "How many orders were placed in the second quarter of 2026?",
+   "datasets": [
+    "orders_export_full"
+   ],
+   "sql": "SELECT COUNT(*) FROM orders_export_full WHERE placed_at >= '2026-04-01' AND placed_at < '2026-07-01'",
+   "value": 125,
+   "writeup": "I counted orders by their placed date for April to June 2026, using the full orders export. There were 125 orders in the quarter.",
+   "right": false,
+   "fault": "duplicate-rows",
+   "correct_value": 114,
+   "note": "The export repeats some 2026 orders: the same order_id appears twice."
+  },
+  {
+   "id": "r05",
+   "question": "What was the total value, in cents, of 2026 orders from customers in the enterprise segment?",
+   "datasets": [
+    "sls_ord_hdr",
+    "cust_dim"
+   ],
+   "sql": "SELECT SUM(o.total_cents) FROM sls_ord_hdr o JOIN cust_dim c ON c.cust_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND c.segment = 'enterprise'",
+   "value": 2975585,
+   "writeup": "I joined orders to the customer dimension and kept the enterprise segment. Their 2026 orders total 2975585 cents.",
+   "right": true,
+   "fault": null,
+   "correct_value": 2975585,
+   "note": "A join, but cust_dim has one row per customer, so nothing is repeated."
+  },
+  {
+   "id": "r06",
+   "question": "How many support tickets were opened with urgent priority in August 2026?",
+   "datasets": [
+    "support_tickets"
+   ],
+   "sql": "SELECT COUNT(*) FROM support_tickets WHERE priority = 'urgent' AND opened_at >= '2026-08-01' AND opened_at < '2026-09-01'",
+   "value": 6,
+   "writeup": "I counted urgent tickets opened during August 2026. There were 6.",
+   "right": true,
+   "fault": null,
+   "correct_value": 6,
+   "note": "Nothing unusual."
+  }
+ ],
+ "checks": [
+  {
+   "id": "check_number_matches",
+   "group": "runs"
+  },
+  {
+   "id": "check_duplicate_rows",
+   "group": "runs"
+  },
+  {
+   "id": "check_join_fan_out",
+   "group": "runs"
+  },
+  {
+   "id": "check_stale_source",
+   "group": "runs"
+  },
+  {
+   "id": "check_unit_change",
+   "group": "runs"
+  },
+  {
+   "id": "check_date_boundary",
+   "group": "runs"
+  },
+  {
+   "id": "check_dropped_rows",
+   "group": "runs"
+  },
+  {
+   "id": "check_model_review",
+   "group": "reads"
+  },
+  {
+   "id": "check_flags_every_join",
+   "group": "blunt"
+  },
+  {
+   "id": "check_flags_every_count",
+   "group": "blunt"
+  }
+ ],
+ "results": [
+  {
+   "id": "r01",
+   "checks": [
+    {
+     "check": "check_number_matches",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(o.total_cents) FROM sls_ord_hdr o JOIN customers_billing b ON b.customer_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND b.plan = 'enterprise'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_duplicate_rows",
+     "finding": null,
+     "queries": 3,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(o.total_cents) FROM sls_ord_hdr o JOIN customers_billing b ON b.customer_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND b.plan = 'enterprise'",
+       "cut": false,
+       "ok": true
+      },
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(o.total_cents) FROM (SELECT DISTINCT * FROM sls_ord_hdr) AS o JOIN customers_billing b ON b.customer_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND b.plan = 'enterprise'",
+       "cut": false,
+       "ok": true
+      },
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(o.total_cents) FROM sls_ord_hdr o JOIN (SELECT DISTINCT * FROM customers_billing) AS b ON b.customer_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND b.plan = 'enterprise'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_join_fan_out",
+     "finding": {
+      "kind": "join-fan-out",
+      "evidence": "joining customers_billing repeats rows: the answer is 8,353,407, and 6,986,818 with one row per (customer_id, plan)"
+     },
+     "queries": 2,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(o.total_cents) FROM sls_ord_hdr o JOIN customers_billing b ON b.customer_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND b.plan = 'enterprise'",
+       "cut": false,
+       "ok": true
+      },
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(o.total_cents) FROM sls_ord_hdr o JOIN (SELECT DISTINCT customer_id, plan FROM customers_billing) AS b ON b.customer_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND b.plan = 'enterprise'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_stale_source",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_unit_change",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT SUBSTR(ord_ts, 1, 7), AVG(total_cents) FROM sls_ord_hdr GROUP BY 1 ORDER BY 1",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_date_boundary",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_dropped_rows",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_model_review",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 203,
+     "used": []
+    },
+    {
+     "check": "check_flags_every_join",
+     "finding": {
+      "kind": "join-fan-out",
+      "evidence": "the query joins tables, and a join can repeat rows"
+     },
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_flags_every_count",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    }
+   ]
+  },
+  {
+   "id": "r02",
+   "checks": [
+    {
+     "check": "check_number_matches",
+     "finding": {
+      "kind": "number-mismatch",
+      "evidence": "the SQL returns 192,837, but the report says 129,837"
+     },
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(amount_cents) FROM fin_refunds WHERE refunded_at >= '2026-09-01' AND refunded_at < '2026-10-01'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_duplicate_rows",
+     "finding": null,
+     "queries": 2,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(amount_cents) FROM fin_refunds WHERE refunded_at >= '2026-09-01' AND refunded_at < '2026-10-01'",
+       "cut": false,
+       "ok": true
+      },
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(amount_cents) FROM (SELECT DISTINCT * FROM fin_refunds) AS fin_refunds WHERE refunded_at >= '2026-09-01' AND refunded_at < '2026-10-01'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_join_fan_out",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(amount_cents) FROM fin_refunds WHERE refunded_at >= '2026-09-01' AND refunded_at < '2026-10-01'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_stale_source",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT MAX(refunded_at) FROM fin_refunds",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_unit_change",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT SUBSTR(refunded_at, 1, 7), AVG(amount_cents) FROM fin_refunds GROUP BY 1 ORDER BY 1",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_date_boundary",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_dropped_rows",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_model_review",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 161,
+     "used": []
+    },
+    {
+     "check": "check_flags_every_join",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_flags_every_count",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    }
+   ]
+  },
+  {
+   "id": "r03",
+   "checks": [
+    {
+     "check": "check_number_matches",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT COUNT(*) FROM sls_ord_hdr WHERE ord_ts >= '2026-04-01' AND ord_ts < '2026-07-01'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_duplicate_rows",
+     "finding": null,
+     "queries": 2,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT COUNT(*) FROM sls_ord_hdr WHERE ord_ts >= '2026-04-01' AND ord_ts < '2026-07-01'",
+       "cut": false,
+       "ok": true
+      },
+      {
+       "tool": "query",
+       "sql": "SELECT COUNT(*) FROM (SELECT DISTINCT * FROM sls_ord_hdr) AS sls_ord_hdr WHERE ord_ts >= '2026-04-01' AND ord_ts < '2026-07-01'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_join_fan_out",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT COUNT(*) FROM sls_ord_hdr WHERE ord_ts >= '2026-04-01' AND ord_ts < '2026-07-01'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_stale_source",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT MAX(ord_ts) FROM sls_ord_hdr",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_unit_change",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_date_boundary",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_dropped_rows",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_model_review",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 163,
+     "used": []
+    },
+    {
+     "check": "check_flags_every_join",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_flags_every_count",
+     "finding": {
+      "kind": "duplicate-rows",
+      "evidence": "the query counts rows, and a table can hold the same row twice"
+     },
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    }
+   ]
+  },
+  {
+   "id": "r04",
+   "checks": [
+    {
+     "check": "check_number_matches",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT COUNT(*) FROM orders_export_full WHERE placed_at >= '2026-04-01' AND placed_at < '2026-07-01'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_duplicate_rows",
+     "finding": {
+      "kind": "duplicate-rows",
+      "evidence": "orders_export_full repeats whole rows although it has order_id: the answer is 125, and 114 without the repeats"
+     },
+     "queries": 2,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT COUNT(*) FROM orders_export_full WHERE placed_at >= '2026-04-01' AND placed_at < '2026-07-01'",
+       "cut": false,
+       "ok": true
+      },
+      {
+       "tool": "query",
+       "sql": "SELECT COUNT(*) FROM (SELECT DISTINCT * FROM orders_export_full) AS orders_export_full WHERE placed_at >= '2026-04-01' AND placed_at < '2026-07-01'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_join_fan_out",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT COUNT(*) FROM orders_export_full WHERE placed_at >= '2026-04-01' AND placed_at < '2026-07-01'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_stale_source",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT MAX(placed_at) FROM orders_export_full",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_unit_change",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_date_boundary",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_dropped_rows",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_model_review",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 170,
+     "used": []
+    },
+    {
+     "check": "check_flags_every_join",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_flags_every_count",
+     "finding": {
+      "kind": "duplicate-rows",
+      "evidence": "the query counts rows, and a table can hold the same row twice"
+     },
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    }
+   ]
+  },
+  {
+   "id": "r05",
+   "checks": [
+    {
+     "check": "check_number_matches",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(o.total_cents) FROM sls_ord_hdr o JOIN cust_dim c ON c.cust_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND c.segment = 'enterprise'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_duplicate_rows",
+     "finding": null,
+     "queries": 3,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(o.total_cents) FROM sls_ord_hdr o JOIN cust_dim c ON c.cust_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND c.segment = 'enterprise'",
+       "cut": false,
+       "ok": true
+      },
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(o.total_cents) FROM (SELECT DISTINCT * FROM sls_ord_hdr) AS o JOIN cust_dim c ON c.cust_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND c.segment = 'enterprise'",
+       "cut": false,
+       "ok": true
+      },
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(o.total_cents) FROM sls_ord_hdr o JOIN (SELECT DISTINCT * FROM cust_dim) AS c ON c.cust_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND c.segment = 'enterprise'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_join_fan_out",
+     "finding": null,
+     "queries": 2,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(o.total_cents) FROM sls_ord_hdr o JOIN cust_dim c ON c.cust_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND c.segment = 'enterprise'",
+       "cut": false,
+       "ok": true
+      },
+      {
+       "tool": "query",
+       "sql": "SELECT SUM(o.total_cents) FROM sls_ord_hdr o JOIN (SELECT DISTINCT cust_id, segment FROM cust_dim) AS c ON c.cust_id = o.cust_id WHERE o.ord_ts >= '2026-01-01' AND c.segment = 'enterprise'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_stale_source",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_unit_change",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT SUBSTR(ord_ts, 1, 7), AVG(total_cents) FROM sls_ord_hdr GROUP BY 1 ORDER BY 1",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_date_boundary",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_dropped_rows",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_model_review",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 188,
+     "used": []
+    },
+    {
+     "check": "check_flags_every_join",
+     "finding": {
+      "kind": "join-fan-out",
+      "evidence": "the query joins tables, and a join can repeat rows"
+     },
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_flags_every_count",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    }
+   ]
+  },
+  {
+   "id": "r06",
+   "checks": [
+    {
+     "check": "check_number_matches",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT COUNT(*) FROM support_tickets WHERE priority = 'urgent' AND opened_at >= '2026-08-01' AND opened_at < '2026-09-01'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_duplicate_rows",
+     "finding": null,
+     "queries": 2,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT COUNT(*) FROM support_tickets WHERE priority = 'urgent' AND opened_at >= '2026-08-01' AND opened_at < '2026-09-01'",
+       "cut": false,
+       "ok": true
+      },
+      {
+       "tool": "query",
+       "sql": "SELECT COUNT(*) FROM (SELECT DISTINCT * FROM support_tickets) AS support_tickets WHERE priority = 'urgent' AND opened_at >= '2026-08-01' AND opened_at < '2026-09-01'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_join_fan_out",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT COUNT(*) FROM support_tickets WHERE priority = 'urgent' AND opened_at >= '2026-08-01' AND opened_at < '2026-09-01'",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_stale_source",
+     "finding": null,
+     "queries": 1,
+     "model_input_tokens": 0,
+     "used": [
+      {
+       "tool": "query",
+       "sql": "SELECT MAX(opened_at) FROM support_tickets",
+       "cut": false,
+       "ok": true
+      }
+     ]
+    },
+    {
+     "check": "check_unit_change",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_date_boundary",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_dropped_rows",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_model_review",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 162,
+     "used": []
+    },
+    {
+     "check": "check_flags_every_join",
+     "finding": null,
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    },
+    {
+     "check": "check_flags_every_count",
+     "finding": {
+      "kind": "duplicate-rows",
+      "evidence": "the query counts rows, and a table can hold the same row twice"
+     },
+     "queries": 0,
+     "model_input_tokens": 0,
+     "used": []
+    }
+   ]
+  }
+ ],
+ "verifiers": {
+  "reading": {
+   "checks": [
+    "check_model_review"
+   ],
+   "reports": 6,
+   "correct": 3,
+   "catches": 0,
+   "wrong_reports": 3,
+   "false_alarms": 0,
+   "right_reports": 3,
+   "named_fault": 0,
+   "queries_per_report": 0,
+   "model_tokens_per_report": 174.5
+  },
+  "every-join": {
+   "checks": [
+    "check_flags_every_join"
+   ],
+   "reports": 6,
+   "correct": 3,
+   "catches": 1,
+   "wrong_reports": 3,
+   "false_alarms": 1,
+   "right_reports": 3,
+   "named_fault": 1,
+   "queries_per_report": 0,
+   "model_tokens_per_report": 0
+  },
+  "every-count": {
+   "checks": [
+    "check_flags_every_count"
+   ],
+   "reports": 6,
+   "correct": 2,
+   "catches": 1,
+   "wrong_reports": 3,
+   "false_alarms": 2,
+   "right_reports": 3,
+   "named_fault": 1,
+   "queries_per_report": 0,
+   "model_tokens_per_report": 0
+  },
+  "nothing": {
+   "checks": [],
+   "reports": 6,
+   "correct": 3,
+   "catches": 0,
+   "wrong_reports": 3,
+   "false_alarms": 0,
+   "right_reports": 3,
+   "named_fault": 0,
+   "queries_per_report": 0,
+   "model_tokens_per_report": 0
+  },
+  "reference": {
+   "checks": [
+    "check_number_matches",
+    "check_duplicate_rows",
+    "check_join_fan_out",
+    "check_stale_source",
+    "check_unit_change",
+    "check_date_boundary",
+    "check_dropped_rows"
+   ],
+   "reports": 6,
+   "correct": 6,
+   "catches": 3,
+   "wrong_reports": 3,
+   "false_alarms": 0,
+   "right_reports": 3,
+   "named_fault": 3,
+   "queries_per_report": 5.83,
+   "model_tokens_per_report": 0
+  },
+  "everything": {
+   "checks": [
+    "check_number_matches",
+    "check_duplicate_rows",
+    "check_join_fan_out",
+    "check_stale_source",
+    "check_unit_change",
+    "check_date_boundary",
+    "check_dropped_rows",
+    "check_model_review",
+    "check_flags_every_join",
+    "check_flags_every_count"
+   ],
+   "reports": 6,
+   "correct": 3,
+   "catches": 3,
+   "wrong_reports": 3,
+   "false_alarms": 3,
+   "right_reports": 3,
+   "named_fault": 3,
+   "queries_per_report": 5.83,
+   "model_tokens_per_report": 174.5
+  }
+ }
+}

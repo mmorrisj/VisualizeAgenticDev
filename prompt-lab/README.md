@@ -265,6 +265,7 @@ python -m promptlab.cli verify doctor                      # instructors: is the
 - `verify/config.yaml` sets the catalogue, the database, the report sets, the model and the per-report budget. Set `budget.model_calls: 0` if query results must not reach the model gateway.
 - With real data, keep the held-back key off teams' machines. `run --reports heldback` then prints verdicts with no score, and `submit` sends them to the leaderboard (`/verify` on the app, with `PROMPTLAB_COLLECTOR=1`), which scores them and answers with counts only.
 - `verify doctor` checks every report and key against the database: each right report is right, each wrong one is wrong, and each set is half and half.
+- The companion site's "Checking the answer" page draws ten recorded checks on the practice reports. After changing the engine, the pack or the reference checks, regenerate it: `python -m promptlab.verify.demo OUT.json`, then `python3 ../harness-site/tools/import_verify.py --results OUT.json`. A test fails if it has drifted.
 - `verify synth` regenerates the synthetic pack; a test fails if the committed files drift from the generator.
 
 ## The tasks

@@ -67,6 +67,13 @@
       "activity": "Change the tool design"
     },
     {
+      "id": "verify",
+      "page": "sections/verify.html",
+      "title": "Checking the answer",
+      "summary": "A finished analysis with a wrong number reads like one with a right number. Which checks tell them apart, and what a false alarm costs.",
+      "activity": "Build a verifier"
+    },
+    {
       "id": "review",
       "page": "sections/review.html",
       "title": "Final review",
