@@ -4,3 +4,8 @@ __pycache__/
 # Dataset discovery: teams work in their own folders; only the starter is kept.
 prompt-lab/discovery/teams/*
 !prompt-lab/discovery/teams/_starter/
+
+# Verification challenge: teams work in their own folders; only the starter is kept.
+prompt-lab/verify/teams/*
+!prompt-lab/verify/teams/_starter/
+prompt-lab/verify/results/

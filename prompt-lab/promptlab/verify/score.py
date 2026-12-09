@@ -53,6 +53,63 @@ def score(submitted: list[dict], key: dict[str, KeyEntry]) -> dict:
     }
 
 
+def format_run(results: list[ReportResult], key: dict[str, KeyEntry] | None) -> str:
+    """One line per report, then the score if the key is on this machine."""
+    lines = []
+    for r in results:
+        entry = key.get(r.report_id) if key else None
+        truth = "" if entry is None else ("right " if entry.right else "WRONG ")
+        mark = "" if entry is None else ("  ok  " if (r.verdict == "flag") != entry.right else "  MISS")
+        kinds = ", ".join(sorted({f["kind"] for f in r.findings})) or "-"
+        trouble = ((f"  [{len(r.errors)} check error(s)]" if r.errors else "") + ("  [ran out of time]" if r.timed_out else "")
+                   + ("  [stopped]" if r.crashed else ""))
+        lines.append(f"{r.report_id}  {truth}{r.verdict:5}{mark}  {kinds}{trouble}")
+    if key is None:
+        lines += ["", "No key on this machine: verdicts only. Submit them to be scored."]
+        return "\n".join(lines)
+    s = score(verdicts(results), key)
+    lines += ["", f"correct verdicts  {s['correct']} of {s['reports']}",
+              f"catches          {s['catches']} of {s['wrong_reports']} wrong reports"
+              f" ({s['named_fault']} with the fault named)",
+              f"false alarms     {s['false_alarms']} of {s['right_reports']} right reports",
+              f"queries/report   {s['queries_per_report']}"]
+    if s["check_errors"] or s["timed_out"] or s["crashed"]:
+        lines.append(f"trouble          {s['check_errors']} check error(s), {s['timed_out']} out of time, {s['crashed']} stopped"
+                     "  (see `verify explain`)")
+    return "\n".join(lines)
+
+
+def format_explain(saved: dict, report, entry: KeyEntry | None = None) -> str:
+    """One report: what each check used and what it concluded."""
+    result = next((r for r in saved["results"] if r["report_id"] == report.id), None)
+    if result is None:
+        return f"{report.id} is not in {saved['team']}'s saved run"
+    lines = [f"{report.id}: {report.question}", f"  datasets: {', '.join(report.datasets)}", f"  sql: {report.sql}",
+             f"  reported value: {report.value:g}", ""]
+    for check in result["detail"]:
+        lines.append(check["check"])
+        for use in check["used"]:
+            if use["tool"] == "ask":
+                lines.append(f"    ask    {use['prompt_chars']} characters, {use['input_tokens']} input tokens")
+            else:
+                outcome = f"{use.get('rows', 0)} row(s)" if use["ok"] and use["tool"] == "query" else (
+                    "ok" if use["ok"] else "REFUSED: " + use.get("error", ""))
+                lines.append(f"    {use['tool']:6} {use['sql'][:160]}{'...' if len(use['sql']) > 160 else ''}")
+                lines.append(f"           -> {outcome}")
+        if check["error"]:
+            lines.append(f"    ERROR  {check['error']}")
+        elif check["finding"]:
+            lines.append(f"    FINDING [{check['finding']['kind']}] {check['finding']['evidence']}")
+        else:
+            lines.append("    nothing found")
+    not_run = "" if not result["timed_out"] else "  (ran out of time; later checks did not run)"
+    lines += ["", f"verdict: {result['verdict']}{not_run}" + (f"  ({result['crashed']})" if result["crashed"] else "")]
+    if entry is not None:
+        lines.append("the key: " + ("this report is right" if entry.right else f"this report is wrong ({entry.fault})")
+                     + (f". {entry.note}" if entry.note else ""))
+    return "\n".join(lines)
+
+
 def rank_key(result: dict) -> tuple:
     """Sort teams with this: more correct verdicts, then fewer queries, then fewer model tokens."""
     return (-result["correct"], result["queries_per_report"], result["model_tokens_per_report"])

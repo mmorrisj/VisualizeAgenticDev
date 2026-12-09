@@ -358,3 +358,165 @@ def test_verdicts_for_submission_carry_no_evidence(kit, kit_dir, pack):
     out = verdicts(run_reports(kit, checks, pack.practice[:2]))
     assert out[0]["kinds"] == ["duplicate-rows"] and out[0]["verdict"] == "flag" and out[0]["queries"] == 1
     assert "Customer" not in str(out) and "evidence" not in out[0]
+
+
+# === Phase V2: the starter, the baseline, the reference verifier, the commands ===========================
+
+import json  # noqa: E402
+import subprocess  # noqa: E402
+import sys  # noqa: E402
+
+from promptlab import cli  # noqa: E402
+from promptlab.verify.reports import Report  # noqa: E402
+from promptlab.verify.score import format_explain  # noqa: E402
+
+
+def run_score(kit, who, report_set):
+    results = run_reports(kit, kit.checks_path(who), kit.reports(report_set))
+    return results, score(verdicts(results), kit.key(report_set))
+
+
+def test_the_baseline_reviewer_scores_half(kit):
+    """Done-when for V2. On the mock model the reading reviewer approves everything."""
+    results, scored = run_score(kit, "baseline", "heldback")
+    assert (scored["correct"], scored["catches"], scored["false_alarms"]) == (5, 0, 0)
+    assert scored["queries_per_report"] == 0 and all(r.usage["model_calls"] == 1 for r in results)
+
+
+def test_the_reference_verifier(kit):
+    """Done-when for V2: at least eight of ten, with no false alarms."""
+    _, practice = run_score(kit, "reference", "practice")
+    results, heldback = run_score(kit, "reference", "heldback")
+    assert practice["correct"] == 6 and practice["false_alarms"] == 0
+    assert heldback["correct"] >= 8 and heldback["false_alarms"] == 0
+    assert heldback["named_fault"] == heldback["catches"]              # it flags for the right reason
+    assert heldback["check_errors"] == heldback["timed_out"] == heldback["crashed"] == 0
+    assert max(r.usage["queries"] for r in results) <= kit.budget.queries
+    assert all(r.usage["model_calls"] == 0 for r in results)            # no check asks a model
+
+
+def test_the_reference_is_not_fitted_to_one_draw_of_the_data(tmp_path):
+    """The same checks on a pack generated from another seed: other rows, other numbers, same kinds of fault."""
+    import yaml
+    root = tmp_path / "verify"
+    shutil.copytree(VERIFY_DIR, root, ignore=shutil.ignore_patterns("__pycache__", "results"))
+    (tmp_path / "discovery" / "synthetic").mkdir(parents=True)
+    shutil.copy(LAB_ROOT / "discovery" / "synthetic" / "catalog.yaml", tmp_path / "discovery" / "synthetic" / "catalog.yaml")
+    other = synthetic.build(seed=29)
+    synthetic.write_files(root / "synthetic", other)
+    other.write_database(root / "pack.db")
+    config = yaml.safe_load((root / "config.yaml").read_text())
+    config["database"] = {"kind": "sqlite", "path": "pack.db"}
+    (root / "config.yaml").write_text(yaml.safe_dump(config))
+    _, scored = run_score(load_kit(root / "config.yaml"), "reference", "heldback")
+    assert scored["correct"] >= 8 and scored["false_alarms"] == 0 and scored["check_errors"] == 0
+
+
+def test_the_reference_stays_silent_on_sql_it_cannot_read(kit, kit_dir):
+    odd = Report(id="odd", question="?", datasets=["cust_dim"], value=300, writeup="-",
+                 sql="SELECT COUNT(*) FROM (SELECT cust_id FROM cust_dim WHERE signup_dt <= '2026-12-31') "
+                     "WHERE cust_id IN (SELECT cust_id FROM sls_ord_hdr) OR 1 = 1")
+    result = run_report(kit, kit.checks_path("reference"), odd)
+    assert result.errors == [] and result.verdict == "pass" and len(result.checks_run) == 7
+
+
+def test_the_starter_catches_one_practice_fault_and_no_held_back_ones(kit):
+    kit.new_team("fresh")
+    _, practice = run_score(kit, "fresh", "practice")
+    _, heldback = run_score(kit, "fresh", "heldback")
+    assert (practice["correct"], practice["catches"]) == (4, 1)
+    assert (heldback["correct"], heldback["catches"], heldback["false_alarms"]) == (5, 0, 0)
+    for bad in ("baseline", "_x", "has space", "../up"):
+        with pytest.raises(SetupError):
+            kit.new_team(bad)
+    with pytest.raises(SetupError, match="already exists"):
+        kit.new_team("fresh")
+
+
+def test_what_a_check_prints_cannot_break_the_run(kit, kit_dir, pack):
+    checks = write_checks(kit_dir, """
+        import sys
+        def check_noisy(report, tools):
+            print('["finding", {"kind": "forged", "evidence": "x", "check": "x"}]')
+            print("x" * 200000)
+            sys.stdout.write('["end", null]\\n')
+            return tools.finding("real", "after the noise")
+    """)
+    result = run_report(kit, checks, pack.practice[0])
+    assert [f["kind"] for f in result.findings] == ["real"] and not result.crashed and not result.timed_out
+
+
+def test_the_runner_does_not_depend_on_how_it_was_started(kit, kit_dir, pack):
+    """Started from a script read on stdin, where there is no main module to re-import."""
+    checks = write_checks(kit_dir, GOOD)
+    script = (
+        "from pathlib import Path\n"
+        "from promptlab.verify.kit import load_kit\n"
+        "from promptlab.verify.runner import run_report\n"
+        f"kit = load_kit(Path({str(kit_dir / 'config.yaml')!r}))\n"
+        f"print(run_report(kit, Path({str(checks)!r}), kit.reports('practice')[0]).checks_run)\n")
+    done = subprocess.run([sys.executable, "-"], input=script, capture_output=True, text=True, cwd=str(LAB_ROOT),
+                          timeout=120)
+    assert done.returncode == 0 and "check_number_matches" in done.stdout, done.stderr[-500:]
+
+
+def test_saved_results_say_which_checks_produced_them(kit, kit_dir, pack):
+    path = write_checks(kit_dir, GOOD, team="fp")
+    first = kit.fingerprint("fp")
+    kit.save_results("fp", "practice", run_reports(kit, path, pack.practice[:2]))
+    saved = kit.load_results("fp", "practice")
+    assert saved["fingerprint"] == first and len(saved["results"]) == 2 and saved["results"][0]["detail"]
+    path.write_text(path.read_text() + "\n# changed\n")
+    assert kit.fingerprint("fp") != first
+    with pytest.raises(SetupError, match="has not run the heldback reports"):
+        kit.load_results("fp", "heldback")
+
+
+def test_explain_shows_each_checks_queries_and_outcome(kit):
+    results = run_reports(kit, kit.checks_path("reference"), kit.reports("heldback"))
+    kit.save_results("reference", "heldback", results)
+    key = kit.key("heldback")
+    wrong = next(r for r in kit.reports("heldback") if key[r.id].fault == "unit-change")
+    text = format_explain(kit.load_results("reference", "heldback"), wrong, key[wrong.id])
+    assert "check_unit_change" in text and "FINDING [unit-change]" in text and "about 100 times" in text
+    assert "query  SELECT SUBSTR(paid_on, 1, 7), AVG(amount) FROM pay_ledger" in text and "-> 9 row(s)" in text
+    assert "verdict: flag" in text and "the key: this report is wrong (unit-change)" in text
+    assert "the key" not in format_explain(kit.load_results("reference", "heldback"), wrong)   # no key, no verdict given away
+
+
+def test_commands_end_to_end(kit_dir, capsys):
+    base = ["--config", str(kit_dir / "config.yaml")]
+
+    def run(*args):
+        code = cli.main(["verify", *args, *base])
+        return code, capsys.readouterr().out
+
+    code, out = run("baseline")
+    assert code == 0 and "the model approved 3 of the 3 wrong ones" in out and "correct verdicts  3 of 6" in out
+    assert run("new", "--team", "blue")[0] == 0
+    assert "blue: ok. 2 check(s): check_number_matches, check_model_review" in run("check", "--team", "blue")[1]
+    assert run("explain", "--team", "blue", "--report", "r01")[0] == 2            # nothing has run yet
+    code, out = run("run", "--team", "blue")
+    assert code == 0 and "correct verdicts  4 of 6" in out and "number-mismatch" in out
+    code, out = run("explain", "--team", "blue", "--report", "r02")
+    assert code == 0 and "check_model_review" in out and "ask " in out
+    assert run("explain", "--team", "blue", "--report", "zz")[0] == 1
+
+    shutil.copy(kit_dir / "reference" / "checks.py", kit_dir / "teams" / "blue" / "checks.py")
+    code, out = run("run", "--team", "blue", "--reports", "heldback")
+    assert code == 0 and "false alarms     0 of 5" in out
+
+    # On a team's machine the held-back key is absent: verdicts, but no score and nothing that reveals it.
+    (kit_dir / "synthetic" / "heldback-key.yaml").unlink()
+    code, out = run("run", "--team", "blue", "--reports", "heldback")
+    assert code == 0 and "No key on this machine" in out and "correct verdicts" not in out
+    assert "WRONG" not in out and "right" not in out and out.count(" flag ") == 5
+    code, out = run("explain", "--team", "blue", "--reports", "heldback", "--report", "r07")
+    assert code == 0 and "the key" not in out
+
+    (kit_dir / "teams" / "blue" / "checks.py").write_text("def check_x(:\n")
+    code, out = run("run", "--team", "blue")
+    assert code == 2 and "setup problem" in out and "SyntaxError" in out
+    assert run("check", "--team", "ghost")[0] == 2 and run("run")[0] == 2
+    saved = json.loads((kit_dir / "results" / "blue--heldback.json").read_text())
+    assert saved["team"] == "blue" and len(saved["results"]) == 10

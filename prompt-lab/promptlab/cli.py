@@ -11,6 +11,7 @@
     prompt-lab byot summary|purge           part C: verdict counts for instructors; delete expired tests
     prompt-lab discovery new|check|run|score|log|submit|baseline   the dataset discovery challenge (teams)
     prompt-lab discovery doctor|export-catalog|synth                the same, for instructors
+    prompt-lab verify new|check|run|explain|baseline|synth          the verification challenge
     prompt-lab variants --model M [--task T] generate the AI-assisted prompt variants
     prompt-lab study run|judge|sample|export --profile P
 """
@@ -237,6 +238,53 @@ def cmd_discovery(args) -> int:
         return 2
 
 
+def cmd_verify(args) -> int:
+    from .verify import SYNTHETIC_DIR, synthetic
+    from .verify.kit import SetupError, load_kit
+    from .verify.runner import load_checks, run_reports
+    from .verify.score import format_explain, format_run
+
+    if args.action == "synth":
+        for path in synthetic.write_files(SYNTHETIC_DIR):
+            print(f"wrote {path.relative_to(SYNTHETIC_DIR.parent.parent)}")
+        return 0
+    try:
+        kit = load_kit(args.config)
+        team = "baseline" if args.action == "baseline" else args.team
+        if not team:
+            print("say whose checks: --team NAME (or baseline, reference)")
+            return 2
+        if args.action == "new":
+            print(f"created {kit.new_team(team)}: edit checks.py, then `verify run --team {team}`")
+            return 0
+        checks = load_checks(kit.checks_path(team))
+        if args.action == "check":
+            print(f"{team}: ok. {len(checks)} check(s): {', '.join(name for name, _ in checks)}")
+            return 0
+        if args.action == "explain":
+            report = next((r for r in kit.reports(args.reports) if r.id == args.report), None)
+            if report is None:
+                print(f"there is no report {args.report} in the {args.reports} set")
+                return 1
+            key = kit.key(args.reports)
+            print(format_explain(kit.load_results(team, args.reports), report, key.get(report.id) if key else None))
+            return 0
+        reports = kit.reports(args.reports)
+        print(f"{team}: {len(checks)} check(s) on {len(reports)} {args.reports} reports ...")
+        results = run_reports(kit, kit.checks_path(team), reports, args.model, args.models)
+        kit.save_results(team, args.reports, results)
+        key = kit.key(args.reports)
+        print(format_run(results, key))
+        if args.action == "baseline" and key:
+            approved = [r.report_id for r in results if r.verdict == "pass" and not key[r.report_id].right]
+            print(f"\nReading the reports, the model approved {len(approved)} of the "
+                  f"{sum(not k.right for k in key.values())} wrong ones: {', '.join(approved) or 'none'}")
+        return 0
+    except SetupError as err:
+        print(f"setup problem: {err}")
+        return 2
+
+
 def cmd_summary(args) -> int:
     groups = defaultdict(list)
     for run in Store(args.db).runs():
@@ -344,6 +392,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", help="score: also write the score as JSON; export-catalog: the file to write")
     p.add_argument("--config", type=Path, help="default: discovery/config.yaml")
     p.set_defaults(func=cmd_discovery)
+    p = sub.add_parser("verify", parents=[common], help="the verification challenge")
+    p.add_argument("action", choices=["new", "check", "run", "explain", "baseline", "synth"])
+    p.add_argument("--team", help="a folder under verify/teams/, or baseline, or reference")
+    p.add_argument("--reports", default="practice", help="report set: practice (default) or heldback")
+    p.add_argument("--report", help="explain: the report id, e.g. r04")
+    p.add_argument("--model", help="the model tools.ask reaches (default: verify/config.yaml)")
+    p.add_argument("--config", type=Path, help="default: verify/config.yaml")
+    p.set_defaults(func=cmd_verify)
     p = sub.add_parser("variants", parents=[common])
     p.add_argument("--model", required=True, help="the primary judge model writes the variants")
     p.add_argument("--task", action="append", help="repeatable; default: all tasks")
