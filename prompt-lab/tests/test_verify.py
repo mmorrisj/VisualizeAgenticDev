@@ -520,3 +520,171 @@ def test_commands_end_to_end(kit_dir, capsys):
     assert run("check", "--team", "ghost")[0] == 2 and run("run")[0] == 2
     saved = json.loads((kit_dir / "results" / "blue--heldback.json").read_text())
     assert saved["team"] == "blue" and len(saved["results"]) == 10
+
+
+# --- phase V3: the doctor, submitted verdicts, the leaderboard -------------------------------------
+
+import yaml
+from fastapi.testclient import TestClient
+
+from promptlab import cli
+from promptlab.app import create_app
+from promptlab.app.settings import Settings
+from promptlab.verify.doctor import run_checks
+from promptlab.verify.score import SubmittedVerdicts, board_rows, submission
+
+
+def sub_doc(team, flagged, ids=None, **over):
+    ids = ids or [f"r{i:02d}" for i in range(7, 17)]
+    return {"format": 1, "kind": "verify-verdicts", "team": team, "report_set": "heldback", "fingerprint": "abc",
+            "verdicts": [{"id": i, "verdict": "flag" if i in flagged else "pass", "queries": 2} for i in ids], **over}
+
+
+@pytest.fixture()
+def board(kit_dir, tmp_path):
+    def make(**over):
+        settings = Settings(db_url=f"sqlite:///{tmp_path / 'app.db'}", class_profile="class-mock", inline_jobs=True,
+                            collector=True, verify_config=kit_dir / "config.yaml", **over)
+        return TestClient(create_app(settings))
+    return make
+
+
+def test_doctor_passes_on_the_synthetic_setup(kit):
+    checks = run_checks(kit)
+    assert len(checks) >= 40 and all(c.ok for c in checks), [c for c in checks if not c.ok]
+    names = " | ".join(c.name for c in checks)
+    for expected in ("writes are refused", "heldback: half the reports are right (5 right, 5 wrong)",
+                     "a right report's value is the correct value", "the write-up's number differs"):
+        assert expected in names
+
+
+def test_doctor_finds_what_an_instructor_needs_to_know(kit_dir, pack):
+    wrong = next(k.id for k in pack.heldback_key if not k.right)
+    right = next(k.id for k in pack.heldback_key if k.right)
+    key_path = kit_dir / "synthetic" / "heldback-key.yaml"
+    key = yaml.safe_load(key_path.read_text())
+    by_id = {k["id"]: k for k in key["key"]}
+    reports_path = kit_dir / "synthetic" / "heldback.yaml"
+    reports = yaml.safe_load(reports_path.read_text())
+    report = {r["id"]: r for r in reports["reports"]}
+    by_id[wrong]["correct_value"] = report[wrong]["value"]             # a "wrong" report that is not wrong
+    by_id[wrong]["verify_sql"] = report[wrong]["sql"]
+    report[right]["sql"] = "SELECT COUNT(*) FROM table_renamed_last_week"   # a report whose query no longer runs
+    key["key"] = [k for k in key["key"] if k["id"] != "r16"]           # a report with no key entry
+    key_path.write_text(yaml.safe_dump(key))
+    reports_path.write_text(yaml.safe_dump(reports))
+    (kit_dir / "synthetic" / "practice-key.yaml").unlink()
+
+    failed = {c.name: c.detail for c in run_checks(load_kit(kit_dir / "config.yaml")) if not c.ok}
+    assert "this report is not wrong" in failed[f"{wrong}: a wrong report's value differs from the correct value"]
+    assert f"{right}: the report's own query runs" in failed
+    assert "r16" in failed["heldback: every report has a key entry and the reverse"]
+    assert any(name.startswith("heldback: half the reports are right") for name in failed)
+    assert "instructor's machine" in failed["practice: the key is on this machine"]
+
+
+def test_submitted_verdicts_carry_no_evidence(kit, kit_dir):
+    write_checks(kit_dir, '''
+        def check_a(report, tools):
+            rows = tools.query("SELECT 4242")
+            return tools.finding("Duplicate Rows", f"secret value {rows[0][0]}")
+    ''')
+    kit.save_results("t", "practice", run_reports(kit, kit.checks_path("t"), kit.reports("practice")[:2]))
+    doc = submission(kit.load_results("t", "practice"), synthetic=True)
+    kept = SubmittedVerdicts.model_validate({**doc, "note": "SELECT secret FROM payroll"}).model_dump()
+    assert "4242" not in str(kept) and "secret" not in str(kept) and "SELECT" not in str(kept)
+    assert kept["verdicts"][0]["kinds"] == ["duplicate-rows"] and kept["verdicts"][0]["queries"] == 1
+    for bad in ({**doc, "team": "<script>"}, {**doc, "kind": "discovery-score"},
+                {**doc, "verdicts": doc["verdicts"] + doc["verdicts"][:1]},
+                {**doc, "verdicts": [{"id": "r01", "verdict": "maybe"}]}):
+        with pytest.raises(ValueError):
+            SubmittedVerdicts.model_validate(bad)
+
+
+def test_board_rows_score_the_newest_submission_and_count_the_rest(pack):
+    key = {k.id: k for k in pack.heldback_key}
+    wrong = [k.id for k in pack.heldback_key if not k.right]
+    rows = board_rows([sub_doc("blue", wrong[:1]), sub_doc("red", wrong), sub_doc("blue", wrong[:3], fingerprint="new"),
+                       sub_doc("all", list(key)), sub_doc("none", []), sub_doc("few", wrong, ids=wrong[:2])], key)
+    by_team = {r["team"]: r for r in rows}
+    assert [(r["team"], r["place"]) for r in rows][:2] == [("red", 1), ("blue", 2)]
+    assert by_team["blue"]["correct"] == 8 and by_team["blue"]["submissions"] == 2 and by_team["blue"]["checks_changed"]
+    assert by_team["all"]["correct"] == by_team["none"]["correct"] == 5      # the balanced set at work
+    assert by_team["few"]["missing"] == 8 and by_team["few"]["correct"] == 7  # no verdict counts as passed
+
+
+def test_leaderboard_page_scores_where_the_key_is(board, pack):
+    wrong = [k.id for k in pack.heldback_key if not k.right]
+    with board() as client:
+        assert "No team has submitted" in client.get("/verify").text
+        answer = client.post("/verify/submit", json=sub_doc("red", wrong[:4])).json()
+        assert answer["correct"] == 9 and answer["catches"] == 4 and "rows" not in answer
+        assert not any(w in str(answer) for w in wrong)                  # counts only: not which report was missed
+        client.post("/verify/submit", json=sub_doc("blue", wrong))
+        page = client.get("/verify").text
+        assert page.index(">blue") < page.index(">red") and "10 of 10" in page and "9 of 10" in page
+        assert "hidden until the debrief" in page and wrong[4] not in page
+        assert client.post("/verify/submit", json={"kind": "verify-verdicts"}).status_code == 400
+        assert client.post("/verify/submit", json=sub_doc("x", [], report_set="nosuch")).status_code == 409
+        assert "0 results files so far" in client.get("/projector").text
+    with board(verify_reveal=True) as client:
+        page = client.get("/verify").text
+        assert wrong[4] in page and "stale-source" in page
+
+
+def test_leaderboard_is_off_without_the_collector(tmp_path):
+    settings = Settings(db_url=f"sqlite:///{tmp_path / 'app.db'}", class_profile="class-mock", inline_jobs=True)
+    with TestClient(create_app(settings)) as client:
+        assert client.get("/verify").status_code == 404
+        assert client.post("/verify/submit", json=sub_doc("a", [])).status_code == 404
+
+
+def test_a_whole_mock_session_from_baseline_to_leaderboard(kit_dir, tmp_path, board, monkeypatch, capsys):
+    """Spec section 6 on the mock model. The team's machine has no held-back key; the leaderboard does."""
+    import httpx
+
+    team_side = tmp_path / "team"
+    shutil.copytree(tmp_path / "verify", team_side / "verify")
+    shutil.copytree(tmp_path / "discovery", team_side / "discovery")
+    (team_side / "verify" / "synthetic" / "heldback-key.yaml").unlink()
+    with board() as client:
+        def post(url, json=None, timeout=None):
+            response = client.post("/" + url.split("/", 3)[3], json=json)
+            return httpx.Response(response.status_code, request=httpx.Request("POST", url), json=response.json())
+
+        monkeypatch.setattr(httpx, "post", post)
+
+        def run(*args, code=0):
+            assert cli.main(["verify", *args, "--config", str(team_side / "verify" / "config.yaml")]) == code
+            return capsys.readouterr().out
+
+        assert "approved 3 of the 3 wrong ones" in run("baseline")
+        run("new", "--team", "green")
+        shutil.copy(team_side / "verify" / "reference" / "checks.py", team_side / "verify" / "teams" / "green" / "checks.py")
+        assert "correct verdicts  6 of 6" in run("run", "--team", "green")
+        assert "has not run the heldback reports" in run("submit", "--team", "green", "--reports", "heldback",
+                                                         "--to", "http://board:8000", code=2)
+        out = run("run", "--team", "green", "--reports", "heldback")
+        assert "No key on this machine" in out and "WRONG" not in out
+        out = run("submit", "--team", "green", "--reports", "heldback", "--to", "http://board:8000")
+        assert "correct verdicts  10 of 10" in out and "false alarms     0 of 5" in out
+        run("baseline", "--reports", "heldback")
+        out = run("submit", "--team", "baseline", "--reports", "heldback", "--to", "http://board:8000")
+        assert "correct verdicts  5 of 10" in out
+
+        checks = team_side / "verify" / "teams" / "green" / "checks.py"
+        checks.write_text(checks.read_text() + "\n# tuned after seeing the score\n")
+        assert "changed since the saved run" in run("submit", "--team", "green", "--reports", "heldback",
+                                                    "--to", "http://board:8000", code=1)
+        page = client.get("/verify").text
+        assert page.index(">green") < page.index(">baseline") and "mock model" in page
+        assert "FAIL" in run("doctor", code=1)             # on a team's machine the held-back key is missing
+    assert cli.main(["verify", "doctor", "--config", str(kit_dir / "config.yaml")]) == 0
+
+
+def test_baseline_says_so_when_model_calls_are_off(kit_dir, capsys):
+    config = kit_dir / "config.yaml"
+    config.write_text(config.read_text().replace("model_calls: 3", "model_calls: 0"))
+    assert cli.main(["verify", "baseline", "--config", str(config)]) == 2
+    out = capsys.readouterr().out
+    assert "model_calls: 0" in out and "approved" not in out

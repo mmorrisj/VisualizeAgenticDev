@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block head %}<meta http-equiv="refresh" content="10">
+<style>
+  main { max-width: 1400px; }
+  .wide { overflow-x: auto; }
+  .tag { white-space: nowrap; }
+  .small { font-size: 0.82rem; }
+</style>{% endblock %}
+{% block title %}Verification leaderboard · Prompt Lab{% endblock %}
+{% block main %}
+<h1>Verification: the {{ reports }} reports</h1>
+<p class="lead">Ranked by correct verdicts, then by queries per report, then by tokens. Half the reports are right:
+   flagging everything scores half, and so does flagging nothing. This page refreshes every 10 seconds.</p>
+<p>{% for name in sets %}{% if name == reports %}<strong>{{ name }}</strong>{% else %}<a href="/verify?reports={{ name }}">{{ name }}</a>{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+{% if not has_key %}<p class="note">This leaderboard has no key for these reports, so it cannot score them.</p>
+{% elif not rows %}<p class="note">No team has submitted verdicts for these reports yet.</p>{% else %}
+<div class="wide" tabindex="0" role="region" aria-label="Leaderboard table">
+<table>
+  <caption class="muted">{% if reveal %}Each report shows the team's verdict and whether it was correct. A named fault means a finding named the actual fault.{% else %}Results per report are hidden until the debrief.{% endif %}</caption>
+  <thead><tr>
+    <th scope="col">Place</th><th scope="col">Team</th><th scope="col">Correct verdicts</th><th scope="col">Catches</th>
+    <th scope="col">Fault named</th><th scope="col">False alarms</th><th scope="col">Queries per report</th>
+    <th scope="col">Tokens per report</th><th scope="col">Trouble</th>
+    {% if reveal %}{% for k in key_rows %}<th scope="col">{{ k.id }}<br><span class="muted small">{{ k.fault if not k.right else "right" }}</span></th>{% endfor %}{% endif %}
+  </tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr>
+    <td>{{ row.place }}</td>
+    <th scope="row">{{ row.team }}{% if row.synthetic %} <span class="tag">mock model</span>{% endif %}
+      {% if row.submissions > 1 %} <span class="tag">submitted {{ row.submissions }} times</span>{% endif %}
+      {% if row.checks_changed %} <span class="tag">checks changed between submissions</span>{% endif %}
+      {% if row.missing %} <span class="tag">{{ row.missing }} without a verdict</span>{% endif %}</th>
+    <td>{{ row.correct }} of {{ row.reports }}</td>
+    <td>{{ row.catches }} of {{ row.wrong_reports }}</td>
+    <td>{{ row.named_fault }}</td>
+    <td>{{ row.false_alarms }} of {{ row.right_reports }}</td>
+    <td>{{ row.queries_per_report }}</td>
+    <td>{{ "{:,.0f}".format(row.model_tokens_per_report) }}</td>
+    <td>{% set t = row.check_errors + row.timed_out + row.crashed %}{% if t %}{{ row.check_errors }} error(s), {{ row.timed_out }} out of time, {{ row.crashed }} stopped{% else %}-{% endif %}</td>
+    {% if reveal %}{% for r in row.rows %}
+    <td>{{ r.verdict }}<br><span class="small">{{ "correct" if r.correct else "wrong" }}{% if r.named_fault %}, fault named{% endif %}</span></td>
+    {% endfor %}{% endif %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

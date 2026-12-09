@@ -29,6 +29,8 @@ from .. import assess, byot, classkit
 from ..config import load_models
 from ..custom_checks import CustomCheck
 from ..discovery.score import SubmittedScore, leaderboard
+from ..verify.kit import SetupError as VerifySetupError, load_kit as load_verify_kit
+from ..verify.score import SubmittedVerdicts, board_rows
 from ..profiles import load_profile
 from ..replay import Recorded
 from ..runner import OWN
@@ -199,6 +201,48 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         rows = leaderboard(list(latest.values()))
         ids = list(dict.fromkeys(q["id"] for row in rows for q in row["questions"]))
         return page(request, "discovery_board.html", rows=rows, question_ids=ids, questions=questions, sets=sets)
+
+    # --- the verification challenge's leaderboard: scored here, where the key is ----------------------
+    def verify_key(report_set: str):
+        """The key for a report set, or None. It is read on this machine only and never sent anywhere."""
+        try:
+            return load_verify_kit(settings.verify_config).key(report_set)
+        except (VerifySetupError, OSError, ValueError):
+            return None
+
+    def verify_rows(report_set: str, key) -> list[dict]:
+        subs = [c.document for c in store.all(Collected)
+                if c.document.get("kind") == "verify-verdicts" and c.document.get("report_set") == report_set]
+        return board_rows(subs, key)
+
+    @app.post("/verify/submit")
+    async def verify_submit(request: Request):
+        if not settings.collector:
+            raise HTTPException(404)
+        try:
+            sub = SubmittedVerdicts.model_validate(await request.json())
+        except ValueError:
+            raise HTTPException(400, "send the verdicts `prompt-lab verify submit` writes") from None
+        key = verify_key(sub.report_set)
+        if key is None:
+            raise HTTPException(409, f"this leaderboard has no key for the '{sub.report_set}' reports")
+        store.add(Collected(student=sub.team, document=sub.model_dump()))
+        row = next(r for r in verify_rows(sub.report_set, key) if r["team"] == sub.team)
+        # Counts only: which reports were judged wrong stays here until the instructor reveals it.
+        return {"ok": True, **{k: row[k] for k in ("team", "reports", "correct", "catches", "wrong_reports",
+                                                   "false_alarms", "right_reports", "named_fault", "missing",
+                                                   "unknown", "submissions", "place")}}
+
+    @app.get("/verify", response_class=HTMLResponse)
+    def verify_board(request: Request, reports: str = "heldback"):
+        if not settings.collector:
+            raise HTTPException(404)
+        key = verify_key(reports)
+        sets = sorted({c.document.get("report_set") for c in store.all(Collected)
+                       if c.document.get("kind") == "verify-verdicts"} | {"heldback", "practice"})
+        return page(request, "verify_board.html", rows=verify_rows(reports, key) if key else [], has_key=key is not None,
+                    reports=reports, sets=sets, reveal=settings.verify_reveal,
+                    key_rows=[{"id": k.id, "right": k.right, "fault": k.fault} for k in (key or {}).values()])
 
     @app.get("/projector", response_class=HTMLResponse)
     def projector(request: Request):
