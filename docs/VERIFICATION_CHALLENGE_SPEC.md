@@ -301,7 +301,7 @@ Each phase ends with a pull request and a stop for review.
 
 ### As built in phase V2
 
-- **Commands:** `new`, `check`, `run`, `explain`, `baseline` and `synth` under `prompt-lab verify`. `submit` and `doctor` are V3.
+- **Commands:** `new`, `check`, `run`, `explain`, `baseline` and `synth` under `prompt-lab verify`.
 - **The runner was reworked.** Each report's checks now run in a fresh interpreter started as its own command, not as a copy of the caller. The V1 approach re-ran whatever script had started it, which failed when there was none to re-run. What a check prints is discarded, so it cannot be mistaken for the runner's own messages; a test tries to forge them.
 - **On the synthetic pack the baseline scores five of ten and the reference ten of ten, with no false alarms.** The reference also scores ten of ten on packs generated from six other seeds.
 - **Read that reference score with care.** The same author wrote the faults and the checks, so it measures that the checks work as intended, not how a verifier does on faults nobody planted. Section 11's "expected to be imperfect" still applies to real data, and the rehearsal there is what will show it.
@@ -310,6 +310,18 @@ Each phase ends with a pull request and a stop for review.
 - **Without the key, `run` prints verdicts only.** A test removes the held-back key and confirms nothing in the output reveals right or wrong.
 - **Each saved run records a fingerprint of the checks that produced it,** for V3's submission.
 - **The starter** has two checks. On the practice set it catches one fault of three; on the held-back set, none of five.
+
+### As built in phase V3
+
+- **Commands:** `submit` and `doctor` join the others. The instructor guide is `prompt-lab/verify/INSTRUCTOR_GUIDE.md`; its trial steps were followed from a clean copy of the repository, with a running leaderboard.
+- **The leaderboard scores.** A team sends verdicts, finding kinds and costs; the leaderboard reads the key from its own setup (`PROMPTLAB_VERIFY_CONFIG`) and answers with counts only. It never says which reports a team got wrong, and the key is never sent anywhere. The page is `/verify`.
+- **The held-back key is never read on a team's side.** The whole-session test removes it from the team's copy, runs the scored run and submits; the score comes back from the leaderboard.
+- **Each score a team sees tells it a little about the key.** A team that changes one verdict and resubmits learns whether that verdict was right. The kit does not prevent this. It shows how many times each team submitted and whether its checks changed between submissions, and `submit` refuses a run whose checks have changed since. A hand-edited submission is likewise possible; the swap phase is what exposes it.
+- **Results per report are hidden on the page** until the leaderboard is started with `PROMPTLAB_VERIFY_REVEAL=1`, for the debrief.
+- **A report with no submitted verdict counts as passed,** and the page says how many a team left out. Two verdicts for one report are refused.
+- **The doctor** checks what section 10 lists, and also: that the role cannot write, that every report has a key entry, that a wrong report's value is what its own query returns unless the fault is number-mismatch, and that a number-mismatch really is one. On the synthetic pack it makes 47 checks.
+- **Recording reports from real agent runs** is described in the guide's step 4. No code supports it yet: it is a manual procedure until the orchestrator plan's analyst agent exists on the real system.
+- **`baseline` refuses to run when `budget.model_calls` is 0,** instead of reporting that the model approved everything.
 
 Nothing in V1 to V3 needs the real data.
 

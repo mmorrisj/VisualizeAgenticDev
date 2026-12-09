@@ -137,11 +137,11 @@ class VerifyKit:
     def results_path(self, team: str, report_set: str) -> Path:
         return self.root / "results" / f"{team}--{report_set}.json"
 
-    def save_results(self, team: str, report_set: str, results: list) -> Path:
+    def save_results(self, team: str, report_set: str, results: list, model: str | None = None) -> Path:
         path = self.results_path(team, report_set)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"team": team, "report_set": report_set, "fingerprint": self.fingerprint(team),
-                                    "model": self.config.model, "results": [r.to_dict() for r in results]},
+                                    "model": model or self.config.model, "results": [r.to_dict() for r in results]},
                                    indent=1, default=str), encoding="utf-8")
         return path
 

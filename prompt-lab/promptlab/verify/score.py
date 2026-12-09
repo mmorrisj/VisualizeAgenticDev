@@ -6,6 +6,10 @@ key is: on the instructor's side, from the verdicts a team submits.
 
 from __future__ import annotations
 
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
 from .reports import KeyEntry
 from .runner import ReportResult
 
@@ -113,3 +117,80 @@ def format_explain(saved: dict, report, entry: KeyEntry | None = None) -> str:
 def rank_key(result: dict) -> tuple:
     """Sort teams with this: more correct verdicts, then fewer queries, then fewer model tokens."""
     return (-result["correct"], result["queries_per_report"], result["model_tokens_per_report"])
+
+
+# --- submitting verdicts and the leaderboard (phase V3) ---------------------------------------------
+
+class SubmittedVerdict(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())    # model_input_tokens is about the model a check asked
+
+    id: str = Field(max_length=32, pattern=r"^[A-Za-z0-9_-]+$")
+    verdict: Literal["flag", "pass"]
+    kinds: list[str] = Field(default=[], max_length=20)
+    queries: int = Field(default=0, ge=0, le=100_000)
+    model_input_tokens: int = Field(default=0, ge=0, le=100_000_000)
+    errors: int = Field(default=0, ge=0, le=1000)
+    timed_out: bool = False
+    crashed: bool = False
+
+
+class SubmittedVerdicts(BaseModel):
+    """What the leaderboard accepts: verdicts, finding kinds and costs. Evidence text, queries and anything
+    else a team's machine might add are dropped, so nothing from a team's data reaches the shared page."""
+
+    format: Literal[1]
+    kind: Literal["verify-verdicts"]
+    team: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+    report_set: str = Field(max_length=32, pattern=r"^[A-Za-z0-9_-]+$")
+    fingerprint: str = Field(default="", max_length=64, pattern=r"^[A-Za-z0-9]*$")
+    synthetic: bool = False
+    verdicts: list[SubmittedVerdict] = Field(max_length=200)
+
+    @model_validator(mode="after")
+    def one_verdict_per_report(self):
+        ids = [v.id for v in self.verdicts]
+        if len(set(ids)) != len(ids):
+            raise ValueError("more than one verdict for the same report")
+        return self
+
+
+def submission(saved: dict, synthetic: bool) -> dict:
+    """A saved run, cut down to what a team sends. Works from the file `verify run` wrote."""
+    results = [ReportResult(**r) for r in saved["results"]]
+    return {"format": 1, "kind": "verify-verdicts", "team": saved["team"], "report_set": saved["report_set"],
+            "fingerprint": saved.get("fingerprint", ""), "synthetic": synthetic, "verdicts": verdicts(results)}
+
+
+def board_rows(submissions: list[dict], key: dict[str, KeyEntry]) -> list[dict]:
+    """The leaderboard for one report set, scored here from the key. `submissions` is every one received,
+    oldest first: a team's newest counts, and how often it submitted and whether its checks changed are shown,
+    because each score a team sees tells it a little about the key."""
+    teams: dict[str, list[dict]] = {}
+    for sub in submissions:
+        teams.setdefault(sub["team"], []).append(sub)
+    scored = []
+    for team, subs in teams.items():
+        newest = subs[-1]
+        result = score(newest["verdicts"], key)
+        scored.append({**result, "team": team, "synthetic": newest.get("synthetic", False),
+                       "submissions": len(subs),
+                       "checks_changed": len({s.get("fingerprint", "") for s in subs}) > 1,
+                       "missing": sum(r["missing"] for r in result["rows"]),
+                       "unknown": sum(v["id"] not in key for v in newest["verdicts"])})
+    scored.sort(key=lambda row: (rank_key(row), row["team"]))
+    place = 0
+    for i, row in enumerate(scored):
+        if i == 0 or rank_key(row) != rank_key(scored[i - 1]):
+            place = i + 1
+        row["place"] = place
+    return scored
+
+
+def format_scored(row: dict) -> str:
+    """What a team is told when it submits: its counts, never which reports it got wrong."""
+    lines = [f"correct verdicts  {row['correct']} of {row['reports']}",
+             f"catches          {row['catches']} of {row['wrong_reports']} wrong reports ({row['named_fault']} with the fault named)",
+             f"false alarms     {row['false_alarms']} of {row['right_reports']} right reports"]
+    if row.get("missing"):
+        lines.append(f"no verdict for   {row['missing']} report(s): counted as passed")
+    return "\n".join(lines)

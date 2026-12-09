@@ -11,7 +11,7 @@
     prompt-lab byot summary|purge           part C: verdict counts for instructors; delete expired tests
     prompt-lab discovery new|check|run|score|log|submit|baseline   the dataset discovery challenge (teams)
     prompt-lab discovery doctor|export-catalog|synth                the same, for instructors
-    prompt-lab verify new|check|run|explain|baseline|synth          the verification challenge
+    prompt-lab verify new|check|run|explain|submit|baseline|doctor|synth         the verification challenge
     prompt-lab variants --model M [--task T] generate the AI-assisted prompt variants
     prompt-lab study run|judge|sample|export --profile P
 """
@@ -242,7 +242,7 @@ def cmd_verify(args) -> int:
     from .verify import SYNTHETIC_DIR, synthetic
     from .verify.kit import SetupError, load_kit
     from .verify.runner import load_checks, run_reports
-    from .verify.score import format_explain, format_run
+    from .verify.score import format_explain, format_run, format_scored, submission
 
     if args.action == "synth":
         for path in synthetic.write_files(SYNTHETIC_DIR):
@@ -250,6 +250,14 @@ def cmd_verify(args) -> int:
         return 0
     try:
         kit = load_kit(args.config)
+        if args.action == "doctor":
+            from .verify.doctor import run_checks
+            checks = run_checks(kit)
+            for check in checks:
+                print(f"{'ok  ' if check.ok else 'FAIL'}  {check.name}" + ("" if check.ok else f"\n        {check.detail}"))
+            failed = sum(not c.ok for c in checks)
+            print(f"\n{len(checks) - failed} of {len(checks)} checks passed" + ("" if not failed else f"; fix the {failed} above before a class"))
+            return 1 if failed else 0
         team = "baseline" if args.action == "baseline" else args.team
         if not team:
             print("say whose checks: --team NAME (or baseline, reference)")
@@ -257,6 +265,9 @@ def cmd_verify(args) -> int:
         if args.action == "new":
             print(f"created {kit.new_team(team)}: edit checks.py, then `verify run --team {team}`")
             return 0
+        if args.action == "baseline" and kit.budget.model_calls == 0:
+            print("the baseline asks a model to review each report, and this setup has budget.model_calls: 0")
+            return 2
         checks = load_checks(kit.checks_path(team))
         if args.action == "check":
             print(f"{team}: ok. {len(checks)} check(s): {', '.join(name for name, _ in checks)}")
@@ -269,10 +280,36 @@ def cmd_verify(args) -> int:
             key = kit.key(args.reports)
             print(format_explain(kit.load_results(team, args.reports), report, key.get(report.id) if key else None))
             return 0
+        if args.action == "submit":
+            import httpx
+            if not args.to:
+                print("say where: --to http://instructor-host:8000")
+                return 2
+            saved = kit.load_results(team, args.reports)
+            if saved.get("fingerprint") != kit.fingerprint(team):
+                print(f"checks.py changed since the saved run. Run again first: `verify run --team {team} --reports {args.reports}`")
+                return 1
+            body = submission(saved, synthetic=str(saved.get("model", "")).startswith("mock"))
+            try:
+                response = httpx.post(args.to.rstrip("/") + "/verify/submit", json=body, timeout=20)
+                response.raise_for_status()
+            except httpx.HTTPError as err:
+                detail = ""
+                if isinstance(err, httpx.HTTPStatusError):
+                    try:
+                        detail = f" ({err.response.json().get('detail', '')})"
+                    except ValueError:
+                        pass
+                print(f"not submitted: {err}{detail}")
+                return 1
+            row = response.json()
+            print(f"submitted {team}'s verdicts on the {args.reports} reports (submission {row['submissions']})\n")
+            print(format_scored(row))
+            return 0
         reports = kit.reports(args.reports)
         print(f"{team}: {len(checks)} check(s) on {len(reports)} {args.reports} reports ...")
         results = run_reports(kit, kit.checks_path(team), reports, args.model, args.models)
-        kit.save_results(team, args.reports, results)
+        kit.save_results(team, args.reports, results, args.model)
         key = kit.key(args.reports)
         print(format_run(results, key))
         if args.action == "baseline" and key:
@@ -393,10 +430,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--config", type=Path, help="default: discovery/config.yaml")
     p.set_defaults(func=cmd_discovery)
     p = sub.add_parser("verify", parents=[common], help="the verification challenge")
-    p.add_argument("action", choices=["new", "check", "run", "explain", "baseline", "synth"])
+    p.add_argument("action", choices=["new", "check", "run", "explain", "submit", "baseline", "doctor", "synth"])
     p.add_argument("--team", help="a folder under verify/teams/, or baseline, or reference")
     p.add_argument("--reports", default="practice", help="report set: practice (default) or heldback")
     p.add_argument("--report", help="explain: the report id, e.g. r04")
+    p.add_argument("--to", dest="to", help="submit: the leaderboard's address, e.g. http://instructor-host:8000")
     p.add_argument("--model", help="the model tools.ask reaches (default: verify/config.yaml)")
     p.add_argument("--config", type=Path, help="default: verify/config.yaml")
     p.set_defaults(func=cmd_verify)

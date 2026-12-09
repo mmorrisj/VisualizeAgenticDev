@@ -14,6 +14,8 @@
 | PROMPTLAB_COLLECTOR | 0 | 1 turns on /collect and the projector chart |
 | PROMPTLAB_COLLECTOR_URL | none | Where "submit" sends a class results file, if not this app |
 | PROMPTLAB_CONCURRENCY | 2 | Requests at once per student |
+| PROMPTLAB_VERIFY_CONFIG | verify/config.yaml | The verification challenge's setup, with the held-back key beside it |
+| PROMPTLAB_VERIFY_REVEAL | 0 | 1 shows each team's result per report on /verify: for the debrief, not before |
 
 Model endpoints and keys come from the variables named in models.yaml, as for the command line.
 """
@@ -46,6 +48,8 @@ class Settings:
     collector: bool = False
     collector_url: str | None = None
     concurrency: int = 2
+    verify_config: Path | None = None
+    verify_reveal: bool = False
     inline_jobs: bool = False  # tests: run jobs before the response returns
 
     @classmethod
@@ -74,4 +78,6 @@ class Settings:
             collector=_flag("PROMPTLAB_COLLECTOR"),
             collector_url=os.environ.get("PROMPTLAB_COLLECTOR_URL") or None,
             concurrency=int(os.environ.get("PROMPTLAB_CONCURRENCY", "2")),
+            verify_config=Path(os.environ["PROMPTLAB_VERIFY_CONFIG"]) if os.environ.get("PROMPTLAB_VERIFY_CONFIG") else None,
+            verify_reveal=_flag("PROMPTLAB_VERIFY_REVEAL"),
         )
