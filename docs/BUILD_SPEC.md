@@ -33,7 +33,7 @@ Development tooling (linters, a test runner) is allowed only if it's optional, a
 
 ## 3. Scope
 
-### In scope: nine interactive sections
+### In scope: ten interactive sections
 
 1. Harness anatomy
 2. Agent loop stepper
@@ -44,6 +44,7 @@ Development tooling (linters, a test runner) is allowed only if it's optional, a
 7. Flow simulations: permissions, verification, network/data
 8. Knowledge checks (one per section, plus a final review)
 9. Finding the right data (section 6.9)
+10. Checking the answer (section 6.10)
 
 The "Prompts across model generations" page is specified in [`PROMPT_LAB_SPEC.md`](PROMPT_LAB_SPEC.md) section 14, not here.
 
@@ -436,6 +437,42 @@ Changing a setting compares before and after, as section 6.8 does. An unchanged 
 - Every scene has an accessible name that describes its current state; step and setting changes are announced in an `aria-live="polite"` region. Outcomes are distinguishable without color.
 - Light and dark themes at 1280, 1440 and 1920px, with no request leaving the local server.
 
+### 6.10 Checking the answer
+
+Placed after "Finding the right data" and before the final review: section 10 of 11. It shows the mechanism behind the Verification Challenge ([`VERIFICATION_CHALLENGE_SPEC.md`](VERIFICATION_CHALLENGE_SPEC.md)): finished analyses, half of them confidently wrong, and the checks that tell which.
+
+**Concept:** a report with a wrong number reads exactly like one with a right number. Reading it cannot tell them apart. A check that queries the data can.
+
+**Signature moment:** one report, three verifiers. A model reads it and approves. Re-running its query returns the same number, so that check passes too. Re-running the query with the joined table reduced to one row per key makes the number drop, drawn as two bars on one scale. The student should leave able to say why agreement with itself proves little, and what a differential check changes.
+
+**Source.** Recorded outcomes from the challenge's own engine (`prompt-lab/promptlab/verify/`) on its six synthetic practice reports: ten checks, each run on every report. Seven are the reference verifier's, one is the baseline's model review, and two are blunt checks written for this page that flag every join and every count. `promptlab/verify/demo.py` records them; `harness-site/tools/import_verify.py` (standard library) turns the file into `content/verify-results.json`. The page reads that file and runs nothing.
+
+**Honesty rules:**
+- **The reviewer is the scripted stand-in model,** which approves every report. The page carries a banner saying so while the content says the reviewer is scripted.
+- **Practice reports only.** The ten held-back reports and their key never appear. The import refuses a file that contains one, or that was not recorded on the committed practice reports.
+- "Synthetic data; six practice reports; not a benchmark: the same author wrote the faults and the checks" appears beside the figures.
+- No leaderboard, team names, ranks or scores between people.
+
+**Visual:** not a token scene. The report is shown as it was handed in (question, datasets, SQL, number, write-up), with one line per verifier beneath it: its name, its verdict, and what it did in words. Verdicts are distinguishable without color.
+
+**Guided narrative.** Six steps on a pinned report, with Back and Next mirroring the scroll steps: the report; a model reads it; its query is re-run; the join check and the two bars; a right report that a flag-every-join check flags and the join check passes; and correct verdicts out of six for three verifiers. Figures are filled in from the results file.
+
+**Predict, then reveal:** one unscored question: a verifier flags all six reports; how many verdicts are correct? Half.
+
+**Sandbox, build a verifier.** Ten checkboxes in three groups (checks that query the data, a check that reads the report, checks that flag a whole kind of query), with four presets. A report is flagged if any check that is switched on found something. A table shows each report's verdict, the truth and the result (caught, missed, false alarm, correctly passed) and which checks flagged it; a panel shows correct verdicts, catches, false alarms, catches with the fault named, and cost per report. Opening a report shows it with what each enabled check did and the queries it ran. Every change is described: what is now caught, what is a new false alarm, or that no verdict changed and the cost did.
+
+**Data:** every outcome comes from running the engine. The page composes them: checks are independent, so a verifier's verdicts and costs are the union and the sum of its checks'. The results file also holds the engine's own score for six named verifiers; `check.py` fails if the composition disagrees with it. A Prompt Lab test regenerates the content and fails if the committed file has drifted.
+
+**Knowledge check:** four questions: what reading cannot learn; what re-running a query shows; what a differential check should do when the number does not move; why flagging everything scores half. One joins the final review's mixed set.
+
+**Out of scope here:** running checks in the browser; the leaderboard; the held-back reports; anything recorded on real data.
+
+**Acceptance:**
+- The narrative and the sandbox work with the mouse and with the keyboard alone; Back restores a previous step exactly; focus stays on the control that was used.
+- All 1,024 combinations of checks give a score consistent with the recorded outcomes, and every change of one check produces an explanation.
+- The banner is visible whenever the content says the reviewer is scripted.
+- Light and dark themes at 1280, 1440 and 1920px, with no request leaving the local server.
+
 ---
 
 ## 7. Landing page
@@ -494,6 +531,7 @@ Stop after each phase and summarize what changed, what's left, and any deviation
 | 8a | Finding the right data: recorded sessions, the import tool, generated content and its checks (section 6.9) | The content regenerates from the engine; `check.py` validates it; the three narrative sessions tell the story in the signature moment |
 | 8b | Finding the right data: page, narrative and signature scene | The seven steps play with mouse and keyboard, in both themes, with reduced motion |
 | 8c | Finding the right data: predict, sandbox, knowledge check, navigation and landing card | Section 6.9 acceptance criteria met; full manual checklist passes on a stamped copy |
+| 9 | Checking the answer: recorded checks, the import tool, the page, its checks and knowledge check (section 6.10) | The content regenerates from the engine; `check.py` validates it; section 6.10 acceptance criteria met |
 
 Commit at the end of each phase with a message describing the phase. Keep each commit focused.
 
@@ -549,3 +587,6 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 - Added "Finding the right data" as section 9 of 10: three tool designs on one question, and a sandbox over eight recorded designs, built on the Dataset Discovery Challenge's synthetic catalogue (sections 3, 6.9, 9).
 - Section 6.9 corrected against the recorded sessions (phase 8a): the limit is a budget on a session's total input, not a context window; a search returns at most five matches, and without notes the right dataset is not among them.
 - Landing page: one card per section, replacing a fixed count (section 7).
+
+**v2.3**
+- Added "Checking the answer" as section 10 of 11: three verifiers on one wrong report, and a sandbox over ten recorded checks on six practice reports, built on the Verification Challenge's synthetic pack (sections 3, 6.10, 9).

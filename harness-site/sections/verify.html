@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checking the answer | Inside the Harness</title>
+  <script>try{var t=localStorage.getItem('harness-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-name" href="../index.html"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="9.5" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="1.5 3" stroke-linecap="round"/><rect x="6.5" y="7.5" width="9" height="7" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.8"/></svg>Inside the Harness</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="../sections/anatomy.html">Harness anatomy</a></li>
+          <li><a href="../sections/loop.html">The agent loop</a></li>
+          <li><a href="../sections/context.html">The context window</a></li>
+          <li><a href="../sections/tokens.html">Token growth</a></li>
+          <li><a href="../sections/extensions.html">Choosing an extension</a></li>
+          <li><a href="../sections/inside-extensions.html">Inside an extension</a></li>
+          <li><a href="../sections/flows.html">Flow simulations</a></li>
+          <li><a href="../sections/prompt-lab.html">Prompts across models</a></li>
+          <li><a href="../sections/discovery.html">Finding the right data</a></li>
+          <li><a href="../sections/verify.html">Checking the answer</a></li>
+          <li><a href="../sections/review.html">Final review</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="button" id="theme-toggle">Theme</button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <p class="badge">Section 10 of 11</p>
+    <h1>Checking the answer</h1>
+    <p class="concept" data-content="concept"></p>
+    <p class="lab-banner" id="reviewer-banner" role="note" hidden></p>
+    <p class="note" id="scope-note"></p>
+
+    <!-- Guided narrative: the report stays pinned while the steps scroll. -->
+    <section class="section-block" aria-labelledby="narrative-heading">
+      <h2 id="narrative-heading" class="visually-hidden">Walkthrough</h2>
+      <div class="scrolly">
+        <div class="scrolly-visual">
+          <div class="verify-report" id="narrative-report" role="group" aria-label="The report"></div>
+          <p class="verify-truth" id="narrative-truth"></p>
+          <ol class="verify-rows" id="narrative-rows" aria-label="What each verifier did"></ol>
+          <div id="narrative-figure"></div>
+          <div class="stepper">
+            <button type="button" class="button" id="narrative-prev">Back</button>
+            <button type="button" class="button button-primary" id="narrative-next">Next</button>
+            <span class="stepper-status" id="narrative-status" aria-live="polite"></span>
+          </div>
+          <p class="note keys">Keys: <kbd>Left</kbd> <kbd>Right</kbd> step</p>
+        </div>
+        <div class="scrolly-steps" id="narrative-steps"></div>
+      </div>
+    </section>
+
+    <!-- Predict, then reveal. Unscored. -->
+    <section class="section-block panel" aria-labelledby="predict-heading">
+      <h2 id="predict-heading">Predict</h2>
+      <p id="predict-question"></p>
+      <div class="choices" id="predict-choices" role="group" aria-labelledby="predict-heading"></div>
+      <p class="reveal" id="predict-reveal" aria-live="polite"></p>
+    </section>
+
+    <!-- Sandbox: choose the checks, see the recorded verdicts that result. -->
+    <section class="section-block" aria-labelledby="sandbox-heading">
+      <h2 id="sandbox-heading">Build a verifier</h2>
+      <p class="note" id="sandbox-intro"></p>
+      <div class="sandbox">
+        <div>
+          <div class="verify-presets" role="group" aria-labelledby="presets-label">
+            <span class="discovery-control-label" id="presets-label"></span>
+            <div class="choices" id="sandbox-presets"></div>
+          </div>
+          <div id="sandbox-checks"></div>
+        </div>
+
+        <div class="panel">
+          <p id="panel-explain" aria-live="polite"></p>
+          <dl class="readouts" id="panel-readouts"></dl>
+          <p class="note" id="panel-budget"></p>
+        </div>
+      </div>
+
+      <div class="verify-table-wrap" tabindex="0" role="region" aria-labelledby="sandbox-heading">
+        <table class="verify-table" id="sandbox-table"></table>
+      </div>
+
+      <div class="panel verify-detail" id="sandbox-detail" role="group" aria-labelledby="detail-heading">
+        <h3 id="detail-heading"></h3>
+        <div class="verify-report" id="detail-report"></div>
+        <p class="verify-truth" id="detail-truth"></p>
+        <h4 id="detail-checks-heading"></h4>
+        <ol class="verify-rows" id="detail-rows"></ol>
+      </div>
+    </section>
+
+    <section class="section-block panel quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check your understanding</h2>
+      <div id="quiz" data-quiz="verify"></div>
+    </section>
+
+
+    <p class="section-block"><a href="../index.html" data-content="module-link">Go deeper: the Verification Challenge, in the Prompt Lab</a></p>
+    <p class="note" id="source-note"></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>Verdicts come from recorded checks of the Verification Challenge's engine on synthetic data.</span>
+      <span><a href="../index.html">Course map</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="../assets/js/verify.js"></script>
+  <script type="module" src="../assets/js/quiz.js"></script>
+</body>
+</html>

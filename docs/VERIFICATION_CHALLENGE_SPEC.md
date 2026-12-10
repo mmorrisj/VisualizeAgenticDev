@@ -323,6 +323,12 @@ Each phase ends with a pull request and a stop for review.
 - **Recording reports from real agent runs** is described in the guide's step 4. No code supports it yet: it is a manual procedure until the orchestrator plan's analyst agent exists on the real system.
 - **`baseline` refuses to run when `budget.model_calls` is 0,** instead of reporting that the model approved everything.
 
+### On the companion site
+
+The site's section 10, "Checking the answer", draws ten recorded checks on the six practice reports (`docs/BUILD_SPEC.md` section 6.10). `promptlab/verify/demo.py` records them. The held-back reports are never recorded or published. The page gives away the practice key and the reference's ideas, so show it after teams have built their checks.
+
+The reference checks now write numbers in full (`8,353,407`, not `8.35341e+06`) in their evidence.
+
 Nothing in V1 to V3 needs the real data.
 
 ---

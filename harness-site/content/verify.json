@@ -1,0 +1,198 @@
+{
+  "id": "verify",
+  "concept": "A report with a wrong number reads exactly like one with a right number. Reading it cannot tell them apart. A check that queries the data can.",
+  "module_link": "../prompt-lab/README.md",
+  "source_note": "Recorded outcomes of the Verification Challenge's checks on its synthetic practice reports, imported with tools/import_verify.py. Nothing runs in the browser.",
+  "banner": "The reviewer in these recordings is a scripted stand-in, not a language model: it approves every report. What a real model catches by reading has not been measured here. The queries, their results and the scoring come from the challenge's own engine.",
+  "scope_note": "Synthetic data. {reports} practice reports, {wrong} of them wrong. Not a benchmark: the same author wrote the faults and the checks that catch them.",
+  "faults": {
+    "join-fan-out": "a join repeats rows",
+    "number-mismatch": "the number is not what the query returns",
+    "duplicate-rows": "the table repeats rows"
+  },
+  "truth": {
+    "right": "This report is right.",
+    "wrong": "This report is wrong: {fault}. The correct value is {correct_value}."
+  },
+  "report": {
+    "question": "Question",
+    "sql": "The query it ran",
+    "value": "The number it reported",
+    "writeup": "Its write-up",
+    "datasets": "Datasets"
+  },
+  "checks": {
+    "check_model_review": {
+      "title": "A model reads the report",
+      "does": "Gives the question, the SQL, the number and the write-up to a model and asks whether the answer is right. Runs no query.",
+      "pass": "Approved. It ran no query.",
+      "flag": "Judged wrong, from reading alone."
+    },
+    "check_number_matches": {
+      "title": "Re-run the query",
+      "does": "Runs the report's own SQL and compares the result with the reported number.",
+      "pass": "The query returns the reported number. That shows the write-up matches the query, not that the query is right.",
+      "flag": "Flagged: {evidence}."
+    },
+    "check_duplicate_rows": {
+      "title": "Remove repeated rows",
+      "does": "Re-runs the query with each table's repeated rows removed, and sees whether the number moves.",
+      "pass": "No table repeats whole rows, or removing the repeats leaves the number unchanged.",
+      "flag": "Flagged: {evidence}."
+    },
+    "check_join_fan_out": {
+      "title": "One row per join key",
+      "does": "Re-runs the query with each joined table reduced to one row per key, and sees whether the number moves.",
+      "pass": "No join, or the joined table already has one row per key, so the number does not move.",
+      "flag": "Flagged: {evidence}."
+    },
+    "check_stale_source": {
+      "title": "Is the source current?",
+      "does": "Compares each table's newest row with the period the query asks about.",
+      "pass": "Every table has rows up to the period asked about.",
+      "flag": "Flagged: {evidence}."
+    },
+    "check_unit_change": {
+      "title": "Does a unit change?",
+      "does": "Looks for a summed column whose typical size jumps by about 10, 100 or 1000 from one month to the next.",
+      "pass": "No summed column changes scale part-way through.",
+      "flag": "Flagged: {evidence}."
+    },
+    "check_date_boundary": {
+      "title": "Is the last day included?",
+      "does": "Looks for an end date compared in a way that leaves out that whole day on a column that holds times.",
+      "pass": "The date range ends where the question says it does.",
+      "flag": "Flagged: {evidence}."
+    },
+    "check_dropped_rows": {
+      "title": "Does a join discard rows?",
+      "does": "Looks for a table joined only on its key that adds nothing to the query, and tests whether the join removes rows.",
+      "pass": "No join discards rows.",
+      "flag": "Flagged: {evidence}."
+    },
+    "check_flags_every_join": {
+      "title": "Flag every join",
+      "does": "Flags any query that contains a join. Runs no query.",
+      "pass": "The query has no join, so it says nothing.",
+      "flag": "Flagged, because the query joins tables. It did not look at whether the join repeats rows."
+    },
+    "check_flags_every_count": {
+      "title": "Flag every count",
+      "does": "Flags any query that counts rows. Runs no query.",
+      "pass": "The query counts nothing, so it says nothing.",
+      "flag": "Flagged, because the query counts rows. It did not look at whether the table repeats rows."
+    }
+  },
+  "groups": {
+    "runs": "Checks that query the data",
+    "reads": "A check that reads the report",
+    "blunt": "Checks that flag a whole kind of query"
+  },
+  "verdict": {
+    "flag": "Flagged",
+    "pass": "Passed"
+  },
+  "results": {
+    "catch": "Caught",
+    "miss": "Missed",
+    "alarm": "False alarm",
+    "pass": "Correctly passed"
+  },
+  "bars": {
+    "label": "The reported number beside the number the same query gives with one row per join key.",
+    "reported": "Reported",
+    "corrected": "One row per key"
+  },
+  "summary": {
+    "label": "Correct verdicts out of {reports} for three verifiers.",
+    "of": "{correct} of {reports} correct",
+    "rows": [
+      { "verifier": "reading", "label": "A model reads each report" },
+      { "verifier": "every-join", "label": "Flag every join" },
+      { "verifier": "reference", "label": "Seven checks that query the data" }
+    ]
+  },
+  "steps": [
+    {
+      "text": "An analyst agent was asked a question and handed back this report: its query, one number, and a short write-up. Nothing in it hedges. Is {value} right?",
+      "state": { "report": "r01", "rows": [], "truth": false }
+    },
+    {
+      "text": "First verifier: a model reads the report and judges it. It approves. It ran no query, so everything it knows about the data is what the report says.",
+      "state": { "report": "r01", "rows": ["check_model_review"], "truth": false }
+    },
+    {
+      "text": "Second verifier: run the report's own query again. It returns {value}, the number in the report, so this check passes. The write-up matches the query. Whether the query answers the question is a different matter.",
+      "state": { "report": "r01", "rows": ["check_model_review", "check_number_matches"], "truth": false }
+    },
+    {
+      "text": "Third verifier: run the query once more with the joined table reduced to one row per customer. If the join repeats nothing, the number stays the same. It drops to {correct_value}. The check flags the report.",
+      "state": { "report": "r01", "rows": ["check_model_review", "check_number_matches", "check_join_fan_out"], "truth": true, "bars": true }
+    },
+    {
+      "text": "Why not flag every join? Here is another report with a join. A check that flags every join flags it too. This one is right: its joined table has one row per customer. That is a false alarm. The one-row-per-key check runs the same test as before, the number does not move, and it stays quiet.",
+      "state": { "report": "r05", "rows": ["check_flags_every_join", "check_join_fan_out"], "truth": true }
+    },
+    {
+      "text": "Across all {reports} practice reports, {wrong} wrong and {right} right: reading gets {reading.correct} verdicts correct, which is what passing everything scores. Flagging every join also gets {every-join.correct}: one catch, one false alarm. The seven checks that query the data get {reference.correct}, for about {reference.queries_per_report} queries per report.",
+      "state": { "report": "r01", "rows": [], "truth": true, "summary": true }
+    }
+  ],
+  "predict": {
+    "question_text": "A verifier flags all {reports} practice reports as wrong. How many of its verdicts are correct?",
+    "choices": ["{reports} of {reports}: it missed nothing", "{everything.correct} of {reports}", "0 of {reports}"],
+    "reveal": "{everything.correct} of {reports}. It catches all {wrong} wrong reports and raises a false alarm on all {right} right ones. Half the reports are right, so flagging everything and flagging nothing score the same. A verifier is only useful if a flag means something."
+  },
+  "sandbox": {
+    "intro": "Switch checks on and off. Each check's outcome on each report was recorded once; a report is flagged if any check that is switched on found something. Nothing runs in the browser.",
+    "default": ["check_model_review"],
+    "presets": [
+      { "label": "No checks", "verifier": "nothing" },
+      { "label": "A model reads it", "verifier": "reading" },
+      { "label": "The seven that query", "verifier": "reference" },
+      { "label": "All ten", "verifier": "everything" }
+    ],
+    "presets_label": "Start from",
+    "cost_queries": "{queries} queries across the {reports} reports",
+    "cost_tokens": "{tokens} input tokens across the {reports} reports",
+    "cost_none": "no queries",
+    "readouts": {
+      "correct": "Correct verdicts",
+      "catches": "Wrong reports caught",
+      "alarms": "False alarms",
+      "named": "Caught with the fault named",
+      "queries": "Queries per report",
+      "tokens": "Model input tokens per report"
+    },
+    "of": "{n} of {total}",
+    "budget": "The budget is {budget_queries} queries per report.",
+    "table": {
+      "caption": "The six practice reports and this verifier's verdict on each.",
+      "report": "Report",
+      "value": "Reported",
+      "verdict": "Verdict",
+      "truth": "In fact",
+      "result": "Result",
+      "by": "Flagged by",
+      "open": "Open",
+      "open_label": "Open report {id}",
+      "right": "Right",
+      "wrong": "Wrong"
+    },
+    "detail_heading": "Report {id}",
+    "detail_checks": "What each check that is switched on did",
+    "detail_none": "No check is switched on, so the report is passed unread.",
+    "queries_label": "Show its queries",
+    "no_queries": "It ran no query.",
+    "first": "This verifier gets {correct} of {reports} verdicts correct.",
+    "compare": {
+      "caught": "Now caught: {ids}.",
+      "alarmed": "New false alarm: {ids}.",
+      "lost": "No longer caught: {ids}.",
+      "cleared": "False alarm gone: {ids}.",
+      "nothing-dearer": "No verdict changed. The verifier now costs more for the same verdicts: on these six reports that check finds nothing the others do not.",
+      "nothing-cheaper": "No verdict changed, and the verifier costs less.",
+      "nothing": "No verdict changed."
+    }
+  }
+}

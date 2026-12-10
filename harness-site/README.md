@@ -30,7 +30,8 @@ Any internal static web server works too. The site has no build step, no depende
 | 7. Flow simulations | Change permission gates, compare a source fix with a weakened test, and trace request transport and retained copies. | Modules 2, 4, and 6 |
 | 8. Prompts across model generations | The Prompt Lab's study: how much the prompt matters on each model, technique against information, what a harness finds on its own and what that costs, where harness tokens go, cost per correct result, the AI judge against the checks, and the predictions with their outcomes. A task filter redraws the charts. | [`../prompt-lab/README.md`](../prompt-lab/README.md) and the course's material on how prompting has changed |
 | 9. Finding the right data | An agent looks for one dataset among 200. Three tool designs on one question, each drawn as the total input its session sent against the session limit: one spends the whole budget, one finishes cheaply with the wrong number, one is right. A sandbox changes three settings (how much a search returns, whether results show notes, whether notes were written) and shows the recorded session that results, saying so when the outcome does not change. | [`../docs/DATASET_DISCOVERY_SPEC.md`](../docs/DATASET_DISCOVERY_SPEC.md); the exercise itself is in [`../prompt-lab/discovery/`](../prompt-lab/discovery/) |
-| 10. Final review | A mixed knowledge check across all sections. | Course README, section 12 |
+| 10. Checking the answer | A finished analysis with a confident, wrong number. Three verifiers on it: a model that reads it approves it, re-running its query reproduces the number, and re-running it with the joined table reduced to one row per key makes the number move. Then a right report that a blunt check flags anyway. A sandbox switches ten checks on and off over six reports and shows correct verdicts, catches, false alarms and cost. | [`../docs/VERIFICATION_CHALLENGE_SPEC.md`](../docs/VERIFICATION_CHALLENGE_SPEC.md); the exercise itself is in [`../prompt-lab/verify/`](../prompt-lab/verify/) |
+| 11. Final review | A mixed knowledge check across all sections. | Course README, section 12 |
 
 Each section ends with a short knowledge check adapted from the matching module's "Check your understanding". Use the site after students read a module, or project it while you teach the module and let students explore afterwards.
 
@@ -46,7 +47,7 @@ Each section ends with a short knowledge check adapted from the matching module'
 | Where | Keys |
 |---|---|
 | Harness anatomy walkthrough | <kbd>Space</kbd> play or pause, <kbd>Left</kbd> <kbd>Right</kbd> step |
-| Agent loop, context replay, simulator, cost ledger, finding the right data | <kbd>Left</kbd> <kbd>Right</kbd> step |
+| Agent loop, context replay, simulator, cost ledger, finding the right data, checking the answer | <kbd>Left</kbd> <kbd>Right</kbd> step |
 | Inside an extension lenses | <kbd>Space</kbd> play or pause, <kbd>Left</kbd> <kbd>Right</kbd> step |
 | Diagram parts and tabs | <kbd>Tab</kbd> to reach, <kbd>Enter</kbd> or <kbd>Space</kbd> to select, <kbd>Left</kbd> <kbd>Right</kbd> between tabs |
 
@@ -73,6 +74,21 @@ python3 harness-site/tools/check.py
 ```
 
 Re-run both after the engine, the synthetic catalogue or the reference design changes; a Prompt Lab test (`tests/test_discovery_demo.py`) fails when the committed file has drifted, and prints these commands. The import refuses any results file not recorded on the committed synthetic catalogue, and any that contains a held-back question, so nothing from real data and no held-back question can reach the site. The agent in these sessions is the Prompt Lab's scripted stand-in model: the request sizes, limits, tool results and scoring are the engine's, the agent's choices are a script, and the page says so in a banner that goes away when sessions recorded with a real model are imported. The page shows the three practice questions only, with their traps and the reference notes; show it after teams have tuned on those questions, not before. Each request's input is the total the backend reported; its split into overhead, conversation and tool results is estimated from the text, with the small remainder counted as conversation.
+
+**Section 10, "Checking the answer" (spec section 6.10), draws recorded checks.** `content/verify-results.json` holds the outcome of ten checks on each of the Verification Challenge's six synthetic practice reports: the reference verifier's seven, a model review, and two deliberately blunt checks that flag every join and every count. Two steps build it:
+
+```bash
+cd prompt-lab && python -m promptlab.verify.demo /some/scratch/verify-demo.json     # needs the Prompt Lab's dependencies
+python3 harness-site/tools/import_verify.py --results /some/scratch/verify-demo.json  # standard library only
+python3 harness-site/tools/check.py
+```
+
+Re-run both after the engine, the synthetic pack or the reference checks change; a Prompt Lab test (`tests/test_verify_demo.py`) fails when the committed file has drifted, and prints these commands. The import refuses anything not recorded on the committed practice reports, and any held-back report. Things to know before showing it:
+
+- **It gives away the practice key and the reference verifier's ideas.** Show it after teams have built their own checks, not before.
+- **The model reviewer is a script that approves everything,** and the page says so in a banner. What a real model catches by reading is not measured here.
+- **The reference's six of six flatters it:** the same author wrote the faults and the checks. The page says "not a benchmark" beside the figures.
+- **The page works out each score in the browser** from the recorded outcomes. `check.py` and `node harness-site/tools/test_verify.mjs` confirm it matches the engine's own score.
 
 Two discrepancies in the course material, found while measuring, are worth knowing if a student compares numbers:
 

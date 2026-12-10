@@ -105,6 +105,24 @@ DISCOVERY_VARS = {"question", "expected", "right_dataset", "trap_dataset", "trap
                   "result_limit", "tokens_per_block", "answer", "max_requests", "requests", "input", "chars",
                   "removed", "listed", "queried", "why", "results_tokens", "largest_chars", "n", "total"}
 PLACEHOLDER_RE = re.compile(r"\{([a-z_.]+)\}")
+
+# "Checking the answer" (spec section 6.10): written by tools/import_verify.py, and the page's text for it.
+CONTENT_SCHEMAS["verify-results.json"] = {
+    "generated_by": str, "source": str, "created": str, "reviewer": dict, "pack": dict, "budget": dict,
+    "reports": list, "checks": list, "results": list, "verifiers": dict}
+CONTENT_SCHEMAS["verify.json"] = {
+    "id": str, "concept": str, "module_link": str, "source_note": str, "banner": str, "scope_note": str,
+    "faults": dict, "truth": dict, "report": dict, "checks": dict, "groups": dict, "verdict": dict, "results": dict,
+    "bars": dict, "summary": dict, "steps": list, "predict": dict, "sandbox": dict}
+VERIFY_SYNTHETIC = SITE_ROOT.parent / "prompt-lab" / "verify" / "synthetic"
+VERIFY_PLACEHOLDER_RE = re.compile(r"\{([a-z0-9_.-]+)\}")
+VERIFY_GROUPS = {"runs", "reads", "blunt"}
+VERIFY_SCORE = ("correct", "catches", "false_alarms", "queries_per_report", "model_tokens_per_report")
+# Every kind of change the sandbox can describe (compareKeys in assets/js/verify-model.js).
+VERIFY_COMPARE = {"caught", "alarmed", "lost", "cleared", "nothing-dearer", "nothing-cheaper", "nothing"}
+# Placeholders the page can fill (textVars and the local ones in assets/js/verify-model.js and verify.js).
+VERIFY_VARS = {"reports", "wrong", "right", "checks", "budget_queries", "id", "question", "value", "correct_value",
+               "datasets", "note", "evidence", "fault", "correct", "ids", "n", "total", "queries", "tokens"}
 DISCOVERY_CATALOGUE = SITE_ROOT.parent / "prompt-lab" / "discovery" / "synthetic" / "catalog.yaml"
 DISCOVERY_OUTCOMES = {"correct", "trap", "limit", "wrong"}
 DISCOVERY_PARTS = ("fixed", "conversation", "tool_results")
@@ -252,6 +270,10 @@ def check_content(report: Report) -> None:
             check_discovery_results(report, path, data)
         if path.name == "discovery.json" and isinstance(data, dict):
             check_discovery(report, path, data)
+        if path.name == "verify-results.json" and isinstance(data, dict):
+            check_verify_results(report, path, data)
+        if path.name == "verify.json" and isinstance(data, dict):
+            check_verify(report, path, data)
 
         # Content links are relative to the site root. The written course may
         # live outside the site, so a missing target is a warning, not an error.
@@ -558,6 +580,144 @@ def check_discovery(report: Report, path: pathlib.Path, data: dict) -> None:
             report.error(path, f"steps[{i}].state.receive names a tool call that was not recorded")
 
 
+def verify_score(data: dict, enabled: list) -> dict:
+    """A verifier's score from the recorded outcomes, worked out as the page does (assets/js/verify-model.js)."""
+    right = {r["id"]: r["right"] for r in data["reports"]}
+    correct = catches = alarms = queries = tokens = 0
+    for result in data["results"]:
+        mine = [c for c in result["checks"] if c["check"] in enabled]
+        flagged = any(c["finding"] for c in mine)
+        correct += flagged != right[result["id"]]
+        catches += flagged and not right[result["id"]]
+        alarms += flagged and right[result["id"]]
+        queries += sum(c["queries"] for c in mine)
+        tokens += sum(c["model_input_tokens"] for c in mine)
+    n = max(1, len(data["reports"]))
+    return {"correct": correct, "catches": catches, "false_alarms": alarms,
+            "queries_per_report": round(queries / n, 2), "model_tokens_per_report": round(tokens / n, 1)}
+
+
+def check_verify_results(report: Report, path: pathlib.Path, data: dict,
+                         synthetic: pathlib.Path = VERIFY_SYNTHETIC) -> None:
+    """The recorded checks behind "Checking the answer": practice reports of the synthetic pack only."""
+    practice, key, held_back = (synthetic / name for name in ("practice.yaml", "practice-key.yaml", "heldback.yaml"))
+    ids = [r.get("id") for r in data.get("reports", []) if isinstance(r, dict)]
+    if practice.is_file() and key.is_file() and held_back.is_file():
+        if (data.get("pack") or {}).get("sha256") != hashlib.sha256(practice.read_bytes() + key.read_bytes()).hexdigest():
+            report.error(path, "the checks were not recorded on the committed synthetic practice reports; "
+                         "re-record and re-import (see tools/import_verify.py)")
+        secret = set(re.findall(r"(?m)^- id: (\S+)\s*$", held_back.read_text(encoding="utf-8")))
+        for report_id in sorted(secret & set(ids)):
+            report.error(path, f"report '{report_id}' is a held-back report; held-back reports are never published")
+    else:
+        report.warn(path, "the synthetic pack is not next to the site, so its hash was not checked")
+    if (data.get("pack") or {}).get("synthetic") is not True:
+        report.error(path, "pack.synthetic must be true: only synthetic data may be published")
+    if (data.get("reviewer") or {}).get("kind") not in ("mock", "model"):
+        report.error(path, "reviewer.kind must be 'mock' or 'model'")
+
+    for item in data.get("reports", []):
+        check_keys(report, path, item, {"id": str, "question": str, "datasets": list, "sql": str, "writeup": str,
+                                        "right": bool, "note": str}, f"report {item.get('id') if isinstance(item, dict) else '?'}")
+        if isinstance(item, dict) and item.get("right") == (item.get("fault") is not None):
+            report.error(path, f"report {item.get('id')} must have a fault exactly when it is wrong")
+    checks = [c.get("id") for c in data.get("checks", []) if isinstance(c, dict)]
+    if len(set(checks)) != len(checks):
+        report.error(path, "check ids must be unique")
+    for check in data.get("checks", []):
+        if not isinstance(check, dict) or check.get("group") not in VERIFY_GROUPS:
+            report.error(path, f"check {check.get('id') if isinstance(check, dict) else '?'} needs a group from {sorted(VERIFY_GROUPS)}")
+    results = [r for r in data.get("results", []) if isinstance(r, dict)]
+    if [r.get("id") for r in results] != ids:
+        report.error(path, "results must have one entry per report, in the reports' order")
+        return
+    for result in results:
+        ran = [c.get("check") for c in result.get("checks", []) if isinstance(c, dict)]
+        if ran != checks:
+            report.error(path, f"{result.get('id')}: every check must appear exactly once, in order")
+            return
+        for outcome in result["checks"]:
+            check_keys(report, path, outcome, {"check": str, "queries": int, "model_input_tokens": int, "used": list},
+                       f"{result.get('id')} {outcome.get('check')}")
+            finding = outcome.get("finding")
+            if finding is not None and not (isinstance(finding, dict) and str(finding.get("kind", "")).strip()
+                                            and str(finding.get("evidence", "")).strip()):
+                report.error(path, f"{result.get('id')} {outcome.get('check')}: a finding needs a kind and evidence")
+            if isinstance(outcome.get("used"), list) and isinstance(outcome.get("queries"), int) \
+                    and len(outcome["used"]) != outcome["queries"]:
+                report.error(path, f"{result.get('id')} {outcome.get('check')}: {outcome['queries']} queries are counted "
+                             f"but {len(outcome['used'])} are listed")
+    # The engine's score for each named verifier must be what the page works out from the recorded outcomes.
+    for name, verifier in (data.get("verifiers") or {}).items():
+        if not isinstance(verifier, dict) or set(verifier.get("checks", [])) - set(checks):
+            report.error(path, f"verifier {name} names a check that was not recorded")
+            continue
+        worked = verify_score(data, verifier["checks"])
+        for key_name in VERIFY_SCORE:
+            if verifier.get(key_name) != worked[key_name]:
+                report.error(path, f"verifier {name}: the engine recorded {key_name} = {verifier.get(key_name)}, "
+                             f"but the recorded outcomes give {worked[key_name]}")
+
+
+def check_verify(report: Report, path: pathlib.Path, data: dict) -> None:
+    """The page's text for "Checking the answer" must cover everything the recorded results can show."""
+    sandbox = data.get("sandbox") if isinstance(data.get("sandbox"), dict) else {}
+    for name in VERIFY_COMPARE:
+        if not str((sandbox.get("compare") or {}).get(name, "")).strip():
+            report.error(path, f"sandbox.compare has no text for '{name}'")
+    for group, wanted in (("verdict", ("flag", "pass")), ("results", ("catch", "miss", "alarm", "pass")),
+                          ("truth", ("right", "wrong")), ("groups", sorted(VERIFY_GROUPS))):
+        for name in wanted:
+            if not str((data.get(group) or {}).get(name, "")).strip():
+                report.error(path, f"{group} has no text for '{name}'")
+    predict = data.get("predict") if isinstance(data.get("predict"), dict) else {}
+    if len(predict.get("choices") or []) < 2 or not str(predict.get("reveal", "")).strip():
+        report.error(path, "predict needs at least two choices and a reveal")
+
+    page = SITE_ROOT / "sections" / "verify.html"
+    if not page.is_file() or 'id="reviewer-banner"' not in page.read_text(encoding="utf-8"):
+        report.error(page, "the page needs its #reviewer-banner element, shown while the reviewer is scripted")
+    try:
+        results = json.loads((path.parent / "verify-results.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return  # reported when that file is checked
+    if (results.get("reviewer") or {}).get("kind") == "mock" and not str(data.get("banner", "")).strip():
+        report.error(path, "the recorded reviewer is scripted, so the page needs its 'banner' text")
+    checks = [c.get("id") for c in results.get("checks", []) if isinstance(c, dict)]
+    reports = {r.get("id"): r for r in results.get("reports", []) if isinstance(r, dict)}
+    verifiers = results.get("verifiers") or {}
+    for check in checks:
+        check_keys(report, path, (data.get("checks") or {}).get(check), {"title": str, "does": str, "pass": str, "flag": str},
+                   f"checks.{check}")
+    for item in reports.values():
+        if item.get("fault") and not str((data.get("faults") or {}).get(item["fault"], "")).strip():
+            report.error(path, f"faults has no text for '{item['fault']}'")
+    allowed = VERIFY_VARS | {f"{name}.{key}" for name in verifiers for key in VERIFY_SCORE}
+    for string in strings_in(data):
+        for name in VERIFY_PLACEHOLDER_RE.findall(string):
+            if name not in allowed:
+                report.error(path, f"unknown placeholder {{{name}}} in '{string[:60]}'")
+    for i, step in enumerate(data.get("steps", [])):
+        state = step.get("state") if isinstance(step, dict) else None
+        if not isinstance(state, dict) or state.get("report") not in reports:
+            report.error(path, f"steps[{i}] must name a recorded report")
+            continue
+        for check in state.get("rows", []):
+            if check not in checks:
+                report.error(path, f"steps[{i}] shows '{check}', which was not recorded")
+        if state.get("bars") and reports[state["report"]].get("fault") != "join-fan-out":
+            report.error(path, f"steps[{i}] draws the join bars for a report whose fault is not a join")
+    for row in (data.get("summary") or {}).get("rows", []):
+        if not isinstance(row, dict) or row.get("verifier") not in verifiers:
+            report.error(path, f"summary names a verifier that was not recorded: {row}")
+    for preset in sandbox.get("presets", []):
+        if not isinstance(preset, dict) or preset.get("verifier") not in verifiers:
+            report.error(path, f"sandbox.presets names a verifier that was not recorded: {preset}")
+    for check in sandbox.get("default", []):
+        if check not in checks:
+            report.error(path, f"sandbox.default names '{check}', which was not recorded")
+
+
 def check_quizzes(report: Report, path: pathlib.Path, data: dict) -> None:
     """Spec 6.6: 3 to 4 questions per section page, plus a review set drawn by id."""
     review = data.get("review")
@@ -623,6 +783,24 @@ INSIDE_EFFECTS = {"none", "launch", "packet", "drop-in", "refuse", "unfold", "co
                   "split", "sub-grow", "collapse", "unpack", "fly", "hook-fire", "toggle-off"}
 INSIDE_FOCUS = set(INSIDE_LENSES) | {"hook"}
 PLACEHOLDER_RE = re.compile(r"\{([a-z_.]+)\}")
+
+# "Checking the answer" (spec section 6.10): written by tools/import_verify.py, and the page's text for it.
+CONTENT_SCHEMAS["verify-results.json"] = {
+    "generated_by": str, "source": str, "created": str, "reviewer": dict, "pack": dict, "budget": dict,
+    "reports": list, "checks": list, "results": list, "verifiers": dict}
+CONTENT_SCHEMAS["verify.json"] = {
+    "id": str, "concept": str, "module_link": str, "source_note": str, "banner": str, "scope_note": str,
+    "faults": dict, "truth": dict, "report": dict, "checks": dict, "groups": dict, "verdict": dict, "results": dict,
+    "bars": dict, "summary": dict, "steps": list, "predict": dict, "sandbox": dict}
+VERIFY_SYNTHETIC = SITE_ROOT.parent / "prompt-lab" / "verify" / "synthetic"
+VERIFY_PLACEHOLDER_RE = re.compile(r"\{([a-z0-9_.-]+)\}")
+VERIFY_GROUPS = {"runs", "reads", "blunt"}
+VERIFY_SCORE = ("correct", "catches", "false_alarms", "queries_per_report", "model_tokens_per_report")
+# Every kind of change the sandbox can describe (compareKeys in assets/js/verify-model.js).
+VERIFY_COMPARE = {"caught", "alarmed", "lost", "cleared", "nothing-dearer", "nothing-cheaper", "nothing"}
+# Placeholders the page can fill (textVars and the local ones in assets/js/verify-model.js and verify.js).
+VERIFY_VARS = {"reports", "wrong", "right", "checks", "budget_queries", "id", "question", "value", "correct_value",
+               "datasets", "note", "evidence", "fault", "correct", "ids", "n", "total", "queries", "tokens"}
 
 
 def check_inside_extensions(report: Report, path: pathlib.Path, data: dict) -> None:
