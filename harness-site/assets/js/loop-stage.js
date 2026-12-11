@@ -67,7 +67,7 @@ const onCurve = (a, c, b, t) => ({
  * @param {ReturnType<import("./loop.js").buildSession>} session
  * @param {object[]} allItems  every item the session ever holds, in order
  */
-export function mountLoopStage(container, session, allItems) {
+export function mountLoopStage(container, session, allItems, { onFrame = () => {}, onArrive = () => {} } = {}) {
   let layoutName = null;
   let parts = null;
 
@@ -340,7 +340,8 @@ export function mountLoopStage(container, session, allItems) {
     const { items, W, L, anchors } = parts;
 
     // Ledger: everything added before event k is in place.
-    const settled = new Set((k ? events[k - 1].conversation : []).map((i) => i.id));
+    const settled = new Set(snap.conversation.map((i) => i.id));
+    if (step.added) settled.delete(step.added.id);
     for (const item of items) {
       if (settled.has(item.id)) { placeItem(item, item, true); continue; }
       if (item !== step.added) { hideItem(item); continue; }
@@ -443,11 +444,12 @@ export function mountLoopStage(container, session, allItems) {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
     const gap = target - shown;
-    if (Math.abs(gap) < 0.0005) { shown = target; render(shown); return; }
+    if (Math.abs(gap) < 0.0005) { shown = target; render(shown); onFrame(shown); onArrive(shown); return; }
     // Forward at a pace you can watch; faster only when far behind. Back is quick.
-    const speed = gap > 0 ? Math.max(0.7, gap * 1.0) : Math.max(2.5, -gap * 4);
+    const speed = gap > 0 ? (pace || Math.max(0.7, gap * 1.0)) : Math.max(2.5, -gap * 4);
     shown += Math.sign(gap) * Math.min(Math.abs(gap), speed * dt);
     render(shown);
+    onFrame(shown);
     if (visible) frame = requestAnimationFrame(tick);
   }
 
@@ -458,9 +460,12 @@ export function mountLoopStage(container, session, allItems) {
   }
 
   let motion = !prefersReducedMotion();
-  function setTarget(t) {
+  let pace = 0; // events per second while playing; 0 means "catch up"
+  function setTarget(t, { rate = 0 } = {}) {
     target = Math.min(END, Math.max(0, t));
-    if (!motion) { shown = target; render(shown); return; }
+    pace = rate;
+    if (!motion) { shown = target; render(shown); onFrame(shown); return; }
+    if (Math.abs(target - shown) < 0.0005) { onArrive(shown); return; }
     wake();
   }
   function allowMotion(on) { motion = on; }
@@ -468,6 +473,7 @@ export function mountLoopStage(container, session, allItems) {
   function snapTo(t) {
     target = shown = Math.min(END, Math.max(0, t));
     render(shown);
+    onFrame(shown);
   }
 
   function redraw() {
@@ -489,5 +495,5 @@ export function mountLoopStage(container, session, allItems) {
     visible = true;
   }
 
-  return { setTarget, snapTo, allowMotion, get t() { return shown; }, get moving() { return Math.abs(target - shown) > 0.001; } };
+  return { setTarget, snapTo, allowMotion, end: END, get t() { return shown; }, get moving() { return Math.abs(target - shown) > 0.001; } };
 }

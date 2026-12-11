@@ -22,7 +22,7 @@ Any internal static web server works too. The site has no build step, no depende
 | Site section | What students see | Pairs with |
 |---|---|---|
 | 1. Harness anatomy | The six harness parts around the model. "How it works" traces one request through them; "Example: fix a bug" replays a recorded edit, payload by payload. "Show model only" removes the harness. | Course README, sections 2 to 4 |
-| 2. The agent loop | A recorded session: every request re-sends the whole conversation, drawn first as a full-screen walkthrough (the harness keeps a growing list and a copy of all of it streams into the model on each request), then as a step-by-step sandbox. | Module 1, Build a harness |
+| 2. The agent loop | A recorded session: every request re-sends the whole conversation, drawn first as a full-screen walkthrough that plays by itself when it comes into view (the harness keeps a growing list and a copy of all of it streams into the model on each request), then as a step-by-step sandbox. | Module 1, Build a harness |
 | 3. The context window | Lab B replayed with compactions, Lab A's three runs compared, and a simulator for window size, overhead, and tool-result size. | Module 3, Context engineering |
 | 4. Token growth | Focused and broad sessions side by side: final context versus total input paid, plus prompt caching. | Module 7, Token observability |
 | 5. Choosing an extension | A decision flow, a comparison grid of seven mechanisms, and practice scenarios. | Module 5, Extensibility |

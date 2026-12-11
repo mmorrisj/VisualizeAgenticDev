@@ -1376,10 +1376,9 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 }
 
 .stage-pin {
-  position: sticky;
-  top: var(--header-h, 80px);
   height: calc(100vh - var(--header-h, 80px));
   height: calc(100svh - var(--header-h, 80px));
+  min-height: 560px;
   overflow: hidden;
 }
 
@@ -1433,10 +1432,9 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .stage .button:disabled { opacity: 0.35; }
 .stage-hint { font-size: 0.8rem; color: var(--muted); }
 
-/* The steps are spacers: they overlap the pinned stage and only add scroll. */
-.stage-steps { position: relative; margin-top: calc(-100vh + var(--header-h, 80px)); pointer-events: none; }
-.stage-spacer { height: 90vh; }
-.stage-spacer:last-child { height: 100vh; }
+.stage-seek { display: block; width: 100%; }
+.stage-seek input { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.stage-controls { width: 100%; }
 
 /* Scene -------------------------------------------------------------------- */
 .stage-svg text { fill: var(--text); font-family: var(--font-text); }

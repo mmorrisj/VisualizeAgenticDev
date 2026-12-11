@@ -16,7 +16,6 @@ import {
   ROLES, BLOCK, el, text, createScene, drawModel, drawArrow, drawBlocks,
   legendSwatch, animate,
 } from "./scene.js";
-import { createScrolly } from "./scrolly.js";
 import { mountLoopStage } from "./loop-stage.js";
 
 const fmt = (n) => n.toLocaleString("en-US");
@@ -380,120 +379,129 @@ async function main() {
   const roles = Object.keys(ROLES).filter((role) => used.has(role));
   document.querySelectorAll(".loop-legend").forEach((list) => renderLegend(list, roles, hasStale));
 
-  // Narrative: empty spacers drive the pinned stage; the caption sits in it.
-  const stepsBox = document.getElementById("narrative-steps");
+  // Walkthrough: the stage plays by itself when it comes into view.
   const caption = document.getElementById("narrative-caption");
-  stepsBox.replaceChildren();
-  for (let i = 0; i < content.steps.length; i += 1) {
-    const spacer = document.createElement("div");
-    spacer.className = "stage-spacer";
-    stepsBox.append(spacer);
-  }
+  const status = document.getElementById("narrative-status");
+  const play = document.getElementById("narrative-play");
+  const prev = document.getElementById("narrative-prev");
+  const next = document.getElementById("narrative-next");
+  const seek = document.getElementById("narrative-seek");
+  const motionNote = document.getElementById("narrative-motion");
+  const stageSection = document.querySelector(".stage");
 
   const allItems = [...content.fixed, ...content.session.map((event) => event.item).filter(Boolean)];
-  const stageBox = document.getElementById("narrative-scene");
-  const stage = mountLoopStage(stageBox, session, allItems);
-  const spacers = [...stepsBox.children];
   // Each narrative step rests where its session event has fully happened.
   const anchors = content.steps.map((step) => step.state.session_step + 1);
+  const lastStep = anchors.length - 1;
+  const PACE = 0.62; // session events per second while playing
+
+  let step = 0;
+  let playing = false;
+  let userPaused = false;   // the reader pressed Pause; do not auto-resume
+  let inView = false;
+  let dwell = 0;
+  let seeking = false;
+
   // The system's reduced-motion setting is honoured unless the reader turns
-  // motion on for this walkthrough. The note makes the setting visible, so a
-  // still stage is never a mystery.
+  // motion on here. The note makes the setting visible.
   let motionOn = false;
-  const systemReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const reduced = () => systemReduced() && !motionOn;
-  const motionNote = document.getElementById("narrative-motion");
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches && !motionOn;
+
+  const stage = mountLoopStage(document.getElementById("narrative-scene"), session, allItems, {
+    onFrame: (t) => { if (!seeking) seek.value = String(t); },
+    onArrive: () => {
+      if (!playing) return;
+      // Hold long enough to read the caption, then move on; loop at the end.
+      const words = content.steps[step].text.split(/\s+/).length;
+      window.clearTimeout(dwell);
+      dwell = window.setTimeout(() => {
+        if (!playing) return;
+        if (step === lastStep) { stage.snapTo(0); show(0); } else show(step + 1);
+        stage.setTarget(anchors[step], { rate: PACE });
+      }, step === lastStep ? 4500 : Math.max(1400, words * 170));
+    },
+  });
+  seek.max = String(stage.end);
+
+  /** Show step i's caption and controls. Moving the stage is the caller's job. */
+  function show(i) {
+    const changed = i !== step || !caption.textContent;
+    step = i;
+    status.textContent = `Step ${i + 1} of ${anchors.length}`;
+    prev.disabled = i === 0;
+    next.disabled = i === lastStep;
+    if (!changed) return;
+    caption.textContent = content.steps[i].text;
+    caption.classList.remove("is-fresh");
+    void caption.offsetWidth; // restart the fade for the new text
+    caption.classList.add("is-fresh");
+  }
+
+  function setPlaying(on) {
+    playing = on;
+    window.clearTimeout(dwell);
+    play.textContent = on ? "Pause" : (stage.t >= stage.end - 0.001 ? "Replay" : "Play");
+    play.setAttribute("aria-pressed", String(on));
+    if (!on) { stage.setTarget(stage.t); return; }
+    if (stage.t >= anchors[lastStep] - 0.001) { stage.snapTo(0); show(0); }
+    // Head for the first step that is still ahead.
+    const ahead = anchors.findIndex((a) => a > stage.t + 0.001);
+    show(ahead < 0 ? lastStep : ahead);
+    stage.setTarget(anchors[step], { rate: PACE });
+  }
+
+  function jump(i) {
+    userPaused = true;
+    setPlaying(false);
+    show(i);
+    stage.setTarget(anchors[i]);
+    play.textContent = "Play";
+  }
+
+  play.addEventListener("click", () => {
+    if (reduced()) { if (step < lastStep) jump(step + 1); return; }
+    userPaused = playing;
+    setPlaying(!playing);
+  });
+  prev.addEventListener("click", () => jump(step - 1));
+  next.addEventListener("click", () => jump(step + 1));
+
+  // The bar scrubs the whole session by hand.
+  seek.addEventListener("input", () => {
+    seeking = true;
+    userPaused = true;
+    if (playing) setPlaying(false);
+    const t = Number(seek.value);
+    stage.snapTo(t);
+    const at = anchors.findIndex((a) => a >= t - 0.001);
+    show(at < 0 ? lastStep : at);
+    play.textContent = "Play";
+  });
+  seek.addEventListener("change", () => { seeking = false; });
+
   const syncMotion = () => {
     motionNote.hidden = !reduced();
     stage.allowMotion(!reduced());
   };
-  motionNote.querySelector("button").addEventListener("click", () => { motionOn = true; syncMotion(); follow(); });
+  motionNote.querySelector("button").addEventListener("click", () => {
+    motionOn = true;
+    syncMotion();
+    userPaused = false;
+    setPlaying(true);
+  });
 
-  /*
-    Scroll position to stage time: a straight line between steps, so every
-    bit of scrolling moves the picture and there is no dead stretch.
-  */
-  function timeFromScroll() {
-    const mid = window.innerHeight / 2;
-    const centers = spacers.map((node) => { const r = node.getBoundingClientRect(); return r.top + r.height / 2; });
-    if (mid <= centers[0]) return anchors[0];
-    for (let i = 0; i < centers.length - 1; i += 1) {
-      if (mid >= centers[i + 1]) continue;
-      // A sliver at each end counts as the step itself, so a scroll that
-      // stops a pixel off still rests exactly on the step's state.
-      const raw = (mid - centers[i]) / (centers[i + 1] - centers[i]);
-      const f = Math.min(1, Math.max(0, (raw - 0.03) / 0.94));
-      return anchors[i] + (anchors[i + 1] - anchors[i]) * f;
-    }
-    return anchors[anchors.length - 1];
-  }
-
-  let activeStep = 0;
+  stage.snapTo(reduced() ? anchors[0] : 0);
+  show(0);
   syncMotion();
-  const follow = () => { if (!reduced()) stage.setTarget(timeFromScroll()); };
-  window.addEventListener("scroll", follow, { passive: true });
-  window.addEventListener("resize", follow);
 
-  const scrolly = createScrolly({
-    steps: spacers,
-    prev: document.getElementById("narrative-prev"),
-    next: document.getElementById("narrative-next"),
-    status: document.getElementById("narrative-status"),
-    onStep: (i) => {
-      activeStep = i;
-      caption.textContent = content.steps[i].text;
-      caption.classList.remove("is-fresh");
-      void caption.offsetWidth; // restart the fade for the new text
-      caption.classList.add("is-fresh");
-      // With reduced motion the stage shows each step's state, with no movement.
-      if (reduced()) stage.snapTo(anchors[i]);
-    },
-  });
-  follow();
-
-  // Play: scroll the walkthrough at a steady pace. Any input of yours stops it.
-  const play = document.getElementById("narrative-play");
-  let playing = 0;
-  const stopPlay = () => {
-    if (!playing) return;
-    cancelAnimationFrame(playing);
-    playing = 0;
-    play.textContent = "Play";
-    play.setAttribute("aria-pressed", "false");
-  };
-  play.addEventListener("click", () => {
-    if (playing) { stopPlay(); return; }
-    if (reduced()) { scrolly.goTo(Math.min(activeStep + 1, spacers.length - 1)); return; }
-    const end = () => { const r = spacers[spacers.length - 1].getBoundingClientRect(); return r.top + r.height / 2 - window.innerHeight / 2; };
-    if (end() <= 2) {
-      const r = spacers[0].getBoundingClientRect();
-      window.scrollBy({ top: r.top + r.height / 2 - window.innerHeight / 2, behavior: "instant" });
-      stage.snapTo(0);
-      follow();
-    } else if (activeStep === 0) {
-      spacers[0].scrollIntoView({ block: "center", behavior: "instant" });
-    }
-    play.textContent = "Pause";
-    play.setAttribute("aria-pressed", "true");
-    let last = performance.now();
-    let carry = 0;
-    const pace = () => spacers[0].offsetHeight / 6; // px per second: about six seconds a step
-    const step = (now) => {
-      // Wait for the stage to catch up, so nothing is skipped.
-      carry += stage.moving && stage.t < timeFromScroll() - 0.6 ? 0 : (pace() * (now - last)) / 1000;
-      last = now;
-      const left = end();
-      const move = Math.min(Math.floor(carry), Math.max(0, Math.ceil(left)));
-      if (move > 0) { carry -= move; window.scrollBy({ top: move, behavior: "instant" }); }
-      if (left <= 1) { stopPlay(); return; }
-      playing = requestAnimationFrame(step);
-    };
-    playing = requestAnimationFrame(step);
-  });
-  for (const type of ["wheel", "touchstart", "keydown"]) {
-    window.addEventListener(type, (event) => { if (event.target !== play) stopPlay(); }, { passive: true });
+  // Start when most of the stage is on screen; stop when it leaves.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= 0.55;
+      if (inView && !playing && !userPaused && !reduced()) setPlaying(true);
+      if (!inView && playing) setPlaying(false);
+    }, { threshold: [0, 0.55, 1] }).observe(stageSection);
   }
-  for (const id of ["narrative-prev", "narrative-next"]) document.getElementById(id).addEventListener("click", stopPlay);
 
   // The stage pins just under the site header, whatever height that wraps to.
   const header = document.querySelector(".site-header");
