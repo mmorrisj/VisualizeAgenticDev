@@ -1473,23 +1473,22 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .stage-harness.is-active .stage-harness-frame { stroke-opacity: 1; }
 .stage-ledger-track { fill: rgba(255, 255, 255, 0.04); }
 
-.stage-item { opacity: 0; transition: opacity 320ms ease; }
+.stage-item { opacity: 0; }
 .stage-item.is-present { opacity: 1; }
 .stage-svg .stage-item-label { fill: #0c0d11; font-weight: 600; }
 
 .stage-model-box { fill: #17182a; stroke: var(--accent-2); stroke-width: 2.5; }
-.stage-model-core { fill: var(--accent-2); opacity: 0.16; transition: opacity 400ms; }
-.stage-model-glow { fill: var(--accent-2); opacity: 0.08; filter: blur(22px); transition: opacity 400ms; }
-.stage-model.is-active .stage-model-core { opacity: 0.38; }
-.stage-model.is-active .stage-model-glow { opacity: 0.34; }
+.stage-model-core { fill: var(--accent-2); opacity: 0.16; }
+.stage-model-glow { fill: var(--accent-2); opacity: 0.08; filter: blur(22px); }
 
 .stage-baseline { stroke: #4a4d59; stroke-width: 1; }
-.stage-bar { opacity: 0.16; transition: opacity 400ms; }
-.stage-bar.is-present { opacity: 1; }
-.stage-bar-rect { fill: #6d7080; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0.04); transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1), fill 300ms; }
-.stage-bar.is-present .stage-bar-rect { transform: scaleY(1); }
-.stage-bar.is-latest .stage-bar-rect { fill: var(--accent-2); }
-
+/* Bars and dots are positioned every frame by loop-stage.js. */
+.stage-bar-rect { fill: #6d7080; transform-box: fill-box; transform-origin: 50% 100%; }
+.stage-bar-rect.is-latest { fill: var(--accent-2); }
+.stage-dot { filter: drop-shadow(0 0 4px currentColor); }
+.stage-item.is-flying text { opacity: 0; }
+.stage-item.is-flying .stage-item-bar { filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.45)); }
+.stage-item text { transition: opacity 260ms; }
 .stage-flyer { transform-box: fill-box; transform-origin: 0 0; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35)); }
 
 @media (max-width: 760px) {
@@ -1501,7 +1500,7 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 
 @media (prefers-reduced-motion: reduce) {
   .stage-wire, .stage-caption-text.is-fresh { animation: none; }
-  .stage-item, .stage-bar, .stage-bar-rect { transition: none; }
+  .stage-item text { transition: none; }
 }
 
 /* Phones: eleven section links would wrap into a header taller than the
