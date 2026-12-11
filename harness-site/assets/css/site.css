@@ -1194,3 +1194,9 @@ kbd {
 .pager { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border); }
 .pager a { font-weight: 600; }
 .pager .pager-next { margin-left: auto; text-align: right; }
+
+/* A short glossary before a chart: term left, plain explanation right. */
+.explain { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 20px; margin: 12px 0; max-width: 100ch; }
+.explain dt { font-weight: 650; }
+.explain dd { margin: 0; }
+@media (max-width: 640px) { .explain { grid-template-columns: 1fr; gap: 2px; } .explain dd { margin-bottom: 8px; } }

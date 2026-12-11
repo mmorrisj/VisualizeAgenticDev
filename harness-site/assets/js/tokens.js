@@ -333,6 +333,14 @@ async function main() {
     content.compare.finding.replace(/\{(\w+)\}/g, (whole, key) => (key in values ? values[key] : whole));
   document.getElementById("compare-compaction").textContent = content.compare.compaction_note;
   document.getElementById("cache-finding").textContent = content.caching.finding;
+  // What caching is, before the chart that shows its effect.
+  document.getElementById("cache-explain").replaceChildren(...content.caching.explain.flatMap((item) => {
+    const term = document.createElement("dt");
+    term.textContent = item.term;
+    const copy = document.createElement("dd");
+    copy.textContent = item.text;
+    return [term, copy];
+  }));
   createCompare(content.compare);
   createCaching(content.caching);
 }
