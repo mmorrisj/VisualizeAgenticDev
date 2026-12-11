@@ -17,6 +17,7 @@ import {
   legendSwatch, animate,
 } from "./scene.js";
 import { createScrolly } from "./scrolly.js";
+import { mountLoopStage } from "./loop-stage.js";
 
 const fmt = (n) => n.toLocaleString("en-US");
 const sum = (items) => items.reduce((total, item) => total + item.tokens, 0);
@@ -379,22 +380,19 @@ async function main() {
   const roles = Object.keys(ROLES).filter((role) => used.has(role));
   document.querySelectorAll(".loop-legend").forEach((list) => renderLegend(list, roles, hasStale));
 
-  // Narrative ------------------------------------------------------------
+  // Narrative: empty spacers drive the pinned stage; the caption sits in it.
   const stepsBox = document.getElementById("narrative-steps");
+  const caption = document.getElementById("narrative-caption");
   stepsBox.replaceChildren();
-  for (const step of content.steps) {
-    const wrap = document.createElement("div");
-    wrap.className = "step";
-    const card = document.createElement("div");
-    card.className = "step-card";
-    const p = document.createElement("p");
-    p.textContent = step.text;
-    card.append(p);
-    wrap.append(card);
-    stepsBox.append(wrap);
+  for (let i = 0; i < content.steps.length; i += 1) {
+    const spacer = document.createElement("div");
+    spacer.className = "stage-spacer";
+    stepsBox.append(spacer);
   }
 
-  const narrative = mountLoopScene(document.getElementById("narrative-scene"), session, perBlock);
+  const allItems = [...content.fixed, ...content.session.map((event) => event.item).filter(Boolean)];
+  const stageBox = document.getElementById("narrative-scene");
+  const narrative = mountLoopStage(stageBox, session, allItems);
   let lastNarrative = -1;
   createScrolly({
     steps: [...stepsBox.children],
@@ -403,12 +401,23 @@ async function main() {
     status: document.getElementById("narrative-status"),
     onStep: (i) => {
       const target = content.steps[i].state.session_step;
-      // Animate only when the narrative moves forward to the very next event.
-      const from = lastNarrative >= 0 ? content.steps[lastNarrative].state.session_step : null;
-      narrative.show(target, { animateFrom: i === lastNarrative + 1 && from === target - 1 ? from : null });
+      // Moving forward one narrative step plays every event in between.
+      const from = i === lastNarrative + 1 && lastNarrative >= 0
+        ? content.steps[lastNarrative].state.session_step : null;
+      narrative.show(target, { animateFrom: from });
+      caption.textContent = content.steps[i].text;
+      caption.classList.remove("is-fresh");
+      void caption.offsetWidth; // restart the fade for the new text
+      caption.classList.add("is-fresh");
       lastNarrative = i;
     },
   });
+
+  // The stage pins just under the site header, whatever height that wraps to.
+  const header = document.querySelector(".site-header");
+  const setHeader = () => document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
+  setHeader();
+  if ("ResizeObserver" in window) new ResizeObserver(setHeader).observe(header);
 
   // Predict --------------------------------------------------------------
   initPredict(content.predict, session);

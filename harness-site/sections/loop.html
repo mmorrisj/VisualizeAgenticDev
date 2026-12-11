@@ -37,21 +37,30 @@
     <p class="concept" data-content="concept"></p>
     <p class="note" data-content="block-scale"></p>
 
-    <!-- Guided narrative: the scene stays pinned while the steps scroll. -->
-    <section class="section-block" aria-labelledby="narrative-heading">
+    <!-- Walkthrough: a full-width stage stays pinned while the page scrolls. -->
+    <section class="stage" aria-labelledby="narrative-heading">
       <h2 id="narrative-heading" class="visually-hidden">Walkthrough</h2>
-      <div class="scrolly">
-        <div class="scrolly-visual">
-          <div id="narrative-scene"></div>
-          <ul class="legend loop-legend"></ul>
-          <div class="stepper">
-            <button type="button" class="button" id="narrative-prev">Back</button>
-            <button type="button" class="button button-primary" id="narrative-next">Next</button>
-            <span class="stepper-status" id="narrative-status" aria-live="polite"></span>
+      <div class="stage-pin">
+        <div class="stage-inner">
+          <div class="stage-scene" id="narrative-scene"></div>
+          <div class="stage-foot">
+            <div class="stage-text">
+              <p class="stage-step" id="narrative-status"></p>
+              <p class="stage-caption-text" id="narrative-caption" aria-live="polite"></p>
+            </div>
+            <div class="stage-controls">
+              <ul class="legend loop-legend"></ul>
+              <div class="stepper">
+                <button type="button" class="button" id="narrative-prev">Back</button>
+                <button type="button" class="button button-primary" id="narrative-next">Next</button>
+                <span class="stage-hint">or keep scrolling</span>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="scrolly-steps" id="narrative-steps"></div>
       </div>
+      <!-- One spacer per step: scrolling through them advances the stage. -->
+      <div class="stage-steps" id="narrative-steps" aria-hidden="true"></div>
     </section>
 
     <!-- Predict, then reveal. Unscored. -->
