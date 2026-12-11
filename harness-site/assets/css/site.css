@@ -1479,15 +1479,17 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 
 .stage-model-box { fill: #17182a; stroke: var(--accent-2); stroke-width: 2.5; }
 .stage-model-core { fill: var(--accent-2); opacity: 0.16; }
-.stage-model-glow { fill: var(--accent-2); opacity: 0.08; filter: blur(22px); }
+.stage-model-glow { opacity: 0.08; }
+.stage-glow-stop { stop-color: var(--accent-2); }
 
 .stage-baseline { stroke: #4a4d59; stroke-width: 1; }
 /* Bars and dots are positioned every frame by loop-stage.js. */
 .stage-bar-rect { fill: #6d7080; transform-box: fill-box; transform-origin: 50% 100%; }
 .stage-bar-rect.is-latest { fill: var(--accent-2); }
-.stage-dot { filter: drop-shadow(0 0 4px currentColor); }
+/* No filters on anything that moves: they are slow on real graphics cards. */
+.stage-dot { stroke: rgba(255, 255, 255, 0.55); stroke-width: 0.8; }
 .stage-item.is-flying text { opacity: 0; }
-.stage-item.is-flying .stage-item-bar { filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.45)); }
+.stage-item.is-flying .stage-item-bar { stroke: rgba(255, 255, 255, 0.8); stroke-width: 1.5; }
 .stage-item text { transition: opacity 260ms; }
 .stage-flyer { transform-box: fill-box; transform-origin: 0 0; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35)); }
 
@@ -1529,3 +1531,11 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 @media (max-width: 760px) {
   .sandbox, .scrolly { grid-template-columns: minmax(0, 1fr); }
 }
+
+.stage-motion { margin: 10px 0 0; font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.stage-motion[hidden] { display: none; }
+.stage-motion .button { padding: 4px 12px; font-size: 0.8rem; }
+/* The model breathes, so the stage is never fully still. */
+.stage-model-box { animation: stage-breathe 3.2s ease-in-out infinite; }
+@keyframes stage-breathe { 50% { stroke-width: 4.5; stroke-opacity: 0.75; } }
+@media (prefers-reduced-motion: reduce) { .stage-model-box { animation: none; } }

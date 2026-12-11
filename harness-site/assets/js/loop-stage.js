@@ -180,7 +180,12 @@ export function mountLoopStage(container, session, allItems) {
 
     // The model: sealed, bright, and empty between requests.
     const model = el("g", { class: "stage-node stage-model" }, svg);
-    el("rect", { class: "stage-model-glow", x: M.cx - M.s / 2 - 16, y: M.cy - M.s / 2 - 16, width: M.s + 32, height: M.s + 32, rx: 40 }, model);
+    // A gradient, not a blur filter: it costs nothing to repaint each frame.
+    const glowId = `${svg.dataset.hatch}-glow`;
+    const grad = el("radialGradient", { id: glowId }, svg.querySelector("defs"));
+    el("stop", { offset: "45%", class: "stage-glow-stop", "stop-opacity": 1 }, grad);
+    el("stop", { offset: "100%", class: "stage-glow-stop", "stop-opacity": 0 }, grad);
+    el("circle", { class: "stage-model-glow", cx: M.cx, cy: M.cy, r: M.s * 0.95, fill: `url(#${glowId})` }, model);
     el("rect", { class: "stage-model-box", x: M.cx - M.s / 2, y: M.cy - M.s / 2, width: M.s, height: M.s, rx: 28 }, model);
     el("rect", { class: "stage-model-core", x: M.cx - M.s / 2 + 14, y: M.cy - M.s / 2 + 14, width: M.s - 28, height: M.s - 28, rx: 18 }, model);
     text(model, M.cx, M.cy + 2, "Model", { "text-anchor": "middle", class: "stage-model-label", style: `font-size:${M.s * 0.2}px` });
@@ -452,11 +457,13 @@ export function mountLoopStage(container, session, allItems) {
     frame = requestAnimationFrame(tick);
   }
 
+  let motion = !prefersReducedMotion();
   function setTarget(t) {
     target = Math.min(END, Math.max(0, t));
-    if (prefersReducedMotion()) { shown = target; render(shown); return; }
+    if (!motion) { shown = target; render(shown); return; }
     wake();
   }
+  function allowMotion(on) { motion = on; }
 
   function snapTo(t) {
     target = shown = Math.min(END, Math.max(0, t));
@@ -482,5 +489,5 @@ export function mountLoopStage(container, session, allItems) {
     visible = true;
   }
 
-  return { setTarget, snapTo, get t() { return shown; }, get moving() { return Math.abs(target - shown) > 0.001; } };
+  return { setTarget, snapTo, allowMotion, get t() { return shown; }, get moving() { return Math.abs(target - shown) > 0.001; } };
 }
