@@ -244,6 +244,16 @@ function createCompare(compare) {
   });
 
   render();
+
+  // Play the build once, the first time the chart comes into view.
+  if (!prefersReducedMotion() && "IntersectionObserver" in window) {
+    const watcher = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      watcher.disconnect();
+      if (!timer) playButton.click();
+    }, { threshold: 0.6 });
+    watcher.observe(box);
+  }
 }
 
 /* 2. Caching ------------------------------------------------------------------------ */
@@ -332,6 +342,30 @@ async function main() {
   document.getElementById("compare-finding").textContent =
     content.compare.finding.replace(/\{(\w+)\}/g, (whole, key) => (key in values ? values[key] : whole));
   document.getElementById("compare-compaction").textContent = content.compare.compaction_note;
+
+  // The comparison in three large figures, above the chart that shows it.
+  const figures = [
+    [`${focused.count}<small>to</small>${broad.count}`, "requests to the model, focused question against broad task", false],
+    [`${values.final}<small>times</small>`, "the final context of the focused question", false],
+    [`${values.total}<small>times</small>`, "the total input sent, which is what is paid for", true],
+  ];
+  document.getElementById("compare-stats").replaceChildren(...figures.map(([number, label, key]) => {
+    const box = document.createElement("div");
+    box.className = key ? "stat is-key" : "stat";
+    const big = document.createElement("span");
+    big.className = "stat-number";
+    for (const [i, part] of number.split(/<small>|<\/small>/).entries()) {
+      if (!part) continue;
+      const piece = document.createElement(i % 2 ? "small" : "span");
+      piece.textContent = part;
+      big.append(piece);
+    }
+    const caption = document.createElement("span");
+    caption.className = "stat-label";
+    caption.textContent = label;
+    box.append(big, caption);
+    return box;
+  }));
   document.getElementById("cache-finding").textContent = content.caching.finding;
   // What caching is, before the chart that shows its effect.
   document.getElementById("cache-explain").replaceChildren(...content.caching.explain.flatMap((item) => {

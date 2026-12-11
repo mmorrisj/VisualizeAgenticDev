@@ -147,6 +147,7 @@ Links to the written course (`module_link`, `written_course_link`) are relative 
 index.html             landing page
 sections/              one page per section, plus _style.html (design language)
 assets/css/site.css    design tokens and layout
+assets/fonts/          bundled fonts and their licences (no network needed)
 assets/js/common.js    theme, content loading, progress
 assets/js/scene.js     the shared visual world and token-block primitives
 assets/js/scrolly.js   links narrative scroll steps to scene states

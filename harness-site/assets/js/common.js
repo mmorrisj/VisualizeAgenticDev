@@ -148,6 +148,27 @@ export function initPage() {
     if (link.href === here.href) link.setAttribute("aria-current", "page");
   }
   addPager(links, links.findIndex((link) => link.href === here.href));
+  revealOnScroll();
+}
+
+/**
+ * Sections below the first screen rise into place when first scrolled to.
+ * Skipped with reduced motion, and anything already on screen is left alone.
+ */
+function revealOnScroll() {
+  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("is-shown");
+      observer.unobserve(entry.target);
+    }
+  }, { rootMargin: "0px 0px -8% 0px" });
+  for (const block of document.querySelectorAll("main > section, main > .section-block")) {
+    if (block.getBoundingClientRect().top < window.innerHeight) continue;
+    block.classList.add("reveal");
+    observer.observe(block);
+  }
 }
 
 /** Section pages end with links to the sections before and after, in nav order. */

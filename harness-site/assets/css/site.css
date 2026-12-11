@@ -15,17 +15,43 @@
   identically in every section, so a tool result always looks the same.
 */
 
+/* 0. Fonts ---------------------------------------------------------------
+   Three open-licence variable fonts, shipped in assets/fonts so the site
+   needs no network. Licences sit beside the files. */
+
+@font-face {
+  font-family: "Fraunces";
+  src: url("../fonts/fraunces-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* 1. Design tokens ------------------------------------------------------ */
 
 :root {
   color-scheme: light;
 
-  --bg: #f5f3ee;
+  --bg: #faf7f1;         /* paper */
   --surface: #ffffff;
-  --surface-2: #ece9e1;
-  --text: #1c1e23;
-  --muted: #565c69;
-  --border: #d6d1c4;
+  --surface-2: #f0ece3;
+  --text: #17181c;       /* ink */
+  --muted: #5a5f6b;
+  --border: #ddd7ca;     /* hairline rules */
 
   --accent: #0f766e;     /* the harness */
   --accent-2: #4f46e5;   /* the model */
@@ -45,12 +71,13 @@
   --role-skill: #0f766e;
   --role-subagent: #9333ea;
 
-  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-text: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 
   --radius: 10px;
   --radius-sm: 6px;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.06);
+  --shadow: 0 1px 2px rgb(40 30 10 / 0.04), 0 8px 28px rgb(40 30 10 / 0.06);
   /* Desktop only: wide content, generous gutters. */
   --gutter: 32px;
   --max-width: 1560px;
@@ -1200,3 +1227,117 @@ kbd {
 .explain dt { font-weight: 650; }
 .explain dd { margin: 0; }
 @media (max-width: 640px) { .explain { grid-template-columns: 1fr; gap: 2px; } .explain dd { margin-bottom: 8px; } }
+
+/* 8. Editorial layer ------------------------------------------------------
+   The site's look: a serif display face for titles and standfirsts, hairline
+   rules in place of boxes, large numerals. It restyles what is above and
+   adds no new structure, so every page keeps working without it. */
+
+body { font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, .concept, .lede, .flow-principle, .module-detail h3 { font-family: var(--font-display); font-optical-sizing: auto; }
+h1 { font-weight: 540; letter-spacing: -0.022em; line-height: 1.04; }
+h2 { font-weight: 540; letter-spacing: -0.014em; font-size: clamp(1.5rem, 2.4vw, 2.05rem); line-height: 1.15; }
+h3 { letter-spacing: -0.005em; }
+.mono, code, kbd, .stepper-status { font-variant-ligatures: none; }
+.readouts dd, .stat-number { font-variant-numeric: tabular-nums; }
+
+/* Header: a quiet masthead rule. */
+.site-name { font-family: var(--font-display); font-weight: 600; font-size: 1.08rem; letter-spacing: -0.01em; }
+.site-nav a { font-size: 0.86rem; border-radius: 0; padding: 4px 8px; border-bottom: 2px solid transparent; }
+.site-nav a:hover { background: none; border-bottom-color: var(--border); }
+.site-nav a[aria-current="page"] { background: none; border-bottom-color: var(--accent); }
+
+/* Section pages: kicker, title, standfirst. */
+.page > .badge:first-child {
+  border: 0; background: none; padding: 0; border-radius: 0;
+  font: 600 0.74rem var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+  display: inline-flex; align-items: center; gap: 12px; margin: 20px 0 14px;
+}
+.page > .badge:first-child::before { content: ""; width: 36px; height: 2px; background: var(--accent); }
+.page:not(.landing) > h1 { font-size: clamp(2.6rem, 5vw, 4.4rem); margin-bottom: 0.35em; }
+.concept {
+  border-left: 0; padding-left: 0; font-weight: 380; line-height: 1.38; color: var(--text);
+  font-size: clamp(1.3rem, 2.1vw, 1.72rem); max-width: 36em; margin: 0 0 28px;
+}
+.page:not(.landing) > section.section-block:not(.panel) { border-top: 1px solid var(--border); padding-top: 30px; margin: 56px 0; }
+.page:not(.landing) > section.section-block:not(.panel) > h2 + .note { font-size: 0.98rem; max-width: 80ch; }
+
+/* Surfaces: hairlines and paper, not cards. */
+.panel, .visual-frame, .scrolly-visual, .step-card { border-radius: 8px; }
+.scrolly-visual { box-shadow: var(--shadow); }
+.button { border-radius: 999px; padding: 8px 16px; font-size: 0.9rem; }
+.button-primary { background: var(--text); border-color: var(--text); color: var(--bg); }
+.button-primary:hover { filter: none; background: var(--accent); border-color: var(--accent); }
+.badge { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; background: none; }
+kbd { font-family: var(--font-mono); }
+
+/* Findings and takeaways: set like a pull-out, with large numerals. */
+.finding { border: 0; border-left: 3px solid var(--accent); border-radius: 0; background: none; padding: 4px 0 4px 22px; }
+p.finding, .finding > p:first-child { font-size: 1.08rem; max-width: 78ch; }
+.finding strong:first-child { font: 600 0.74rem var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 6px; }
+section.finding { border-left: 0; border-top: 2px solid var(--text); padding: 26px 0 0; }
+section.finding ol { list-style: none; padding: 0; margin: 14px 0 0; counter-reset: takeaway; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 44px; }
+section.finding li { counter-increment: takeaway; padding-top: 14px; border-top: 1px solid var(--border); max-width: 46ch; }
+section.finding li + li { margin-top: 0; }
+section.finding li::before { content: counter(takeaway); display: block; font: 500 2.7rem/1 var(--font-display); color: var(--accent); margin-bottom: 10px; }
+.pager a { font-family: var(--font-display); font-size: 1.2rem; font-weight: 520; text-decoration: none; color: var(--text); }
+.pager a:hover { color: var(--accent); }
+
+/* Landing: masthead, then a table of contents. */
+.landing .hero { padding: 56px 0 72px; align-items: start; }
+.landing h1 { font-size: clamp(4rem, 7.4vw, 7.6rem); font-weight: 480; letter-spacing: -0.04em; line-height: 0.94; max-width: 8ch; margin-bottom: 30px; }
+.landing .lede { font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.45; color: var(--text); font-weight: 380; max-width: 30em; }
+.hero-note { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.04em; }
+.hero-lab { border-radius: 10px; box-shadow: var(--shadow); }
+.landing > .section-block > h2 { font-size: clamp(2rem, 3.2vw, 2.9rem); }
+.landing .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 64px; margin-top: 26px; }
+.landing .card-grid > li:last-child { grid-column: auto; }
+.landing .card, .landing .card-grid > li:last-child .card {
+  display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); column-gap: 8px; align-content: start;
+  background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 24px 0 26px; min-height: 0; overflow: visible;
+}
+.landing .card::before { content: none; }
+.landing .card:hover { transform: none; border-top-color: var(--text); }
+.landing .card > * { grid-column: 2; }
+.landing .card .card-meta {
+  grid-column: 1; grid-row: 1 / span 3; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 10px; margin: 0;
+  font: 420 3rem/0.95 var(--font-display); letter-spacing: -0.03em; color: var(--accent); font-variant-numeric: lining-nums;
+}
+.landing .card .card-done { font: 600 0.68rem var(--font-text); letter-spacing: 0; }
+.landing .card h3 { font: 540 1.55rem/1.15 var(--font-display); letter-spacing: -0.015em; margin: 2px 0 8px; }
+.landing .card h3 a::after { border-radius: 0; }
+.landing .card:hover h3 a { color: var(--accent); }
+.landing .card p { font-size: 0.98rem; max-width: 48ch; }
+.card-activity { margin-top: 12px; font: 600 0.7rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.card-activity::after { content: "  \2192"; }
+@media (max-width: 1350px) {
+  .landing .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+  .landing .card-grid > li:last-child { grid-column: auto; }
+}
+@media (max-width: 760px) { .landing .card-grid { grid-template-columns: 1fr; } }
+
+/* A row of large numbers above a chart: the comparison in three figures. */
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 48px; margin: 26px 0 30px; max-width: 1100px; }
+.stat { border-top: 2px solid var(--text); padding-top: 14px; }
+.stat-number { display: block; font: 440 clamp(3rem, 5.4vw, 4.8rem)/1 var(--font-display); letter-spacing: -0.035em; }
+.stat-number small { font-size: 0.42em; letter-spacing: 0; color: var(--muted); margin: 0 0.18em; font-weight: 400; }
+.stat.is-key .stat-number { color: var(--accent-2); }
+.stat-label { display: block; margin-top: 10px; color: var(--muted); font-size: 0.95rem; max-width: 30ch; }
+
+/* Charts: lighter scaffolding, so the marks carry the picture. */
+.scene text { font-family: var(--font-text); }
+.scene .mono { font-family: var(--font-mono); }
+.scene .gridline { stroke-dasharray: 2 4; }
+.scene .label-strong { font-family: var(--font-display); font-size: 17px; font-weight: 560; }
+.readout-card { border: 0; border-top: 1px solid var(--text); border-radius: 0; background: none; padding: 14px 0 0; }
+.readout-card h3 { font: 540 1.25rem var(--font-display); }
+.explain { border: 0; border-radius: 0; background: none; padding: 0; gap: 14px 28px; }
+.explain dt { font: 600 0.74rem/1.9 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.explain dd { font-size: 1.04rem; max-width: 70ch; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+
+/* Sections rise into place the first time they are scrolled to (common.js adds
+   the classes; without scripting, or with reduced motion, nothing is hidden). */
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity 600ms var(--ease), transform 600ms var(--ease); }
+.reveal.is-shown { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+@media print { .reveal { opacity: 1; transform: none; } }
