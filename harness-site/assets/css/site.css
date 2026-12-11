@@ -1347,32 +1347,51 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
    ========================================================================== */
 
 /*
-  The stage is ink in both themes, like a photo spread in a printed feature:
-  the one place the page goes dark so the colours of the roles can glow.
-  It redefines the tokens it uses, so everything inside follows.
+  The stage follows the site theme. In the light theme it is a warm paper
+  panel using the site's own role colours; in the dark theme it is ink, with
+  brighter role colours so they glow. It defines the few extra tokens it
+  needs, so everything inside follows.
 */
 .stage {
-  --stage-bg: #101116;
-  --text: #f6f2e9;
-  --muted: #a7a295;
-  --border: #2d2f38;
-  --surface: #191b22;
-  --accent: #2dd4bf;
-  --accent-2: #8b8cf9;
-  --role-system: #94a3b8;
-  --role-tools: #38bdf8;
-  --role-instructions: #a3e635;
-  --role-user: #f472b6;
-  --role-model: #8b8cf9;
-  --role-result: #fbbf24;
+  --stage-bg: #f3eee3;
+  --stage-glow-a: rgba(79, 70, 229, 0.10);
+  --stage-glow-b: rgba(15, 118, 110, 0.08);
+  --stage-line: #a8a294;       /* wires, baselines, quiet outlines */
+  --stage-quiet: #b9b3a5;      /* request bars that are not the latest */
+  --stage-track: rgba(23, 24, 28, 0.05);
+  --stage-frame: rgba(15, 118, 110, 0.06);
+  --stage-model: #ffffff;
+  --stage-on-role: #ffffff;    /* text on a role-coloured block */
+  --stage-edge: rgba(23, 24, 28, 0.35);
+  --border: #d5cebf;
+  --surface: #fbf8f2;
   position: relative;
   width: 100vw;
   margin: 40px 0 72px calc(50% - 50vw);
   color: var(--text);
   background:
-    radial-gradient(60% 50% at 72% 42%, rgba(139, 140, 249, 0.16), transparent 70%),
-    radial-gradient(40% 40% at 22% 60%, rgba(45, 212, 191, 0.10), transparent 70%),
+    radial-gradient(60% 50% at 72% 42%, var(--stage-glow-a), transparent 70%),
+    radial-gradient(40% 40% at 22% 60%, var(--stage-glow-b), transparent 70%),
     var(--stage-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .stage {
+    --stage-bg: #101116; --stage-glow-a: rgba(139, 140, 249, 0.16); --stage-glow-b: rgba(45, 212, 191, 0.10);
+    --stage-line: #5b5e6c; --stage-quiet: #6d7080; --stage-track: rgba(255, 255, 255, 0.04);
+    --stage-frame: rgba(45, 212, 191, 0.05); --stage-model: #17182a; --stage-on-role: #0c0d11;
+    --stage-edge: rgba(255, 255, 255, 0.6);
+    --text: #f6f2e9; --muted: #a7a295; --border: #2d2f38; --surface: #191b22;
+    --accent: #2dd4bf; --accent-2: #8b8cf9; --role-model: #8b8cf9;
+  }
+}
+:root[data-theme="dark"] .stage {
+  --stage-bg: #101116; --stage-glow-a: rgba(139, 140, 249, 0.16); --stage-glow-b: rgba(45, 212, 191, 0.10);
+  --stage-line: #5b5e6c; --stage-quiet: #6d7080; --stage-track: rgba(255, 255, 255, 0.04);
+  --stage-frame: rgba(45, 212, 191, 0.05); --stage-model: #17182a; --stage-on-role: #0c0d11;
+  --stage-edge: rgba(255, 255, 255, 0.6);
+  --text: #f6f2e9; --muted: #a7a295; --border: #2d2f38; --surface: #191b22;
+  --accent: #2dd4bf; --accent-2: #8b8cf9; --role-model: #8b8cf9;
 }
 
 .stage-pin {
@@ -1426,7 +1445,7 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .stage-controls { display: grid; gap: 12px; justify-items: start; }
 .stage .legend { margin: 0; font-size: 0.8rem; color: var(--muted); }
 .stage .stepper { margin: 0; }
-.stage .button { background: transparent; color: var(--text); border-color: #4a4d59; }
+.stage .button { background: transparent; color: var(--text); border-color: var(--stage-line); }
 .stage .button:hover { border-color: var(--accent); }
 .stage .button-primary { background: var(--text); color: var(--stage-bg); border-color: var(--text); }
 .stage .button:disabled { opacity: 0.35; }
@@ -1448,7 +1467,7 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 
 .stage-wire {
   fill: none;
-  stroke: #5b5e6c;
+  stroke: var(--stage-line);
   stroke-width: 1.5;
   stroke-dasharray: 2 9;
   stroke-linecap: round;
@@ -1465,29 +1484,29 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .stage-you-shape { fill: var(--surface); stroke: var(--role-user); stroke-width: 2.5; }
 .stage-you-halo { fill: none; stroke: var(--role-user); stroke-width: 1; opacity: 0; transition: opacity 400ms; }
 .stage-you.is-active .stage-you-halo { opacity: 0.55; }
-.stage-world-shape { fill: var(--surface); stroke: #6b6f7d; stroke-width: 1.5; stroke-dasharray: 5 5; transition: stroke 300ms; }
+.stage-world-shape { fill: var(--surface); stroke: var(--stage-line); stroke-width: 1.5; stroke-dasharray: 5 5; transition: stroke 300ms; }
 .stage-world.is-active .stage-world-shape { stroke: var(--role-result); }
-.stage-harness-frame { fill: rgba(45, 212, 191, 0.05); stroke: var(--accent); stroke-width: 1.5; stroke-opacity: 0.55; transition: stroke-opacity 300ms; }
+.stage-harness-frame { fill: var(--stage-frame); stroke: var(--accent); stroke-width: 1.5; stroke-opacity: 0.55; transition: stroke-opacity 300ms; }
 .stage-harness.is-active .stage-harness-frame { stroke-opacity: 1; }
-.stage-ledger-track { fill: rgba(255, 255, 255, 0.04); }
+.stage-ledger-track { fill: var(--stage-track); }
 
 .stage-item { opacity: 0; }
 .stage-item.is-present { opacity: 1; }
-.stage-svg .stage-item-label { fill: #0c0d11; font-weight: 600; }
+.stage-svg .stage-item-label { fill: var(--stage-on-role); font-weight: 600; }
 
-.stage-model-box { fill: #17182a; stroke: var(--accent-2); stroke-width: 2.5; }
+.stage-model-box { fill: var(--stage-model); stroke: var(--accent-2); stroke-width: 2.5; }
 .stage-model-core { fill: var(--accent-2); opacity: 0.16; }
 .stage-model-glow { opacity: 0.08; }
 .stage-glow-stop { stop-color: var(--accent-2); }
 
-.stage-baseline { stroke: #4a4d59; stroke-width: 1; }
+.stage-baseline { stroke: var(--stage-line); stroke-width: 1; }
 /* Bars and dots are positioned every frame by loop-stage.js. */
-.stage-bar-rect { fill: #6d7080; transform-box: fill-box; transform-origin: 50% 100%; }
+.stage-bar-rect { fill: var(--stage-quiet); transform-box: fill-box; transform-origin: 50% 100%; }
 .stage-bar-rect.is-latest { fill: var(--accent-2); }
 /* No filters on anything that moves: they are slow on real graphics cards. */
-.stage-dot { stroke: rgba(255, 255, 255, 0.55); stroke-width: 0.8; }
+.stage-dot { stroke: var(--stage-edge); stroke-width: 0.6; }
 .stage-item.is-flying text { opacity: 0; }
-.stage-item.is-flying .stage-item-bar { stroke: rgba(255, 255, 255, 0.8); stroke-width: 1.5; }
+.stage-item.is-flying .stage-item-bar { stroke: var(--stage-edge); stroke-width: 1.5; }
 .stage-item text { transition: opacity 260ms; }
 .stage-flyer { transform-box: fill-box; transform-origin: 0 0; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35)); }
 

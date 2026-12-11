@@ -596,7 +596,7 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 - Editorial look: bundled fonts replace the system-only rule in section 5; titles and standfirsts use a serif display face, the landing course map is a numbered contents list, and findings and takeaways are set as pull-outs. Sections rise into place on first scroll, and the token chart plays once when first seen; both are skipped with reduced motion.
 
 **v2.5**
-- Stage: a section's signature walkthrough may be a full-width, screen-high scene. The stage is ink-coloured in both themes. The agent loop is the first: the harness's conversation is a ledger that only grows, the tokens of every item stream into the model on each request, and one reply returns.
+- Stage: a section's signature walkthrough may be a full-width, screen-high scene. The stage follows the site theme: warm paper in light, ink in dark. The agent loop is the first: the harness's conversation is a ledger that only grows, the tokens of every item stream into the model on each request, and one reply returns.
 - A stage is a function of one time value. It plays by itself when most of it is on screen and stops when it leaves; it holds on each step long enough to read the caption, and starts again after the last step. Pause, Back and Next, and a bar that scrubs the whole session by hand, sit under the caption. Nothing depends on scroll position or on finding a button. With reduced motion the stage does not play: it says why, shows each step's state without movement, and offers a button to turn motion on.
 - Phones: the section links stay on one row that scrolls sideways, and side-by-side layouts stack.
 - Landing: the harness diagram has slow ambient motion, off with reduced motion.
