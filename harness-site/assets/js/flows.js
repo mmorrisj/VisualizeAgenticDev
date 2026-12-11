@@ -1,6 +1,6 @@
 /* Shared player for the three scripted flows. The trace is rebuilt from
    settings; stepping backward never relies on undoing an animation. */
-import { initPage, loadContent, resolveSiteLink, showLoadError } from "./common.js";
+import { fillTakeaways, initPage, loadContent, resolveSiteLink, showLoadError } from "./common.js";
 import { createFlowScene } from "./flow-scene.js";
 import { buildTrace, flowOutcome } from "./flow-model.js";
 
@@ -17,6 +17,7 @@ async function main() {
   const data = await loadContent("flows");
   get("flow-concept").textContent = data.concept;
   get("flow-disclaimer").textContent = data.source_note;
+  fillTakeaways(data);
   let flow;
   let settings;
   let trace = [];

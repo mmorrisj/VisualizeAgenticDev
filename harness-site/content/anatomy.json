@@ -502,5 +502,13 @@
       "module_title": "Screen walkthrough",
       "module_link": "../course/ui-walkthrough/README.md"
     }
-  ]
+  ],
+  "takeaways": {
+    "title": "What to take away",
+    "points": [
+      "The model only writes text. A tool call is a request written as text; on its own, nothing carries it out.",
+      "The harness does everything else. Six parts surround the model: the interface, instructions, context, tools, permissions and memory.",
+      "One answer usually takes several trips: the request goes in, the model and the harness loop through tool calls, and the answer comes out. The next section follows that loop."
+    ]
+  }
 }

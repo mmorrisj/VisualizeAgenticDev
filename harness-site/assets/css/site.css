@@ -1039,7 +1039,7 @@ kbd {
 .scene .flow-trace-node.is-operable:hover .component-pill { stroke-width: 3; }
 .scene .flow-trace-node.is-operable:focus-visible { outline: none; }
 .scene .flow-trace-node.is-operable:focus-visible .component-pill { stroke: var(--focus); stroke-width: 4; }
-.flow-page .flow-principle { display: none; }
+.flow-page .flow-principle { font-size: 1.05rem; margin: 14px 0 6px; }
 .flow-page .flow-player { padding: 18px; }
 .flow-page { padding-top: 22px; }
 .flow-page > h1 { font-size: 2.3rem; margin: 8px 0; }
@@ -1188,3 +1188,9 @@ kbd {
 .finding { border-left: 4px solid var(--accent); }
 .finding ol { margin: 8px 0 0; padding-left: 1.3em; }
 .finding li + li { margin-top: 6px; }
+.finding[hidden] { display: none; }
+
+/* Previous and next section, at the end of each section page. */
+.pager { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border); }
+.pager a { font-weight: 600; }
+.pager .pager-next { margin-left: auto; text-align: right; }

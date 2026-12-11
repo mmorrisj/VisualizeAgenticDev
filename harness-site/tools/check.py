@@ -61,7 +61,7 @@ BANNED_WORD_RE = re.compile(r"beginner", re.IGNORECASE)
 # Required keys per content file. Extend as phases add content.
 SECTION_KEYS = {"id": str, "concept": str, "module_link": str, "steps": list}
 LOOP_KEYS = {**SECTION_KEYS, "tokens_per_block": int, "fixed": list, "session": list, "predict": dict}
-ANATOMY_KEYS = {"id": str, "concept": str, "module_link": str, "tours": list,
+ANATOMY_KEYS = {"takeaways": dict, "id": str, "concept": str, "module_link": str, "tours": list,
                 "components": list, "model": dict, "model_only": str, "intro": str, "bubble": dict}
 TOUR_KEYS = {"id": str, "label": str, "intro": str, "phases": list, "steps": list}
 # Must match COMPONENTS in assets/js/scene.js, which draws them.
@@ -71,14 +71,16 @@ CONTENT_SCHEMAS = {
     "site.json": {"title": str, "description": str, "written_course_link": str, "sections": list},
     "anatomy.json": ANATOMY_KEYS,
     "loop.json": LOOP_KEYS,
-    "context.json": {**SECTION_KEYS, "source_note": str, "replay": dict, "lab_a": dict, "simulator": dict},
+    "context.json": {**SECTION_KEYS, "source_note": str, "replay": dict, "lab_a": dict, "simulator": dict,
+                     "findings": dict, "takeaways": dict},
     "tokens.json": {**SECTION_KEYS, "source_note": str, "compare": dict, "caching": dict, "takeaways": dict},
     "extensions.json": {**SECTION_KEYS, "mechanisms": list, "attributes": list, "flow": dict, "scenarios": list,
                         "rules_of_thumb": list, "takeaway": str, "source_note": str},
     "quizzes.json": {"review": dict, "questions": list},
-    "flows.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "flows": list, "ui": dict},
+    "flows.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "flows": list, "ui": dict,
+                   "takeaways": dict},
     "inside-extensions.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "task": str,
-                               "lenses": list, "measured": dict, "session": dict, "ledger": dict},
+                               "lenses": list, "measured": dict, "session": dict, "ledger": dict, "takeaways": dict},
     "prompt-lab.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "scope": str,
                         "synthetic": str, "variants": dict, "charts": dict, "predictions_text": dict,
                         "outcomes": dict, "harness_codes": dict, "generations": list},
@@ -200,6 +202,33 @@ def check_keys(report: Report, path: pathlib.Path, obj: object, schema: dict, wh
             report.error(path, f"{where}.{key} must be {kind.__name__}")
 
 
+def check_takeaways(report: Report, path: pathlib.Path, data: dict, where: str = "") -> None:
+    """A page's stated findings and closing takeaways must hold real sentences."""
+    prefix = f"{where}." if where else ""
+    if "takeaways" in data:
+        takeaways = data["takeaways"]
+        check_keys(report, path, takeaways, {"title": str, "points": list}, f"{prefix}takeaways")
+        points = takeaways.get("points", []) if isinstance(takeaways, dict) else []
+        if not points or not all(isinstance(p, str) and p.strip() for p in points):
+            report.error(path, f"{prefix}takeaways.points must hold at least one sentence")
+    findings = data.get("findings", {})
+    if not isinstance(findings, dict) or not all(isinstance(v, str) and v.strip() for v in findings.values()):
+        report.error(path, f"{prefix}findings must map each name to a sentence")
+
+
+def check_finding_slots(report: Report) -> None:
+    """Every data-finding slot in a section page needs text in that page's content file."""
+    for page in sorted((SITE_ROOT / "sections").glob("*.html")):
+        names = re.findall(r'data-finding="([^"]+)"', page.read_text(encoding="utf-8"))
+        content = SITE_ROOT / "content" / f"{page.stem}.json"
+        if not names or not content.exists():
+            continue
+        findings = json.loads(content.read_text(encoding="utf-8")).get("findings", {})
+        for name in names:
+            if name not in findings:
+                report.error(page, f"data-finding=\"{name}\" has no text in content/{content.name}")
+
+
 def check_content(report: Report) -> None:
     content_dir = SITE_ROOT / "content"
     for name in CONTENT_SCHEMAS:
@@ -218,6 +247,8 @@ def check_content(report: Report) -> None:
             report.warn(path, "no schema defined in check.py; keys not validated")
             continue
         check_keys(report, path, data, schema, "root")
+        if isinstance(data, dict):
+            check_takeaways(report, path, data)
 
         if path.name == "site.json":
             for i, section in enumerate(data.get("sections", [])):
@@ -721,7 +752,8 @@ def check_verify(report: Report, path: pathlib.Path, data: dict) -> None:
 def check_quizzes(report: Report, path: pathlib.Path, data: dict) -> None:
     """Spec 6.6: 3 to 4 questions per section page, plus a review set drawn by id."""
     review = data.get("review")
-    check_keys(report, path, review, {"concept": str, "module_link": str, "question_ids": list}, "review")
+    check_keys(report, path, review, {"concept": str, "module_link": str, "question_ids": list, "takeaways": dict}, "review")
+    check_takeaways(report, path, review if isinstance(review, dict) else {}, "review")
     questions = [q for q in data.get("questions", []) if isinstance(q, dict)]
     for i, q in enumerate(data.get("questions", [])):
         check_keys(report, path, q, QUESTION_KEYS, f"questions[{i}]")
@@ -925,11 +957,6 @@ def check_tokens(report: Report, path: pathlib.Path, data: dict) -> None:
     for name in re.findall(r"\{(\w+)\}", str(compare.get("finding", ""))):
         if name not in ("final", "total", "broad_n", "focused_n"):
             report.error(path, f"compare.finding uses an unknown value '{{{name}}}'")
-    takeaways = data.get("takeaways", {})
-    check_keys(report, path, takeaways, {"title": str, "points": list}, "takeaways")
-    points = takeaways.get("points", []) if isinstance(takeaways, dict) else []
-    if not points or not all(isinstance(p, str) and p.strip() for p in points):
-        report.error(path, "takeaways.points must hold at least one sentence")
     sessions = compare.get("sessions", [])
     if len(sessions) != 2:
         report.error(path, "compare.sessions must hold exactly two sessions (focused and broad)")
@@ -1204,6 +1231,7 @@ def main() -> int:
     report = Report()
     checks = [
         ("content JSON", check_content),
+        ("stated findings", check_finding_slots),
         ("HTML references and accessibility", check_html),
         ("absolute URLs", check_urls),
         ("characters and wording", check_characters),

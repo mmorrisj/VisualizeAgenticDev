@@ -1,6 +1,6 @@
 {
   "id": "flows",
-  "concept": "Change the system. Watch the consequences. Explain what changed.",
+  "concept": "Whether a tool call runs, whether a change can be trusted, and where a file's contents end up are each decided by several separate controls. Change one and follow what happens.",
   "module_link": "../course/README.md",
   "source_note": "Scripted teaching simulations. Nothing here executes a shell command, changes a file, or contacts a model or remote service.",
   "flows": [
@@ -795,5 +795,13 @@
       "toggle": "Change this setting directly",
       "inspect": "Pause the replay or select a numbered stop to inspect the evidence."
     }
+  },
+  "takeaways": {
+    "title": "What to take away",
+    "points": [
+      "Permissions: a tool call passes separate checks in a fixed order: hook, deny rule, ask rule, allow rule, human approval, then the execution environment. A deny beats an allow, and an approved command can still be stopped by the sandbox.",
+      "Verification: passing tests are one piece of evidence. A fix and a weakened test both turn the suite green; the diff, and running the test without the fix, tell them apart.",
+      "Network and data: blocking public traffic does not remove copies. A file that enters the context can still be kept by the internal gateway, the model endpoint, a local transcript or telemetry."
+    ]
   }
 }

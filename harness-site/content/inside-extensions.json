@@ -1112,5 +1112,14 @@
         "sub_input": 1588
       }
     }
+  },
+  "takeaways": {
+    "title": "What to take away",
+    "points": [
+      "An MCP server's tool definitions are in every request once it is connected, whether or not a tool is called.",
+      "A skill costs its short description on every request and its body only when it is used. It pays off when it replaces something larger, such as full test output.",
+      "A subagent works in its own context. Its requests are still paid for, but only its summary enters the main conversation.",
+      "A plugin costs the sum of its parts in every session where it is enabled. A hook adds nothing to the context."
+    ]
   }
 }

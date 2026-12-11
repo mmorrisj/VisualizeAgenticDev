@@ -260,7 +260,9 @@ function createGrid(content) {
         chip.textContent = { yes: "Yes", no: "No", partly: "Partly" }[flag];
         td.append(chip, " ");
       }
-      td.append(m[a.id]);
+      // The chip already says Yes, No or Partly; the sentence after it does not repeat the word.
+      const rest = flag ? m[a.id].replace(/^(yes|no|partly)\b[:.,]?\s*/i, "") : m[a.id];
+      td.append(rest ? rest[0].toUpperCase() + rest.slice(1) : "");
       tr.append(td);
     }
     body.append(tr);
