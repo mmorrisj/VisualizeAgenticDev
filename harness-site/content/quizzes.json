@@ -15,7 +15,18 @@
       "disc-cheap-wrong",
       "verify-rerun",
       "flows-retention"
-    ]
+    ],
+    "takeaways": {
+      "title": "The course in six ideas",
+      "points": [
+        "The model only writes text. The harness runs tools, manages context and enforces permissions.",
+        "The model keeps nothing between requests, so the harness re-sends the whole conversation every time.",
+        "A session costs every request added up. Fixed overhead and earlier tool results are paid for again on each one.",
+        "Only the harness can guarantee an action. Use a hook or a permission rule for what must always happen, and instructions or skills for the rest.",
+        "An agent can only use what its tools return and what you tell it. Technique does not replace the facts only you know.",
+        "A confident report is not evidence. Check the work against the data, the diff or a test."
+      ]
+    }
   },
   "questions": [
     {

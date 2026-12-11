@@ -1,11 +1,11 @@
 {
  "id": "context",
- "concept": "Fixed overhead is paid on every request, tool results accumulate, and compaction loses detail.",
+ "concept": "The window fills from two directions: fixed overhead that is sent on every request, and tool results that pile up. When it is nearly full the harness compacts, and detail is lost.",
  "module_link": "../course/modules/03-context-engineering/README.md",
  "steps": [],
- "source_note": "Replay and Lab A numbers were measured by running the course's mini-harness with its mock model; sizes use its estimate of about 4 characters per token. The simulator below is a simplified model of the same harness; its numbers are illustrative.",
+ "source_note": "Replay and Lab A numbers were measured by running the course's mini-harness with its mock model; sizes use its estimate of about 4 characters per token. The simulator is a simplified model of the same harness; its numbers are illustrative.",
  "replay": {
-  "title": "Replay: Module 3, Lab B",
+  "title": "Tool results fill the window until the harness compacts",
   "intro": "The course's long-session scenario, run with a deliberately small 2,500-token window so compaction happens. Step through the 15 requests.",
   "limit": 2500,
   "threshold": 0.8,
@@ -774,7 +774,7 @@
   ]
  },
  "lab_a": {
-  "title": "What an instructions file costs",
+  "title": "An instructions file is paid for on every request",
   "intro": "Module 3, Lab A: the same five-request scenario with no instructions file, the short AGENTS.md, and the bloated one.",
   "runs": [
    {
@@ -804,8 +804,8 @@
   ]
  },
  "simulator": {
-  "title": "Try it",
-  "intro": "A simplified model of the same harness. Change what fills the window and watch when compaction starts.",
+  "title": "Try it: what fills the window fastest?",
+  "intro": "A simplified model of the same harness. Two things to try: load the bloated instructions file and see whether compaction now happens; then shrink the average tool result and see how much later the window fills.",
   "system_tokens": 102,
   "tokens_per_tool": 59,
   "user_message_tokens": 26,
@@ -884,6 +884,18 @@
      "steps": 30
     }
    }
+  ]
+ },
+ "findings": {
+  "replay": "Request 1 is 423 tokens, 17% of this small window, before any work is done: that is fixed overhead. Tool results then push the window to the 80% line four times. Each compaction removes earlier results, and the agent reads src/auth.py again because its first copy is gone.",
+  "lab_a": "The file is sent with every request, so its cost is its size times the number of requests. The 2,618-token file made up 74% of this session's input and took the total from 4,512 tokens to 17,786."
+ },
+ "takeaways": {
+  "title": "What to take away",
+  "points": [
+   "Fixed overhead (the system prompt, tool definitions and the instructions file) is sent on every request. Keep it short.",
+   "Tool results are what fill the window. Smaller results, and fewer of them, put off compaction.",
+   "Compaction frees space by removing earlier results. The agent may then repeat work, or state things it can no longer check."
   ]
  }
 }

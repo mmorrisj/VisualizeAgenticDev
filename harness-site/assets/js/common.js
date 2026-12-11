@@ -143,9 +143,54 @@ export function initPage() {
   const here = new URL(window.location.href);
   here.hash = "";
   here.search = "";
-  for (const link of document.querySelectorAll(".site-nav a")) {
+  const links = [...document.querySelectorAll(".site-nav a")];
+  for (const link of links) {
     if (link.href === here.href) link.setAttribute("aria-current", "page");
   }
+  addPager(links, links.findIndex((link) => link.href === here.href));
+}
+
+/** Section pages end with links to the sections before and after, in nav order. */
+function addPager(links, at) {
+  const main = document.querySelector("main");
+  if (at < 0 || !main) return;
+  const nav = document.createElement("nav");
+  nav.className = "pager";
+  nav.setAttribute("aria-label", "Previous and next section");
+  for (const [offset, word, side] of [[-1, "Previous", "prev"], [1, "Next", "next"]]) {
+    const target = links[at + offset];
+    if (!target) continue;
+    const link = document.createElement("a");
+    link.className = `pager-${side}`;
+    link.href = target.href;
+    link.textContent = `${word}: ${target.textContent.trim()}`;
+    nav.append(link);
+  }
+  if (nav.children.length) main.append(nav);
+}
+
+/**
+ * Fill a page's stated findings and closing takeaways from its content.
+ * Both stay hidden when the content has no text for them.
+ */
+export function fillTakeaways(content) {
+  for (const slot of document.querySelectorAll("[data-finding]")) {
+    const copy = content.findings?.[slot.dataset.finding];
+    if (!copy) continue;
+    slot.textContent = copy;
+    const box = slot.closest(".finding");
+    if (box) box.hidden = false;
+  }
+  const section = document.querySelector("[data-content='takeaways']");
+  const points = content.takeaways?.points;
+  if (!section || !points?.length) return;
+  section.querySelector("h2").textContent = content.takeaways.title;
+  section.querySelector("ol").replaceChildren(...points.map((point) => {
+    const item = document.createElement("li");
+    item.textContent = point;
+    return item;
+  }));
+  section.hidden = false;
 }
 
 /** Small "completed" marker: an SVG check plus text, never color alone. */
@@ -232,6 +277,8 @@ export async function initSection(contentName, pick = (data) => data) {
 
   const deeper = document.querySelector("[data-content='module-link']");
   if (deeper) deeper.href = resolveSiteLink(content.module_link);
+
+  fillTakeaways(content);
 
   return data;
 }
