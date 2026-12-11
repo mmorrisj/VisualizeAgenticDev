@@ -208,7 +208,7 @@ Every section also names one **signature moment**: the single visual the student
   - If one tool result is larger than the space left after compaction, it is truncated to fit, and the visual marks it "truncated".
   - If fixed overhead alone (system prompt, tool definitions, instructions file) exceeds the limit, the simulation does not start. It shows "Overhead exceeds the context window", which is itself a teaching point.
 
-**Presets (buttons):** "Short instructions file", "Bloated instructions file", "Broad request". These match the Module 3 lab (bloated file roughly 5x the short one).
+**Presets (buttons):** "Short instructions file", "Bloated instructions file", "Broad task". These match the Module 3 lab (bloated file roughly 5x the short one).
 
 **Model:** use simple, documented arithmetic in `context.js`, with defaults in `context.json`. Include a comment block explaining every formula. Numbers are illustrative; label the visual "Illustrative numbers."
 

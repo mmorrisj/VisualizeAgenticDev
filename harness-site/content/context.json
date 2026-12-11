@@ -22,7 +22,7 @@
     "results": [],
     "compacted": null,
     "call": "list_files .",
-    "caption": "You ask for a review of the whole project: a broad request. Request 1 is mostly fixed overhead: the system prompt and the definitions of five tools."
+    "caption": "You ask for a review of the whole project: a broad task. Request 1 is mostly fixed overhead: the system prompt and the definitions of five tools."
    },
    {
     "n": 2,
@@ -876,7 +876,7 @@
    },
    {
     "id": "broad",
-    "label": "Broad request",
+    "label": "Broad task",
     "values": {
      "instructions": 193,
      "tools": 5,

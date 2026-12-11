@@ -1,7 +1,7 @@
 /*
   tokens.js: the token growth section.
 
-  1. Two sessions (measured): a focused question and a broad request.
+  1. Two sessions (measured): a focused question and a broad task.
      Each request is a bar; the pile beside it is the session's total
      input, the sum of every request. Side by side, the broad pile towers
      over the focused one while their final requests are close in size.
