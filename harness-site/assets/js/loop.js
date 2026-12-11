@@ -396,12 +396,22 @@ async function main() {
   const spacers = [...stepsBox.children];
   // Each narrative step rests where its session event has fully happened.
   const anchors = content.steps.map((step) => step.state.session_step + 1);
-  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The system's reduced-motion setting is honoured unless the reader turns
+  // motion on for this walkthrough. The note makes the setting visible, so a
+  // still stage is never a mystery.
+  let motionOn = false;
+  const systemReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = () => systemReduced() && !motionOn;
+  const motionNote = document.getElementById("narrative-motion");
+  const syncMotion = () => {
+    motionNote.hidden = !reduced();
+    stage.allowMotion(!reduced());
+  };
+  motionNote.querySelector("button").addEventListener("click", () => { motionOn = true; syncMotion(); follow(); });
 
   /*
-    Scroll position to stage time. The caption changes halfway between two
-    spacers; the stage then moves from one step's state to the next over the
-    second half of that scroll, so the picture follows the caption.
+    Scroll position to stage time: a straight line between steps, so every
+    bit of scrolling moves the picture and there is no dead stretch.
   */
   function timeFromScroll() {
     const mid = window.innerHeight / 2;
@@ -409,14 +419,17 @@ async function main() {
     if (mid <= centers[0]) return anchors[0];
     for (let i = 0; i < centers.length - 1; i += 1) {
       if (mid >= centers[i + 1]) continue;
-      const boundary = (centers[i] + centers[i + 1]) / 2;
-      const f = Math.min(1, Math.max(0, (mid - boundary) / (centers[i + 1] - boundary)));
+      // A sliver at each end counts as the step itself, so a scroll that
+      // stops a pixel off still rests exactly on the step's state.
+      const raw = (mid - centers[i]) / (centers[i + 1] - centers[i]);
+      const f = Math.min(1, Math.max(0, (raw - 0.03) / 0.94));
       return anchors[i] + (anchors[i + 1] - anchors[i]) * f;
     }
     return anchors[anchors.length - 1];
   }
 
   let activeStep = 0;
+  syncMotion();
   const follow = () => { if (!reduced()) stage.setTarget(timeFromScroll()); };
   window.addEventListener("scroll", follow, { passive: true });
   window.addEventListener("resize", follow);
