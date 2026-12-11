@@ -54,6 +54,10 @@
         <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 3 L11 3 L6 10 Z" class="compaction-mark"/></svg>Compacted before this request</li>
       </ul>
       <div class="readout-row" id="compare-readouts" aria-live="polite"></div>
+      <div class="panel finding section-gap">
+        <p><strong>What this shows.</strong> <span id="compare-finding"></span></p>
+        <p class="note" id="compare-compaction"></p>
+      </div>
     </section>
 
     <!-- 2. Caching. -->
@@ -73,7 +77,13 @@
       <div class="panel" aria-live="polite">
         <p id="cache-share"></p>
         <p id="cache-note"></p>
+        <p><strong>What this shows.</strong> <span id="cache-finding"></span></p>
       </div>
+    </section>
+
+    <section class="section-block panel finding" aria-labelledby="takeaways-title">
+      <h2 id="takeaways-title"></h2>
+      <ol id="takeaways"></ol>
     </section>
 
     <section class="section-block panel quiz" aria-labelledby="quiz-heading">

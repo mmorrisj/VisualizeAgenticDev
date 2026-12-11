@@ -72,7 +72,7 @@ CONTENT_SCHEMAS = {
     "anatomy.json": ANATOMY_KEYS,
     "loop.json": LOOP_KEYS,
     "context.json": {**SECTION_KEYS, "source_note": str, "replay": dict, "lab_a": dict, "simulator": dict},
-    "tokens.json": {**SECTION_KEYS, "source_note": str, "compare": dict, "caching": dict},
+    "tokens.json": {**SECTION_KEYS, "source_note": str, "compare": dict, "caching": dict, "takeaways": dict},
     "extensions.json": {**SECTION_KEYS, "mechanisms": list, "attributes": list, "flow": dict, "scenarios": list,
                         "rules_of_thumb": list, "takeaway": str, "source_note": str},
     "quizzes.json": {"review": dict, "questions": list},
@@ -919,7 +919,18 @@ def check_extensions(report: Report, path: pathlib.Path, data: dict) -> None:
 def check_tokens(report: Report, path: pathlib.Path, data: dict) -> None:
     """Sessions need numbered requests with positive sizes; cached tokens can
     never exceed a request's size."""
-    sessions = data.get("compare", {}).get("sessions", [])
+    compare = data.get("compare", {})
+    check_keys(report, path, compare, {"title": str, "intro": str, "finding": str, "compaction_note": str}, "compare")
+    # The page fills these from the two sessions; an unknown name would show as raw braces.
+    for name in re.findall(r"\{(\w+)\}", str(compare.get("finding", ""))):
+        if name not in ("final", "total", "broad_n", "focused_n"):
+            report.error(path, f"compare.finding uses an unknown value '{{{name}}}'")
+    takeaways = data.get("takeaways", {})
+    check_keys(report, path, takeaways, {"title": str, "points": list}, "takeaways")
+    points = takeaways.get("points", []) if isinstance(takeaways, dict) else []
+    if not points or not all(isinstance(p, str) and p.strip() for p in points):
+        report.error(path, "takeaways.points must hold at least one sentence")
+    sessions = compare.get("sessions", [])
     if len(sessions) != 2:
         report.error(path, "compare.sessions must hold exactly two sessions (focused and broad)")
     for s, session in enumerate(sessions):
@@ -929,7 +940,7 @@ def check_tokens(report: Report, path: pathlib.Path, data: dict) -> None:
             if isinstance(req, dict) and (req.get("n") != i + 1 or not req.get("tokens", 0) > 0):
                 report.error(path, f"compare.sessions[{s}].requests[{i}] must be numbered {i + 1} with a positive size")
     caching = data.get("caching", {})
-    check_keys(report, path, caching, {"title": str, "intro": str, "requests": list, "miss_note": str}, "caching")
+    check_keys(report, path, caching, {"title": str, "intro": str, "finding": str, "requests": list, "miss_note": str}, "caching")
     for i, req in enumerate(caching.get("requests", [])):
         check_keys(report, path, req, {"n": int, "tokens": int, "cached": int}, f"caching.requests[{i}]")
         if isinstance(req, dict) and not 0 <= req.get("cached", 0) <= req.get("tokens", 0):

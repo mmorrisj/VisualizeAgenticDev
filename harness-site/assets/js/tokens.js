@@ -324,6 +324,21 @@ async function main() {
     document.getElementById(`${id}-intro`).textContent = part.intro;
   }
   document.getElementById("source-note").textContent = content.source_note;
+
+  // The stated finding, with its numbers worked out from the sessions shown.
+  const [focused, broad] = content.compare.sessions.map(stats);
+  const values = { final: (broad.final / focused.final).toFixed(1), total: (broad.total / focused.total).toFixed(1),
+    broad_n: broad.count, focused_n: focused.count };
+  document.getElementById("compare-finding").textContent =
+    content.compare.finding.replace(/\{(\w+)\}/g, (whole, key) => (key in values ? values[key] : whole));
+  document.getElementById("compare-compaction").textContent = content.compare.compaction_note;
+  document.getElementById("cache-finding").textContent = content.caching.finding;
+  document.getElementById("takeaways-title").textContent = content.takeaways.title;
+  document.getElementById("takeaways").replaceChildren(...content.takeaways.points.map((point) => {
+    const li = document.createElement("li");
+    li.textContent = point;
+    return li;
+  }));
   createCompare(content.compare);
   createCaching(content.caching);
 }
