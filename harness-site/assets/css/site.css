@@ -1556,3 +1556,20 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .stage-model-box { animation: stage-breathe 3.2s ease-in-out infinite; }
 @keyframes stage-breathe { 50% { stroke-width: 4.5; stroke-opacity: 0.75; } }
 @media (prefers-reduced-motion: reduce) { .stage-model-box { animation: none; } }
+
+/* "What does the model see?": a sheet over the right of the stage. */
+.stage-inner { position: relative; }
+.stage-seen {
+  position: absolute; top: 16px; right: var(--gutter); z-index: 2;
+  width: min(430px, calc(100% - 2 * var(--gutter)));
+  max-height: calc(100% - 230px); overflow: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 16px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+}
+.stage-seen[hidden] { display: none; }
+.stage-seen-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.stage-seen h3 { font-size: 1rem; margin: 4px 0 8px; }
+.stage-seen .button { padding: 3px 12px; font-size: 0.8rem; }
+.stage-seen .note { margin: 8px 0 0; font-size: 0.82rem; }
+.stage .stepper { flex-wrap: wrap; }
+@media (max-width: 760px) { .stage-seen { right: 16px; width: calc(100% - 32px); max-height: 55%; } }
