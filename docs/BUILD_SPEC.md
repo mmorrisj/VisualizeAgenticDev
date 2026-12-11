@@ -77,6 +77,7 @@ harness-site/
 │       ├── common.js          # nav, theme, progress, content loading
 │       ├── scene.js           # shared visual world + token-block primitives
 │       ├── scrolly.js         # links narrative scroll steps to scene states
+│       ├── loop-stage.js      # the agent loop's full-screen pinned walkthrough
 │       ├── anatomy.js
 │       ├── loop.js
 │       ├── context.js
@@ -593,3 +594,8 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.4**
 - Editorial look: bundled fonts replace the system-only rule in section 5; titles and standfirsts use a serif display face, the landing course map is a numbered contents list, and findings and takeaways are set as pull-outs. Sections rise into place on first scroll, and the token chart plays once when first seen; both are skipped with reduced motion.
+
+**v2.5**
+- Stage: a section's signature walkthrough may be a full-width scene pinned under the header while the page scrolls. The stage is ink-coloured in both themes. The agent loop is the first: the harness's conversation is a ledger that only grows, a copy of every item streams into the model on each request, and one reply returns. Scroll steps or the Back and Next buttons drive it; moving forward plays every event in between; reduced motion shows each state without movement.
+- Phones: the section links stay on one row that scrolls sideways, and side-by-side layouts stack.
+- Landing: the harness diagram has slow ambient motion, off with reduced motion.
