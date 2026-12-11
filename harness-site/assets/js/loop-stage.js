@@ -7,9 +7,9 @@
   - on every request a copy of the WHOLE ledger streams into the model;
   - the model sends back one short reply, which joins the ledger.
 
-  Every ledger item has a fixed slot (items are only appended), so a state
-  is just "which items are visible". show(index) therefore restores any
-  state exactly. Moving forward plays the events in between, in order.
+  Every ledger item has a fixed slot (items are only appended), and the whole
+  scene is a function of one time value, so it can be scrubbed by scrolling:
+  see "Time" below.
 */
 
 import { ROLES, el, text, createScene, prefersReducedMotion } from "./scene.js";
@@ -69,8 +69,6 @@ const onCurve = (a, c, b, t) => ({
  */
 export function mountLoopStage(container, session, allItems) {
   let layoutName = null;
-  let index = 0;
-  let generation = 0; // bumped to cancel a sequence that is still playing
   let parts = null;
 
   const pick = () => (container.clientWidth < 620 ? "tall" : "wide");
@@ -211,10 +209,212 @@ export function mountLoopStage(container, session, allItems) {
 
     const fx = el("g", { class: "stage-fx", "aria-hidden": "true" }, svg);
 
-    parts = { svg, L, items, anchors, W, you, world, harness, model, kicker, number, unit, bars, totalLine, fx };
+    parts = {
+      svg, L, items, anchors, W, you, world, harness, model, kicker, number, unit, bars, totalLine, fx,
+      modelCore: model.querySelector(".stage-model-core"), modelGlow: model.querySelector(".stage-model-glow"),
+    };
   }
 
-  /* State -------------------------------------------------------------------- */
+  /* Time ---------------------------------------------------------------------- */
+
+  /*
+    The scene is a pure function of one number, t, in "event units":
+    t = k + p means event k is p of the way through, and every event before
+    it has fully happened. Scrolling moves a target; the shown t chases it at
+    a watchable pace, so the picture is always in motion while you move and
+    any position can be reached from any other.
+  */
+
+  const events = session.snapshots;
+  const END = events.length;
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const ease = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+  const span = (p, a, b) => clamp01((p - a) / (b - a));
+  const rnd = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  const STREAM_END = 0.62; // share of a request event spent sending
+  const TRAVEL = 0.3;      // how long one token dot is in flight
+
+  /** For each event, what it adds and (for requests) the dots it sends. */
+  let plan = [];
+  function buildPlan() {
+    const { items, L, anchors } = parts;
+    const slot = (id) => items.find((item) => item.id === id);
+    const M = L.model;
+    plan = events.map((snap, k) => {
+      const before = k ? events[k - 1].conversation.length : 0;
+      const added = snap.conversation.length > before
+        ? slot(snap.conversation[snap.conversation.length - 1].id) : null;
+      const entry = { stage: snap.stage, added, dots: [] };
+      if (snap.stage === "decide" || snap.stage === "answer") {
+        const sent = snap.current.items.map((item) => slot(item.id));
+        const perDot = Math.max(4, snap.current.total / 200);
+        let n = 0;
+        const count = sent.reduce((sum, s) => sum + Math.max(1, Math.round(s.tokens / perDot)), 0);
+        for (const s of sent) {
+          const mine = Math.max(1, Math.round(s.tokens / perDot));
+          for (let j = 0; j < mine; j += 1) {
+            const seed = k * 1000 + n;
+            const sy = s.y + ((j + 0.5) / mine) * s.h;
+            const spread = (rnd(seed) - 0.5) * M.s * 0.5;
+            entry.dots.push({
+              role: s.role,
+              start: (n / count) * (STREAM_END - TRAVEL) + rnd(seed + 7) * 0.02,
+              p0: { x: s.x + s.w, y: sy },
+              p1: { x: s.x + s.w + (anchors.modelIn.x - s.x - s.w) * 0.45, y: sy },
+              p2: { x: anchors.modelIn.x - (anchors.modelIn.x - s.x - s.w) * 0.4, y: M.cy + spread },
+              p3: { x: M.cx - M.s * 0.12, y: M.cy + spread * 0.25 },
+              r: 2.6 + rnd(seed + 3) * 2.4,
+            });
+            n += 1;
+          }
+        }
+      }
+      if (snap.stage === "run") {
+        const w = parts.W.run;
+        for (let j = 0; j < 9; j += 1) {
+          entry.dots.push({ role: "tools", start: j * 0.07, quad: w, wobble: (rnd(k * 50 + j) - 0.5) * 10, r: 3 });
+        }
+      }
+      return entry;
+    });
+  }
+
+  const cubic = (d, u) => {
+    const v = 1 - u;
+    return {
+      x: v * v * v * d.p0.x + 3 * v * v * u * d.p1.x + 3 * v * u * u * d.p2.x + u * u * u * d.p3.x,
+      y: v * v * v * d.p0.y + 3 * v * v * u * d.p1.y + 3 * v * u * u * d.p2.y + u * u * u * d.p3.y,
+    };
+  };
+
+  /* Rendering ------------------------------------------------------------------- */
+
+  let pool = [];
+  function dotAt(n) {
+    if (!pool[n]) pool[n] = el("circle", { class: "stage-dot" }, parts.fx);
+    return pool[n];
+  }
+
+  function placeItem(item, box, landed) {
+    const key = landed ? "landed" : `${box.x.toFixed(1)},${box.y.toFixed(1)},${box.w.toFixed(1)},${box.h.toFixed(1)}`;
+    if (item.key === key) return;
+    item.key = key;
+    item.g.classList.toggle("is-present", true);
+    item.g.classList.toggle("is-flying", !landed);
+    const r = item.g.firstChild;
+    r.setAttribute("x", box.x); r.setAttribute("y", box.y);
+    r.setAttribute("width", box.w); r.setAttribute("height", box.h);
+    r.setAttribute("rx", Math.min(4, box.h / 2));
+  }
+
+  function hideItem(item) {
+    if (item.key === "hidden") return;
+    item.key = "hidden";
+    item.g.classList.remove("is-present", "is-flying");
+  }
+
+  /** Where an item is, `u` of the way from a point to its slot along a wire. */
+  function flight(item, from, via, u) {
+    const e = ease(u);
+    const to = { x: item.x + item.w / 2, y: item.y + item.h / 2 };
+    const c = onCurve(from, via, to, e);
+    const w = 16 + (item.w - 16) * e;
+    const h = 16 + (item.h - 16) * e;
+    return { x: c.x - w / 2, y: c.y - h / 2, w, h };
+  }
+
+  let lastLabel = "";
+  function render(t) {
+    // At rest on a whole number, show the event before it as finished, not
+    // the next one as about to start.
+    let k = Math.max(0, Math.min(END - 1, Math.floor(t)));
+    let p = clamp01(t - k);
+    if (p === 0 && k > 0) { k -= 1; p = 1; }
+    const snap = events[k];
+    const step = plan[k];
+    const { items, W, L, anchors } = parts;
+
+    // Ledger: everything added before event k is in place.
+    const settled = new Set((k ? events[k - 1].conversation : []).map((i) => i.id));
+    for (const item of items) {
+      if (settled.has(item.id)) { placeItem(item, item, true); continue; }
+      if (item !== step.added) { hideItem(item); continue; }
+      let u = 0;
+      let from = null;
+      let via = null;
+      if (step.stage === "ask") { u = span(p, 0.08, 0.9); from = W.ask.a; via = W.ask.c; }
+      else if (step.stage === "return") { u = span(p, 0.05, 0.92); from = W.run.b; via = W.run.c; }
+      else { u = span(p, STREAM_END + 0.08, 1); from = W.reply.a; via = W.reply.c; }
+      if (u <= 0) hideItem(item);
+      else if (u >= 1) placeItem(item, item, true);
+      else placeItem(item, flight(item, from, via, u), false);
+    }
+
+    // Token dots in flight.
+    let used = 0;
+    let arrived = 0;
+    for (const d of step.dots) {
+      const u = (p - d.start) / TRAVEL;
+      if (u >= 1) { arrived += 1; continue; }
+      if (u <= 0) continue;
+      let pos;
+      if (d.quad) {
+        pos = onCurve(d.quad.a, d.quad.c, d.quad.b, ease(u));
+        pos.y += Math.sin(u * Math.PI) * d.wobble;
+      } else {
+        pos = cubic(d, ease(u));
+      }
+      const node = dotAt(used);
+      used += 1;
+      node.setAttribute("class", `stage-dot role-${d.role}`);
+      node.setAttribute("cx", pos.x);
+      node.setAttribute("cy", pos.y);
+      node.setAttribute("r", d.r * (u > 0.8 ? 1 - (u - 0.8) * 3.5 : 1));
+      node.style.opacity = String(Math.min(1, u * 6));
+    }
+    for (let n = used; n < pool.length; n += 1) pool[n].style.opacity = "0";
+
+    // Counter and skyline.
+    const isRequest = step.stage === "decide" || step.stage === "answer";
+    const sentCount = snap.requests.length;
+    if (isRequest) {
+      const share = step.dots.length ? arrived / step.dots.length : 1;
+      parts.kicker.textContent = share < 1 ? `SENDING REQUEST ${sentCount}` : `REQUEST ${sentCount} SENT`;
+      parts.number.textContent = fmt(Math.round(snap.current.total * share));
+    } else if (snap.current.sent) {
+      parts.kicker.textContent = `REQUEST ${snap.current.number} SENT`;
+      parts.number.textContent = fmt(snap.current.total);
+    } else {
+      parts.kicker.textContent = "REQUEST 1, BEING BUILT";
+      const built = k === 0 && step.added ? snap.current.total - step.added.tokens * (1 - span(p, 0.08, 0.9)) : snap.current.total;
+      parts.number.textContent = fmt(Math.round(built));
+    }
+
+    let total = 0;
+    parts.bars.forEach((bar, n) => {
+      const size = events[END - 1].requests[n];
+      let grow = n < sentCount ? 1 : 0;
+      if (isRequest && n === sentCount - 1) grow = step.dots.length ? arrived / step.dots.length : 1;
+      total += size * grow;
+      bar.rect.style.transform = `scaleY(${Math.max(0.04, grow)})`;
+      bar.g.style.opacity = String(0.16 + 0.84 * Math.min(1, grow * 4));
+      bar.rect.classList.toggle("is-latest", n === sentCount - 1 && grow > 0);
+    });
+    parts.totalLine.textContent = total > 0 ? `${fmt(Math.round(total))} tokens sent in total` : "Nothing sent yet";
+
+    // The model brightens as a request pours in, and peaks while it replies.
+    const heat = isRequest ? Math.max(span(p, 0.1, STREAM_END) * 0.7, 1 - Math.abs(p - (STREAM_END + 0.06)) * 6) : 0;
+    parts.modelCore.style.opacity = String(0.16 + 0.34 * clamp01(heat));
+    parts.modelGlow.style.opacity = String(0.1 + 0.4 * clamp01(heat));
+    const worldHeat = step.stage === "run" ? span(p, 0.3, 0.9) : step.stage === "return" ? 1 - span(p, 0, 0.5) : 0;
+    parts.world.classList.toggle("is-active", worldHeat > 0.3);
+    parts.you.classList.toggle("is-active", step.stage === "ask" || (step.stage === "answer" && p > 0.9));
+    parts.harness.classList.toggle("is-active", step.stage === "run" || step.stage === "return");
+    parts.svg.dataset.stage = step.stage;
+
+    const label = describe(snap);
+    if (label !== lastLabel) { lastLabel = label; parts.svg.setAttribute("aria-label", label); }
+  }
 
   function describe(snap) {
     const r = snap.current;
@@ -225,159 +425,62 @@ export function mountLoopStage(container, session, allItems) {
     return bits.join(" ");
   }
 
-  function setCounter(snap, value) {
-    const r = snap.current;
-    parts.kicker.textContent = r.sent ? `REQUEST ${r.number} SENT` : "REQUEST 1, BEING BUILT";
-    parts.number.textContent = fmt(value ?? r.total);
+  /* Clock ------------------------------------------------------------------------ */
+
+  let shown = 0;
+  let target = 0;
+  let visible = false;
+  let frame = 0;
+  let last = 0;
+
+  function tick(now) {
+    frame = 0;
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    const gap = target - shown;
+    if (Math.abs(gap) < 0.0005) { shown = target; render(shown); return; }
+    // Forward at a pace you can watch; faster only when far behind. Back is quick.
+    const speed = gap > 0 ? Math.max(0.7, gap * 1.0) : Math.max(2.5, -gap * 4);
+    shown += Math.sign(gap) * Math.min(Math.abs(gap), speed * dt);
+    render(shown);
+    if (visible) frame = requestAnimationFrame(tick);
   }
 
-  /** Put the scene in the exact state of snapshot `i`, without motion. */
-  function apply(i) {
-    const snap = session.snapshots[i];
-    const present = new Set(snap.conversation.map((item) => item.id));
-    for (const item of parts.items) item.g.classList.toggle("is-present", present.has(item.id));
-    parts.bars.forEach((bar, n) => bar.g.classList.toggle("is-present", n < snap.requests.length));
-    parts.bars.forEach((bar, n) => bar.g.classList.toggle("is-latest", n === snap.requests.length - 1));
-    setCounter(snap);
-    parts.totalLine.textContent = snap.requests.length
-      ? `${fmt(snap.totalInput)} tokens sent in total`
-      : "Nothing sent yet";
-    const active = {
-      ask: ["you"], decide: ["model"], run: ["world", "harness"], return: ["harness"], answer: ["model", "you"],
-    }[snap.stage];
-    for (const name of ["you", "world", "harness", "model"]) {
-      parts[name].classList.toggle("is-active", active.includes(name));
-    }
-    parts.svg.dataset.stage = snap.stage;
-    parts.svg.setAttribute("aria-label", describe(snap));
+  function wake() {
+    if (frame || !visible) return;
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
   }
 
-  /* Motion ---------------------------------------------------------------------- */
-
-  const run = (node, keyframes, options) =>
-    node.animate(keyframes, { fill: "both", easing: "cubic-bezier(0.45, 0, 0.2, 1)", ...options }).finished.catch(() => {});
-
-  /** A block travelling along a wire between two boxes ({x, y, w, h}). */
-  function fly(role, from, to, via, duration, { fade = false, delay = 0 } = {}) {
-    const rect = el("rect", {
-      class: `stage-flyer role-${role}`, x: to.x, y: to.y, width: to.w, height: to.h, rx: Math.min(4, to.h / 2),
-    }, parts.fx);
-    const at = (box) => `translate(${box.x - to.x}px, ${box.y - to.y}px) scale(${box.w / to.w}, ${box.h / to.h})`;
-    const mid = {
-      x: via.x - (from.w + to.w) / 4, y: via.y - (from.h + to.h) / 4,
-      w: (from.w + to.w) / 2, h: (from.h + to.h) / 2,
-    };
-    return run(rect, [
-      { transform: at(from), opacity: 0.95 },
-      { transform: at(mid), opacity: 0.95 },
-      { transform: at(to), opacity: fade ? 0 : 1 },
-    ], { duration, delay }).then(() => rect.remove());
+  function setTarget(t) {
+    target = Math.min(END, Math.max(0, t));
+    if (prefersReducedMotion()) { shown = target; render(shown); return; }
+    wake();
   }
 
-  const dot = (p, s = 10) => ({ x: p.x - s / 2, y: p.y - s / 2, w: s, h: s });
-
-  function pulse(node, duration = 520) {
-    return run(node, [
-      { transform: "scale(1)" }, { transform: "scale(1.045)" }, { transform: "scale(1)" },
-    ], { duration, fill: "none" });
+  function snapTo(t) {
+    target = shown = Math.min(END, Math.max(0, t));
+    render(shown);
   }
 
-  function countTo(snap, from, duration, alive) {
-    const to = snap.current.total;
-    const start = performance.now();
-    const tick = (now) => {
-      if (!alive()) return;
-      const t = Math.min(1, (now - start) / duration);
-      setCounter(snap, Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3))));
-      if (t < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+  function redraw() {
+    draw();
+    pool = [];
+    buildPlan();
+    for (const item of parts.items) item.key = "";
+    render(shown);
   }
 
-  /** Play the event that leads to snapshot `i`. Resolves when it lands. */
-  async function playEvent(i, speed, alive) {
-    const snap = session.snapshots[i];
-    const prev = session.snapshots[i - 1];
-    const { W, items, anchors, L } = parts;
-    const slot = (id) => items.find((item) => item.id === id);
-    const added = snap.conversation.length > (prev ? prev.conversation.length : 0)
-      ? slot(snap.conversation[snap.conversation.length - 1].id) : null;
-    const T = (ms) => ms * speed;
-    parts.svg.dataset.stage = snap.stage;
-
-    if (snap.stage === "ask" && added) {
-      await fly(added.role, dot(W.ask.a, 14), added, W.ask.c, T(900));
-      return;
-    }
-
-    if (snap.stage === "decide" || snap.stage === "answer") {
-      // The whole list leaves for the model, item by item, top to bottom.
-      const sent = snap.current.items.map((item) => slot(item.id));
-      const M = L.model;
-      const target = { x: M.cx - 8, y: M.cy - 8, w: 16, h: 16 };
-      setCounter(snap, prev ? prev.current.total : 0);
-      countTo(snap, prev && prev.current.sent ? prev.current.total : 0, T(900), alive);
-      const stream = sent.map((s, n) =>
-        fly(s.role, s, target, W.request.c, T(820), { fade: true, delay: T(Math.min(n * 70, 560)) }));
-      await Promise.all(stream);
-      if (!alive()) return;
-      const bar = parts.bars[snap.requests.length - 1];
-      bar.g.classList.add("is-present");
-      parts.bars.forEach((b) => b.g.classList.toggle("is-latest", b === bar));
-      await pulse(parts.model, T(460));
-      if (!alive()) return;
-      if (added) await fly(added.role, dot(W.reply.a, 16), added, W.reply.c, T(760));
-      if (snap.stage === "answer" && alive()) {
-        added?.g.classList.add("is-present");
-        await fly("model", dot(anchors.ledgerYou, 14), dot(W.ask.a, 14), W.ask.c, T(700), { fade: true });
-      }
-      return;
-    }
-
-    if (snap.stage === "run") {
-      await fly("tools", dot(W.run.a, 12), dot(W.run.b, 12), W.run.c, T(620), { fade: true });
-      if (alive()) await pulse(parts.world, T(380));
-      return;
-    }
-
-    if (snap.stage === "return" && added) {
-      await fly(added.role, dot(W.run.b, 16), added, W.run.c, T(820));
-    }
-  }
-
-  async function show(next, { animateFrom = null } = {}) {
-    const mine = ++generation;
-    const alive = () => mine === generation;
-    parts.fx.replaceChildren();
-    // A sequence cut short by a new step still counts as having happened.
-    apply(index);
-    const steps = animateFrom === null ? 0 : next - animateFrom;
-
-    if (prefersReducedMotion() || steps < 1 || steps > 6 || typeof parts.svg.animate !== "function") {
-      index = next;
-      apply(next);
-      return;
-    }
-
-    index = next;
-    const speed = steps > 2 ? 0.5 : 1;
-    for (let i = animateFrom + 1; i <= next; i += 1) {
-      await playEvent(i, speed, alive);
-      if (!alive()) return;
-      apply(i);
-    }
-  }
-
-  draw();
-  apply(0);
+  redraw();
   if ("ResizeObserver" in window) {
-    new ResizeObserver(() => {
-      if (pick() === layoutName) return;
-      generation += 1;
-      draw();
-      apply(index);
-    }).observe(container);
+    new ResizeObserver(() => { if (pick() !== layoutName) redraw(); }).observe(container);
+  }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); }, { threshold: 0.25 })
+      .observe(container);
+  } else {
+    visible = true;
   }
 
-  return { show, get index() { return index; } };
+  return { setTarget, snapTo, get t() { return shown; }, get moving() { return Math.abs(target - shown) > 0.001; } };
 }

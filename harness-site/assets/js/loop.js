@@ -392,26 +392,95 @@ async function main() {
 
   const allItems = [...content.fixed, ...content.session.map((event) => event.item).filter(Boolean)];
   const stageBox = document.getElementById("narrative-scene");
-  const narrative = mountLoopStage(stageBox, session, allItems);
-  let lastNarrative = -1;
-  createScrolly({
-    steps: [...stepsBox.children],
+  const stage = mountLoopStage(stageBox, session, allItems);
+  const spacers = [...stepsBox.children];
+  // Each narrative step rests where its session event has fully happened.
+  const anchors = content.steps.map((step) => step.state.session_step + 1);
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /*
+    Scroll position to stage time. The caption changes halfway between two
+    spacers; the stage then moves from one step's state to the next over the
+    second half of that scroll, so the picture follows the caption.
+  */
+  function timeFromScroll() {
+    const mid = window.innerHeight / 2;
+    const centers = spacers.map((node) => { const r = node.getBoundingClientRect(); return r.top + r.height / 2; });
+    if (mid <= centers[0]) return anchors[0];
+    for (let i = 0; i < centers.length - 1; i += 1) {
+      if (mid >= centers[i + 1]) continue;
+      const boundary = (centers[i] + centers[i + 1]) / 2;
+      const f = Math.min(1, Math.max(0, (mid - boundary) / (centers[i + 1] - boundary)));
+      return anchors[i] + (anchors[i + 1] - anchors[i]) * f;
+    }
+    return anchors[anchors.length - 1];
+  }
+
+  let activeStep = 0;
+  const follow = () => { if (!reduced()) stage.setTarget(timeFromScroll()); };
+  window.addEventListener("scroll", follow, { passive: true });
+  window.addEventListener("resize", follow);
+
+  const scrolly = createScrolly({
+    steps: spacers,
     prev: document.getElementById("narrative-prev"),
     next: document.getElementById("narrative-next"),
     status: document.getElementById("narrative-status"),
     onStep: (i) => {
-      const target = content.steps[i].state.session_step;
-      // Moving forward one narrative step plays every event in between.
-      const from = i === lastNarrative + 1 && lastNarrative >= 0
-        ? content.steps[lastNarrative].state.session_step : null;
-      narrative.show(target, { animateFrom: from });
+      activeStep = i;
       caption.textContent = content.steps[i].text;
       caption.classList.remove("is-fresh");
       void caption.offsetWidth; // restart the fade for the new text
       caption.classList.add("is-fresh");
-      lastNarrative = i;
+      // With reduced motion the stage shows each step's state, with no movement.
+      if (reduced()) stage.snapTo(anchors[i]);
     },
   });
+  follow();
+
+  // Play: scroll the walkthrough at a steady pace. Any input of yours stops it.
+  const play = document.getElementById("narrative-play");
+  let playing = 0;
+  const stopPlay = () => {
+    if (!playing) return;
+    cancelAnimationFrame(playing);
+    playing = 0;
+    play.textContent = "Play";
+    play.setAttribute("aria-pressed", "false");
+  };
+  play.addEventListener("click", () => {
+    if (playing) { stopPlay(); return; }
+    if (reduced()) { scrolly.goTo(Math.min(activeStep + 1, spacers.length - 1)); return; }
+    const end = () => { const r = spacers[spacers.length - 1].getBoundingClientRect(); return r.top + r.height / 2 - window.innerHeight / 2; };
+    if (end() <= 2) {
+      const r = spacers[0].getBoundingClientRect();
+      window.scrollBy({ top: r.top + r.height / 2 - window.innerHeight / 2, behavior: "instant" });
+      stage.snapTo(0);
+      follow();
+    } else if (activeStep === 0) {
+      spacers[0].scrollIntoView({ block: "center", behavior: "instant" });
+    }
+    play.textContent = "Pause";
+    play.setAttribute("aria-pressed", "true");
+    let last = performance.now();
+    let carry = 0;
+    const pace = () => spacers[0].offsetHeight / 6; // px per second: about six seconds a step
+    const step = (now) => {
+      // Wait for the stage to catch up, so nothing is skipped.
+      carry += stage.moving && stage.t < timeFromScroll() - 0.6 ? 0 : (pace() * (now - last)) / 1000;
+      last = now;
+      const left = end();
+      const move = Math.min(Math.floor(carry), Math.max(0, Math.ceil(left)));
+      if (move > 0) { carry -= move; window.scrollBy({ top: move, behavior: "instant" }); }
+      if (left <= 1) { stopPlay(); return; }
+      playing = requestAnimationFrame(step);
+    };
+    playing = requestAnimationFrame(step);
+  });
+  for (const type of ["wheel", "touchstart", "keydown"]) {
+    window.addEventListener(type, (event) => { if (event.target !== play) stopPlay(); }, { passive: true });
+  }
+  for (const id of ["narrative-prev", "narrative-next"]) document.getElementById(id).addEventListener("click", stopPlay);
 
   // The stage pins just under the site header, whatever height that wraps to.
   const header = document.querySelector(".site-header");
