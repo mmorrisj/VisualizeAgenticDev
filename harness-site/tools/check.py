@@ -967,7 +967,12 @@ def check_tokens(report: Report, path: pathlib.Path, data: dict) -> None:
             if isinstance(req, dict) and (req.get("n") != i + 1 or not req.get("tokens", 0) > 0):
                 report.error(path, f"compare.sessions[{s}].requests[{i}] must be numbered {i + 1} with a positive size")
     caching = data.get("caching", {})
-    check_keys(report, path, caching, {"title": str, "intro": str, "finding": str, "requests": list, "miss_note": str}, "caching")
+    check_keys(report, path, caching, {"title": str, "intro": str, "finding": str, "explain": list, "requests": list, "miss_note": str}, "caching")
+    explain = caching.get("explain", []) if isinstance(caching, dict) else []
+    if not explain:
+        report.error(path, "caching.explain must say what caching is before the chart shows it")
+    for i, item in enumerate(explain):
+        check_keys(report, path, item, {"term": str, "text": str}, f"caching.explain[{i}]")
     for i, req in enumerate(caching.get("requests", [])):
         check_keys(report, path, req, {"n": int, "tokens": int, "cached": int}, f"caching.requests[{i}]")
         if isinstance(req, dict) and not 0 <= req.get("cached", 0) <= req.get("tokens", 0):

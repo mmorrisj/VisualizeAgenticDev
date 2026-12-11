@@ -20,7 +20,7 @@ These are non-negotiable. The site will be deployed on an air-gapped network.
 
 | Constraint | What it means in practice |
 |---|---|
-| **No network access at runtime** | No CDNs, no web fonts, no analytics, no external images, no `fetch` to any remote host. Every asset ships in the repo |
+| **No network access at runtime** | No CDNs, no remotely hosted fonts, no analytics, no external images, no `fetch` to any remote host. Every asset ships in the repo |
 | **No build step required to run** | The site must work by opening `index.html` through any static file server. Plain HTML, CSS, and JavaScript (ES modules are fine) |
 | **No runtime dependencies** | No npm packages in the shipped site. No frameworks (React, Vue, D3, etc.). Hand-written SVG and DOM code only |
 | **Works from a subpath** | All links and asset paths are relative, so it can be hosted at `https://internal-host/training/harness/` |
@@ -110,7 +110,7 @@ Note: browsers block `fetch` of local JSON from `file://` URLs. The README must 
 ## 5. Design system
 
 - **Tokens on `:root`:** background, surface, text, muted text, border, accent, accent-2, success, warning. Provide a dark theme under `@media (prefers-color-scheme: dark)` and a manual toggle (`data-theme` on `<html>`).
-- **Fonts:** system font stacks only (`system-ui, …` for text, `ui-monospace, …` for code). No downloaded fonts.
+- **Fonts:** three open-licence variable fonts shipped in `assets/fonts` with their licences: Fraunces for titles and standfirsts, Inter for text, JetBrains Mono for numbers and code. System stacks remain as fallbacks. Nothing is fetched at runtime.
 - **Layout:** desktop only. Students use the course on desktop browsers, so optimize for 1280px and wider: two-column layouts (visual left, explanation right) that use the available width. Phones and tablets are out of scope; narrower windows need not be optimized.
 - **Visual language:** consistent across sections. The model is always drawn the same way, the harness the same way, and tool results the same color everywhere they appear.
 - **No emoji or decorative icon characters.** Use simple SVG shapes if a symbol is needed, with text labels beside them.
@@ -208,7 +208,7 @@ Every section also names one **signature moment**: the single visual the student
   - If one tool result is larger than the space left after compaction, it is truncated to fit, and the visual marks it "truncated".
   - If fixed overhead alone (system prompt, tool definitions, instructions file) exceeds the limit, the simulation does not start. It shows "Overhead exceeds the context window", which is itself a teaching point.
 
-**Presets (buttons):** "Short instructions file", "Bloated instructions file", "Broad request". These match the Module 3 lab (bloated file roughly 5x the short one).
+**Presets (buttons):** "Short instructions file", "Bloated instructions file", "Broad task". These match the Module 3 lab (bloated file roughly 5x the short one).
 
 **Model:** use simple, documented arithmetic in `context.js`, with defaults in `context.json`. Include a comment block explaining every formula. Numbers are illustrative; label the visual "Illustrative numbers."
 
@@ -590,3 +590,6 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.3**
 - Added "Checking the answer" as section 10 of 11: three verifiers on one wrong report, and a sandbox over ten recorded checks on six practice reports, built on the Verification Challenge's synthetic pack (sections 3, 6.10, 9).
+
+**v2.4**
+- Editorial look: bundled fonts replace the system-only rule in section 5; titles and standfirsts use a serif display face, the landing course map is a numbered contents list, and findings and takeaways are set as pull-outs. Sections rise into place on first scroll, and the token chart plays once when first seen; both are skipped with reduced motion.
