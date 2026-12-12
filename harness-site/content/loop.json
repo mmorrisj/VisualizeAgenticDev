@@ -1,6 +1,28 @@
 {
   "id": "loop",
   "concept": "The model is stateless; the harness re-sends the whole conversation on every request.",
+  "scenario": {
+    "heading": "The scenario",
+    "text": "A developer has a small Python project with one failing test. They ask a coding agent a single question and let it investigate. The agent is a model plus a minimal harness with two tools. The animation below replays that one session from start to finish.",
+    "facts": [
+      {
+        "label": "The question",
+        "value": "\"Why is the login test failing?\""
+      },
+      {
+        "label": "The project",
+        "value": "tests/test_login.py, src/auth.py and a test runner"
+      },
+      {
+        "label": "The harness's tools",
+        "value": "read_file and run_command, nothing else"
+      },
+      {
+        "label": "What to watch",
+        "value": "Each request the harness sends, and how much it carries"
+      }
+    ]
+  },
   "module_link": "../course/modules/01-build-a-harness/README.md",
   "source_note": "The Module 1 investigate scenario, replayed by the course's mini-harness. Sizes use the course's estimate of about 4 characters per token.",
   "tokens_per_block": 10,

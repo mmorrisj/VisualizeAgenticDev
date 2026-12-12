@@ -60,7 +60,7 @@ BANNED_WORD_RE = re.compile(r"beginner", re.IGNORECASE)
 
 # Required keys per content file. Extend as phases add content.
 SECTION_KEYS = {"id": str, "concept": str, "module_link": str, "steps": list}
-LOOP_KEYS = {**SECTION_KEYS, "tokens_per_block": int, "fixed": list, "session": list, "predict": dict}
+LOOP_KEYS = {**SECTION_KEYS, "tokens_per_block": int, "fixed": list, "session": list, "predict": dict, "scenario": dict}
 ANATOMY_KEYS = {"takeaways": dict, "id": str, "concept": str, "module_link": str, "tours": list,
                 "components": list, "model": dict, "model_only": str, "intro": str, "bubble": dict}
 TOUR_KEYS = {"id": str, "label": str, "intro": str, "phases": list, "steps": list}
@@ -1068,6 +1068,11 @@ def check_tour(report: Report, path: pathlib.Path, tour: dict, where: str) -> No
 
 def check_loop(report: Report, path: pathlib.Path, data: dict) -> None:
     """Loop session: valid stages and items, and steps that point at real events."""
+    scenario = data.get("scenario", {})
+    if isinstance(scenario, dict):
+        check_keys(report, path, scenario, {"heading": str, "text": str, "facts": list}, "scenario")
+        for i, fact in enumerate(scenario.get("facts", [])):
+            check_keys(report, path, fact, {"label": str, "value": str}, f"scenario.facts[{i}]")
     items = list(data.get("fixed", []))
     for i, event in enumerate(data.get("session", [])):
         if not isinstance(event, dict) or event.get("stage") not in LOOP_STAGES:

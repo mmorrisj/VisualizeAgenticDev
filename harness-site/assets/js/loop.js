@@ -181,6 +181,18 @@ async function main() {
 
   const session = buildSession(content);
   document.getElementById("source-note").textContent = content.source_note;
+  document.getElementById("scenario-heading").textContent = content.scenario.heading;
+  document.getElementById("scenario-text").textContent = content.scenario.text;
+  const facts = document.getElementById("scenario-facts");
+  content.scenario.facts.forEach((fact) => {
+    const row = document.createElement("div");
+    const term = document.createElement("dt");
+    const value = document.createElement("dd");
+    term.textContent = fact.label;
+    value.textContent = fact.value;
+    row.append(term, value);
+    facts.append(row);
+  });
   const hasStale = content.session.some((event) => event.stale);
   const used = new Set([...content.fixed, ...content.session.map((e) => e.item).filter(Boolean)].map((i) => i.role));
   const roles = Object.keys(ROLES).filter((role) => used.has(role));
