@@ -3,19 +3,19 @@
   "concept": "The model is stateless; the harness re-sends the whole conversation on every request.",
   "scenario": {
     "heading": "The scenario",
-    "text": "A developer has a small Python project with one failing test. They ask a coding agent a single question and let it investigate. The agent is a model plus a minimal harness with two tools. The animation below replays that one session from start to finish.",
+    "text": "You ask an AI assistant to summarise yesterday's emails. The assistant is a model plus a harness: the program around the model that holds the conversation and does the actual work. The model cannot open your mailbox. It can only ask the harness to do things, one step at a time. The animation below replays that one session from start to finish.",
     "facts": [
       {
-        "label": "The question",
-        "value": "\"Why is the login test failing?\""
+        "label": "Your request",
+        "value": "\"Summarise yesterday's emails.\""
       },
       {
-        "label": "The project",
-        "value": "tests/test_login.py, src/auth.py and a test runner"
+        "label": "What you see",
+        "value": "A chat window. Everything else here happens behind it."
       },
       {
-        "label": "The harness's tools",
-        "value": "read_file and run_command, nothing else"
+        "label": "What the harness can do",
+        "value": "Load a skill, list emails, read one email. Nothing else."
       },
       {
         "label": "What to watch",
@@ -24,20 +24,20 @@
     ]
   },
   "module_link": "../course/modules/01-build-a-harness/README.md",
-  "source_note": "The Module 1 investigate scenario, replayed by the course's mini-harness. Sizes use the course's estimate of about 4 characters per token.",
+  "source_note": "An illustrative session written for this page, not a recording. Sizes use the course's estimate of about 4 characters per token. Module 1 builds the same loop in code.",
   "tokens_per_block": 10,
   "fixed": [
     {
       "id": "system",
       "role": "system",
-      "label": "System prompt",
-      "tokens": 16
+      "label": "System prompt, with a one-line list of skills",
+      "tokens": 45
     },
     {
       "id": "tools",
       "role": "tools",
-      "label": "Tool definitions: read_file, run_command",
-      "tokens": 93
+      "label": "Tool definitions: load_skill, list_emails, read_email",
+      "tokens": 115
     }
   ],
   "session": [
@@ -46,68 +46,68 @@
       "item": {
         "id": "ask",
         "role": "user",
-        "label": "You: Why is the login test failing?",
-        "tokens": 15
+        "label": "You: Summarise yesterday's emails.",
+        "tokens": 12
       },
-      "explain": "You ask a question. The harness builds request 1 from its system prompt, its tool definitions, and your message. The conversation is just a list the harness owns."
+      "explain": "You type a request into the chat window. The harness builds request 1 from its system prompt, its tool definitions, and your message. The conversation is just a list the harness owns."
     },
     {
       "stage": "decide",
       "item": {
         "id": "call-01",
         "role": "model",
-        "label": "Model: read_file tests/test_login.py",
-        "tokens": 55
+        "label": "Model: load_skill outlook-mail",
+        "tokens": 40
       },
-      "explain": "The harness sends request 1. The model replies with a request for a tool, never a result: it asks to read the failing test. Its reply joins the conversation."
+      "explain": "The harness sends request 1. The system prompt lists an Outlook skill in one line. The model replies with a request, never a result: load that skill's full instructions. Its reply joins the conversation."
     },
     {
       "stage": "run",
-      "explain": "The harness, not the model, reads the file. Every action happens in harness code, as your user. That is where controls belong."
+      "explain": "The harness, not the model, reads the skill from disk. A skill is a file of instructions that is loaded only when a task needs it."
     },
     {
       "stage": "return",
       "item": {
         "id": "result-01",
         "role": "result",
-        "label": "Result: tests/test_login.py",
-        "tokens": 257
+        "label": "Result: Outlook skill instructions",
+        "tokens": 250
       },
-      "explain": "The whole test file comes back as a tool result, which is ordinary text in the conversation. It will be re-sent on every request from here on."
+      "explain": "The skill's instructions come back as a tool result, which is ordinary text in the conversation. They will be re-sent on every request from here on."
     },
     {
       "stage": "decide",
       "item": {
         "id": "call-02",
         "role": "model",
-        "label": "Model: run_command python3 run_tests.py -q",
-        "tokens": 45
+        "label": "Model: list_emails yesterday",
+        "tokens": 38
       },
-      "explain": "Request 2 jumps in size, because the test file is now in the history. The model kept nothing from request 1; it reads everything again. Now it asks to run the tests."
+      "explain": "Request 2 jumps in size, because the skill is now in the history. The model kept nothing from request 1; it reads everything again. Following the skill, it asks for yesterday's emails."
     },
     {
       "stage": "run",
-      "explain": "Before running a command, this harness asks you: allow `python3 run_tests.py -q`? A denial would not be an error. The model would receive \"Permission denied by user.\" and reason about it."
+      "explain": "Before touching your mailbox, this harness asks you: allow it to list yesterday's emails? A refusal would not be an error. The model would receive \"Permission denied by user.\" and reason about it."
     },
     {
       "stage": "return",
       "item": {
         "id": "result-02",
         "role": "result",
-        "label": "Result: test output, exit code 1",
-        "tokens": 212
+        "label": "Result: 12 emails, sender and subject",
+        "tokens": 230
       },
-      "explain": "The test output comes back. One test fails."
+      "explain": "The list comes back: twelve emails, each with a sender and a subject line."
     },
     {
       "stage": "decide",
       "item": {
         "id": "call-03",
         "role": "model",
-        "label": "Model: search \"def verify_password\"",
-        "tokens": 59
+        "label": "Model: search_emails \"budget\"",
+        "tokens": 42
       },
-      "explain": "Request 3 carries both tool results. The model asks to search for the function under test, but this harness only has read_file and run_command."
+      "explain": "Request 3 carries the skill and the list. One subject mentions a budget deadline. The model asks to search for related emails, but this harness has no search tool."
     },
     {
       "stage": "run",
@@ -118,79 +118,79 @@
       "item": {
         "id": "result-03",
         "role": "result",
-        "label": "Result: Unknown tool: search",
-        "tokens": 28
+        "label": "Result: Unknown tool: search_emails",
+        "tokens": 14
       },
-      "explain": "The answer is the text \"Unknown tool: search\", and that answer becomes context too. Models can ask for tools that do not exist."
+      "explain": "The answer is the text \"Unknown tool: search_emails\", and that answer becomes context too. Models can ask for tools that do not exist."
     },
     {
       "stage": "decide",
       "item": {
         "id": "call-04",
         "role": "model",
-        "label": "Model: read_file src/auth.py",
-        "tokens": 32
+        "label": "Model: read_email 7",
+        "tokens": 30
       },
-      "explain": "Request 4. The model adapts and asks to read the source file directly."
+      "explain": "Request 4. The model adapts and asks to read the budget email in full."
     },
     {
       "stage": "run",
-      "explain": "The harness reads src/auth.py."
+      "explain": "The harness fetches that one email from Outlook."
     },
     {
       "stage": "return",
       "item": {
         "id": "result-04",
         "role": "result",
-        "label": "Result: src/auth.py",
-        "tokens": 151
+        "label": "Result: email 7, \"Budget sign-off due Friday\"",
+        "tokens": 160
       },
-      "explain": "The source file is appended. The conversation is now close to eight times the size of request 1."
+      "explain": "The email's full text is appended. The conversation is now more than five times the size of request 1."
     },
     {
       "stage": "answer",
       "item": {
         "id": "answer",
         "role": "model",
-        "label": "Model: Found it. auth.py returns True for an empty hash. I haven't changed anything.",
-        "tokens": 84
+        "label": "Model: 12 emails. One needs you: budget sign-off by Friday. I haven't sent or changed anything.",
+        "tokens": 90
       },
-      "explain": "Request 5 is sent. This time the reply has no tool requests, which is the loop's only exit. The model reports the bug and stops."
+      "explain": "Request 5 is sent. This time the reply has no tool requests, which is the loop's only exit. The model writes the summary and stops."
     }
   ],
   "steps": [
     {
-      "text": "You ask why the login test is failing. The harness builds request 1: its system prompt, its tool definitions, and your message. That is everything the model will see.",
+      "text": "You ask for a summary of yesterday's emails. The harness builds request 1: its system prompt, its tool definitions, and your message. That is everything the model will see.",
       "state": {
         "session_step": 0
       }
     },
     {
-      "text": "The harness sends request 1. The model cannot open files. It replies with a request: read the failing test.",
+      "text": "The harness sends request 1. The model cannot open your mailbox. It replies with a request: load the Outlook skill.",
       "state": {
         "session_step": 1
       }
     },
     {
-      "text": "The harness runs the tool. The whole test file comes back and is appended to the conversation.",
+      "text": "The harness loads the skill. Its full instructions come back and are appended to the conversation.",
       "state": {
         "session_step": 3
       }
     },
     {
-      "text": "Request 2 carries everything again: system prompt, tools, your question, the model's tool call, and the test file. The model kept nothing from request 1.",
+      "text": "Request 2 carries everything again: system prompt, tools, your request, the model's tool call, and the skill. The model kept nothing from request 1.",
       "state": {
         "session_step": 4
       }
     },
     {
-      "text": "The model asked for a search tool this harness does not have. The harness answers anyway, and \"Unknown tool: search\" becomes part of the conversation.",
+      "text": "The model asked for a search tool this harness does not have. The harness answers anyway, and \"Unknown tool: search_emails\" becomes part of the conversation.",
       "state": {
         "session_step": 9
       }
     },
     {
-      "text": "By the time the model reports the bug, five requests have been sent. Each one carried everything before it.",
+      "text": "By the time the model writes the summary, five requests have been sent. Each one carried everything before it.",
       "state": {
         "session_step": 13
       }
@@ -201,8 +201,9 @@
     "choices": [
       "About the same as request 1",
       "About twice as big",
-      "About eight times as big"
+      "About six times as big"
     ],
     "reveal": "Request 5 is {last_request} tokens, about {growth} times request 1, because it carries everything from requests 1 to 4. Across all five requests the harness sent {total_input} tokens of input. The token growth section looks at that total."
-  }
+  },
+  "world_label": "Outlook, files"
 }

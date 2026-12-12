@@ -556,7 +556,7 @@ The written course (the `harness-course` folder) is the content source. Relevant
 | Site section | Source |
 |---|---|
 | Harness anatomy | `README.md` sections 2 and 4 |
-| Agent loop | `modules/01-build-a-harness/README.md`; `mini-harness/scenarios/investigate.json` for the step script |
+| Agent loop | `modules/01-build-a-harness/README.md`; the step script is an illustrative email-summary session written for the page |
 | Context window | `modules/03-context-engineering/README.md` |
 | Token growth | `modules/07-token-observability/README.md` |
 | Extensions | `modules/05-extensibility/README.md` sections 1 and 7 |
@@ -602,3 +602,4 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 - Landing: the harness diagram has slow ambient motion, off with reduced motion.
 - Agent loop (section 6.2): the separate step-by-step sandbox is folded into the stage. Back and Next stop on every event with its explanation, and the "What does the model see?" panel is part of the stage. The old box-and-arrow loop diagram is removed.
 - Agent loop (section 6.2): a short scenario block above the stage says what session is replayed: the question, the project, the harness's tools, and what to watch. Its text is `scenario` in `loop.json`.
+- Agent loop (section 6.2): the session is now an illustrative everyday one, not the Module 1 coding replay: you ask for a summary of yesterday's emails; the model loads an Outlook skill, lists the mailbox (permission prompt), asks for a search tool that does not exist, reads one email, and answers. Sizes are written for the page at about 4 characters per token and the source note says so. The box the harness acts on is labelled from `world_label` in `loop.json`.
