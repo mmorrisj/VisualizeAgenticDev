@@ -8,9 +8,9 @@ name: Site checks and Pages deploy
 on:
   push:
     branches: [main]
-    paths: ["harness-site/**", "course/**", ".github/workflows/pages.yml"]
+    paths: ["harness-site/**", "course/**", "prompt-lab/README.md", ".github/workflows/pages.yml"]
   pull_request:
-    paths: ["harness-site/**", "course/**", ".github/workflows/pages.yml"]
+    paths: ["harness-site/**", "course/**", "prompt-lab/README.md", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -48,6 +48,8 @@ jobs:
         run: |
           mkdir -p _site
           cp -r harness-site course _site/
+          # Three sections link to the Prompt Lab README; the reader page shows it.
+          mkdir -p _site/prompt-lab && cp prompt-lab/README.md _site/prompt-lab/
           # Version every script, stylesheet, and content URL so a release
           # never mixes new and cached modules.
           python3 harness-site/tools/stamp.py _site/harness-site "${GITHUB_SHA::12}"
