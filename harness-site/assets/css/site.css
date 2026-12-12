@@ -1584,3 +1584,16 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .scenario-facts dt { font-size: 0.82rem; color: var(--muted); padding-top: 2px; }
 .scenario-facts dd { margin: 0; font-size: 0.95rem; }
 @media (max-width: 760px) { .scenario { grid-template-columns: 1fr; } }
+
+/* Context window stage: the level, the 80% line, and what compaction removes. */
+.stage-threshold line { stroke: var(--warning); stroke-width: 1.5; stroke-dasharray: 5 4; transition: stroke-width 200ms; }
+.stage-threshold.is-hot line { stroke: var(--danger); stroke-width: 2.5; }
+.stage-svg .stage-threshold-label { font-size: 12px; fill: var(--warning); font-weight: 600; }
+.stage-threshold.is-hot .stage-threshold-label { fill: var(--danger); }
+.stage-svg .stage-banner { fill: var(--danger); font-weight: 700; paint-order: stroke; stroke: var(--stage-bg); stroke-width: 5px; }
+.stage-item.is-removed .stage-item-bar { fill: var(--role-summary); }
+.stage-item.is-squeezing .stage-item-bar { stroke: var(--danger); stroke-width: 1.5; }
+.stage-bar-cut { fill: none; stroke: var(--danger); stroke-width: 1; stroke-dasharray: 3 2; transition: opacity 300ms; }
+.stage-call { margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); font-family: var(--font-mono); }
+.section-after-stage { margin-top: 28px; }
+@media (max-width: 760px) { .stage-call { display: none; } }

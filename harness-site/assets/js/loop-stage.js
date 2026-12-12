@@ -12,7 +12,8 @@
   see "Time" below.
 */
 
-import { ROLES, el, text, createScene, prefersReducedMotion } from "./scene.js";
+import { ROLES, el, text, createScene } from "./scene.js";
+import { createClock } from "./stage-clock.js";
 
 const fmt = (n) => n.toLocaleString("en-US");
 
@@ -433,67 +434,19 @@ export function mountLoopStage(container, session, allItems, { onFrame = () => {
 
   /* Clock ------------------------------------------------------------------------ */
 
-  let shown = 0;
-  let target = 0;
-  let visible = false;
-  let frame = 0;
-  let last = 0;
-
-  function tick(now) {
-    frame = 0;
-    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
-    last = now;
-    const gap = target - shown;
-    if (Math.abs(gap) < 0.0005) { shown = target; render(shown); onFrame(shown); onArrive(shown); return; }
-    // Forward at a pace you can watch; faster only when far behind. Back is quick.
-    const speed = gap > 0 ? (pace || Math.max(0.7, gap * 1.0)) : Math.max(2.5, -gap * 4);
-    shown += Math.sign(gap) * Math.min(Math.abs(gap), speed * dt);
-    render(shown);
-    onFrame(shown);
-    if (visible) frame = requestAnimationFrame(tick);
-  }
-
-  function wake() {
-    if (frame || !visible) return;
-    last = performance.now();
-    frame = requestAnimationFrame(tick);
-  }
-
-  let motion = !prefersReducedMotion();
-  let pace = 0; // events per second while playing; 0 means "catch up"
-  function setTarget(t, { rate = 0 } = {}) {
-    target = Math.min(END, Math.max(0, t));
-    pace = rate;
-    if (!motion) { shown = target; render(shown); onFrame(shown); return; }
-    if (Math.abs(target - shown) < 0.0005) { onArrive(shown); return; }
-    wake();
-  }
-  function allowMotion(on) { motion = on; }
-
-  function snapTo(t) {
-    target = shown = Math.min(END, Math.max(0, t));
-    render(shown);
-    onFrame(shown);
-  }
+  const clock = createClock(container, { end: END, render, onFrame, onArrive });
 
   function redraw() {
     draw();
     pool = [];
     buildPlan();
     for (const item of parts.items) item.key = "";
-    render(shown);
+    clock.refresh();
   }
 
   redraw();
   if ("ResizeObserver" in window) {
     new ResizeObserver(() => { if (pick() !== layoutName) redraw(); }).observe(container);
   }
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); }, { threshold: 0.25 })
-      .observe(container);
-  } else {
-    visible = true;
-  }
-
-  return { setTarget, snapTo, allowMotion, end: END, get t() { return shown; }, get moving() { return Math.abs(target - shown) > 0.001; } };
+  return clock;
 }

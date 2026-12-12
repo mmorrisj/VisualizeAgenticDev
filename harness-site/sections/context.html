@@ -42,31 +42,37 @@
     <section class="section-block" aria-labelledby="replay-title">
       <h2 id="replay-title"></h2>
       <p class="note" id="replay-intro"></p>
-      <div class="sandbox">
-        <div>
-          <div class="visual-frame" id="replay-scene"></div>
-          <ul class="legend context-legend"></ul>
-        </div>
-        <div class="panel">
-          <p class="stage-label" id="replay-status"></p>
-          <div aria-live="polite">
-            <p id="replay-caption"></p>
-            <p class="note" id="replay-call"></p>
+    </section>
+
+    <!-- The replay as a full-width stage that plays when it comes into view. -->
+    <section class="stage" aria-label="Replay">
+      <div class="stage-pin">
+        <div class="stage-inner">
+          <div class="stage-scene" id="replay-scene"></div>
+          <div class="stage-foot">
+            <div class="stage-text">
+              <p class="stage-step" id="replay-status"></p>
+              <p class="stage-caption-text" id="replay-caption" aria-live="polite"></p>
+              <p class="stage-call" id="replay-call"></p>
+              <p class="stage-motion" id="replay-motion" hidden>Your device asks for reduced motion, so this stays still. <button type="button" class="button">Turn on motion</button></p>
+            </div>
+            <div class="stage-controls">
+              <ul class="legend context-legend"></ul>
+              <div class="stepper">
+                <button type="button" class="button button-primary" id="replay-play" aria-pressed="false">Play</button>
+                <button type="button" class="button" id="replay-prev">Back</button>
+                <button type="button" class="button" id="replay-next">Next</button>
+              </div>
+              <label class="stage-seek"><span class="visually-hidden">Position in the session</span>
+                <input type="range" id="replay-seek" min="0" max="15" step="0.01" value="0">
+              </label>
+            </div>
           </div>
-          <dl class="readouts">
-            <dt>Request size</dt><dd id="replay-size"></dd>
-            <dt>Share of the window</dt><dd id="replay-share"></dd>
-            <dt>Compactions so far</dt><dd id="replay-compactions"></dd>
-            <dt>Total input sent</dt><dd id="replay-total"></dd>
-          </dl>
-          <div class="stepper">
-            <button type="button" class="button" id="replay-prev">Back</button>
-            <button type="button" class="button button-primary" id="replay-next">Next</button>
-            <button type="button" class="button" id="replay-restart">Start over</button>
-          </div>
-          <p class="note keys">Keys: <kbd>Left</kbd> <kbd>Right</kbd> step</p>
         </div>
       </div>
+    </section>
+
+    <section class="section-block section-after-stage">
       <p class="panel finding section-gap" hidden><strong>What this shows.</strong> <span data-finding="replay"></span></p>
     </section>
 

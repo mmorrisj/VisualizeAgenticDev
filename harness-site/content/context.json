@@ -6,7 +6,7 @@
  "source_note": "Replay and Lab A numbers were measured by running the course's mini-harness with its mock model; sizes use its estimate of about 4 characters per token. The simulator is a simplified model of the same harness; its numbers are illustrative.",
  "replay": {
   "title": "Tool results fill the window until the harness compacts",
-  "intro": "The course's long-session scenario, run with a deliberately small 2,500-token window so compaction happens. Step through the 15 requests.",
+  "intro": "The course's long-session scenario, run with a deliberately small 2,500-token window so compaction happens. The animation plays its 15 requests; pause or step through them at any point.",
   "limit": 2500,
   "threshold": 0.8,
   "requests": [

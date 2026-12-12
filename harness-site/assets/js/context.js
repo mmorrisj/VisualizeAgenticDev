@@ -8,12 +8,15 @@
     so compaction shows as a sudden drop
 
   1. Replay: Module 3 Lab B, measured by running the course's mini-harness.
+     It is drawn by context-stage.js as a stage that plays by itself.
   2. Lab A: what an instructions file costs across a session (measured).
   3. Simulator: a simplified model of the same harness (illustrative).
 */
 
 import { initPage, initSection } from "./common.js";
-import { el, text, createScene, setSceneLabel, renderLegend, animate, setSceneInteractive } from "./scene.js";
+import { el, text, createScene, setSceneLabel, renderLegend, setSceneInteractive } from "./scene.js";
+import { mountContextStage } from "./context-stage.js";
+import { runStagePlayer } from "./stage-player.js";
 
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
 const pct = (part, whole) => `${Math.round((100 * part) / Math.max(whole, 1))}%`;
@@ -150,91 +153,28 @@ function drawRequestChart(svg, requests, limit, threshold, { selected, upTo = re
 /* 1. Replay ------------------------------------------------------------------------- */
 
 function createReplay(replay) {
-  const box = document.getElementById("replay-scene");
-  const els = {
-    status: document.getElementById("replay-status"),
-    call: document.getElementById("replay-call"),
-    caption: document.getElementById("replay-caption"),
-    size: document.getElementById("replay-size"),
-    share: document.getElementById("replay-share"),
-    compactions: document.getElementById("replay-compactions"),
-    totalInput: document.getElementById("replay-total"),
-    prev: document.getElementById("replay-prev"),
-    next: document.getElementById("replay-next"),
-    restart: document.getElementById("replay-restart"),
-  };
   const reqs = replay.requests;
-  let index = 0;
-
-  function render(animateFrom = null) {
-    const req = reqs[index];
-    const svg = createScene(box, { width: G.width, height: G.height, label: "" });
-    const positions = drawWindowBar(svg, req, replay.limit, replay.threshold);
-    drawRequestChart(svg, reqs, replay.limit, replay.threshold, { selected: index, upTo: index + 1 });
-
-    // Compaction: the file contents that were just removed crumble away.
-    if (animateFrom !== null && req.compacted) {
-      const prev = reqs[animateFrom];
-      const prevPositions = drawWindowBarPositions(prev, replay.limit);
-      req.results.forEach((r, i) => {
-        if (!r.removed || !prev.results[i] || prev.results[i].removed) return;
-        const p = prevPositions[i];
-        const ghost = el("rect", {
-          class: "block role-result crumble", x: p.x + 0.5, y: G.bar.y + 6, width: Math.max(0.5, p.w - 1), height: G.bar.h - 12, rx: 2, "aria-hidden": "true",
-        }, svg);
-        animate(ghost, [
-          { transform: "translate(0px, 0px)", opacity: 0.95 },
-          { transform: `translate(0px, ${36 + (i % 3) * 10}px)`, opacity: 0 },
-        ], { duration: 900, delay: i * 60 }).then(() => ghost.remove());
-      });
-    }
-
-    const sent = reqs.slice(0, index + 1);
-    const compactions = sent.filter((r) => r.compacted).length;
-    els.status.textContent = `Request ${req.n} of ${reqs.length}`;
-    els.call.textContent = req.call ? `Then the model asks for: ${req.call}` : "Then the model answers, and the session ends.";
-    els.caption.textContent = req.caption;
-    els.size.textContent = `${fmt(req.reported)} tokens`;
-    els.share.textContent = pct(req.reported, replay.limit);
-    els.compactions.textContent = req.compacted
-      ? `${compactions} (this one: ${fmt(req.compacted.before)} to ${fmt(req.compacted.after)})`
-      : String(compactions);
-    els.totalInput.textContent = `${fmt(sent.reduce((a, r) => a + r.reported, 0))} tokens`;
-    els.prev.disabled = index === 0;
-    els.next.disabled = index === reqs.length - 1;
-
-    const removed = req.results.filter((r) => r.removed).length;
-    setSceneLabel(svg, `Request ${req.n} of ${reqs.length}: ${fmt(req.reported)} tokens, ${pct(req.reported, replay.limit)} of a ${fmt(replay.limit)}-token window. `
-      + `${req.results.length} tool results, ${removed} removed by compaction. Requests so far: ${sent.map((r) => fmt(r.reported)).join(", ")}.`);
-  }
-
-  // Positions of a request's results in the bar, without drawing it.
-  function drawWindowBarPositions(request, limit) {
-    const scale = G.bar.w / limit;
-    let x = G.bar.x;
-    const positions = {};
-    for (const s of segmentsOf(request)) {
-      const w = Math.max(1, s.tokens * scale);
-      if (s.index !== undefined) positions[s.index] = { x, w };
-      x += w;
-    }
-    return positions;
-  }
-
-  const go = (i, animated = false) => {
-    const from = index;
-    index = Math.max(0, Math.min(reqs.length - 1, i));
-    render(animated && index === from + 1 ? from : null);
-  };
-  els.prev.addEventListener("click", () => go(index - 1));
-  els.next.addEventListener("click", () => go(index + 1, true));
-  els.restart.addEventListener("click", () => go(0));
-  box.closest("section").addEventListener("keydown", (event) => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === "ArrowRight" && !els.next.disabled) { event.preventDefault(); go(index + 1, true); }
-    if (event.key === "ArrowLeft" && !els.prev.disabled) { event.preventDefault(); go(index - 1); }
+  const call = document.getElementById("replay-call");
+  runStagePlayer({
+    section: document.getElementById("replay-scene").closest(".stage"),
+    els: {
+      caption: document.getElementById("replay-caption"),
+      status: document.getElementById("replay-status"),
+      play: document.getElementById("replay-play"),
+      prev: document.getElementById("replay-prev"),
+      next: document.getElementById("replay-next"),
+      seek: document.getElementById("replay-seek"),
+      motionNote: document.getElementById("replay-motion"),
+    },
+    mount: (callbacks) => mountContextStage(document.getElementById("replay-scene"), replay, callbacks),
+    caption: (k) => reqs[k].caption,
+    status: (k) => {
+      call.textContent = reqs[k].call ? `Then the model asks for: ${reqs[k].call}` : "Then the model answers, and the session ends.";
+      return `Request ${reqs[k].n} of ${reqs.length}${reqs[k].compacted ? ": compaction" : ""}`;
+    },
+    // A compacting request has more to show, so it plays more slowly.
+    rate: (k) => (reqs[k].compacted ? 0.3 : 0.55),
   });
-  render();
 }
 
 /* 2. Lab A -------------------------------------------------------------------------- */

@@ -78,6 +78,9 @@ harness-site/
 │       ├── scene.js           # shared visual world + token-block primitives
 │       ├── scrolly.js         # links narrative scroll steps to scene states
 │       ├── loop-stage.js      # the agent loop's full-screen pinned walkthrough
+│       ├── context-stage.js   # the context window's replay, drawn as a stage
+│       ├── stage-clock.js     # the clock every stage runs on
+│       ├── stage-player.js    # play, pause, step and scrub controls for a stage
 │       ├── anatomy.js
 │       ├── loop.js
 │       ├── context.js
@@ -194,7 +197,9 @@ Every section also names one **signature moment**: the single visual the student
 
 **Signature moment:** tool results pour into the window. At 80% the oldest blocks are squeezed into a hatched summary tile, and a few fine-detail blocks visibly crumble away. Compaction loses detail, and the student sees it happen.
 
-**Visual:** a horizontal context window with a visible limit line. Segments: harness system prompt, tool definitions, instructions file, conversation, tool results.
+**Replay (v2.5):** the measured Lab B session is a stage (section 5) that plays by itself. The window is a container as tall as the limit; fixed overhead sits at the bottom, each tool result stacks on top, and the 80% line is drawn across it. When the level crosses the line, older results collapse to hatched stubs and their contents drift away. A counter shows the request size and its share of the window; one bar per request shows the sawtooth, with what each compaction cut off kept as an outline. One caption per request; Pause, Back, Next, arrow keys and a scrub bar.
+
+**Simulator visual:** a horizontal context window with a visible limit line. Segments: harness system prompt, tool definitions, instructions file, conversation, tool results.
 
 **Controls (sliders, each with a numeric readout):**
 - Instructions file size
@@ -601,5 +606,6 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 - Phones: the section links stay on one row that scrolls sideways, and side-by-side layouts stack.
 - Landing: the harness diagram has slow ambient motion, off with reduced motion.
 - Agent loop (section 6.2): the separate step-by-step sandbox is folded into the stage. Back and Next stop on every event with its explanation, and the "What does the model see?" panel is part of the stage. The old box-and-arrow loop diagram is removed.
+- Context window (section 6.3): the Lab B replay is now a self-playing stage in place of the stepper and side panel. The numbers are unchanged. The stage clock and the play controls are shared modules (`stage-clock.js`, `stage-player.js`); the agent loop stage uses the same clock.
 - Agent loop (section 6.2): a short scenario block above the stage says what session is replayed: the question, the project, the harness's tools, and what to watch. Its text is `scenario` in `loop.json`.
 - Agent loop (section 6.2): the session is now an illustrative everyday one, not the Module 1 coding replay: you ask for a summary of yesterday's emails; the model loads an Outlook skill, lists the mailbox (permission prompt), reads the two emails that need attention, and answers. Sizes are written for the page at about 4 characters per token and the source note says so. The box the harness acts on is labelled from `world_label` in `loop.json`.
