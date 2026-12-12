@@ -67,7 +67,7 @@ const onCurve = (a, c, b, t) => ({
  * @param {ReturnType<import("./loop.js").buildSession>} session
  * @param {object[]} allItems  every item the session ever holds, in order
  */
-export function mountLoopStage(container, session, allItems, { onFrame = () => {}, onArrive = () => {} } = {}) {
+export function mountLoopStage(container, session, allItems, { onFrame = () => {}, onArrive = () => {}, worldLabel = "Files, shell" } = {}) {
   let layoutName = null;
   let parts = null;
 
@@ -147,11 +147,11 @@ export function mountLoopStage(container, session, allItems, { onFrame = () => {
     el("circle", { class: "stage-you-shape", cx: L.you.x, cy: L.you.y, r: L.you.r }, you);
     text(you, L.you.x, L.you.y + 6, "You", { "text-anchor": "middle", class: "stage-node-label" });
 
-    // Files and shell: only the harness reaches them.
+    // The outside world (mailbox, files, shell): only the harness reaches it.
     const world = el("g", { class: "stage-node stage-world" }, svg);
     const WB = L.world;
     el("rect", { class: "stage-world-shape", x: WB.x - WB.w / 2, y: WB.y - WB.h / 2, width: WB.w, height: WB.h, rx: 12 }, world);
-    text(world, WB.x, WB.y + 5, "Files, shell", { "text-anchor": "middle", class: "stage-node-label" });
+    text(world, WB.x, WB.y + 5, worldLabel, { "text-anchor": "middle", class: "stage-node-label" });
 
     // The harness and its ledger.
     const harness = el("g", { class: "stage-node stage-harness" }, svg);

@@ -262,6 +262,7 @@ async function main() {
   }
 
   const stage = mountLoopStage(document.getElementById("narrative-scene"), session, allItems, {
+    worldLabel: content.world_label,
     onFrame: (t) => {
       if (!seeking) seek.value = String(t);
       prev.disabled = t <= 1 + EPS;
