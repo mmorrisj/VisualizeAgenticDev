@@ -177,6 +177,8 @@ Every section also names one **signature moment**: the single visual the student
 
 **Signature moment:** on every request the whole conversation visibly streams back into the model. By the fifth request the stream is long, and the re-sending is obvious.
 
+**Scenario:** a short block above the stage introduces the session being replayed (`scenario` in `loop.json`).
+
 **Visual:** one stage (section 5, v2.5). The harness holds the conversation as a ledger that only grows, one block per item, sized by tokens and coloured by role. You, the model, and the files and shell sit around it. A counter shows the size of the request just sent, and one bar per request builds up beside it.
 
 **Interactions:**
@@ -599,3 +601,4 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 - Phones: the section links stay on one row that scrolls sideways, and side-by-side layouts stack.
 - Landing: the harness diagram has slow ambient motion, off with reduced motion.
 - Agent loop (section 6.2): the separate step-by-step sandbox is folded into the stage. Back and Next stop on every event with its explanation, and the "What does the model see?" panel is part of the stage. The old box-and-arrow loop diagram is removed.
+- Agent loop (section 6.2): a short scenario block above the stage says what session is replayed: the question, the project, the harness's tools, and what to watch. Its text is `scenario` in `loop.json`.

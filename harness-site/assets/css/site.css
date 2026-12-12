@@ -1573,3 +1573,14 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .stage-seen .note { margin: 8px 0 0; font-size: 0.82rem; }
 .stage .stepper { flex-wrap: wrap; }
 @media (max-width: 760px) { .stage-seen { right: 16px; width: calc(100% - 32px); max-height: 55%; } }
+
+/* Scenario: what the walkthrough replays, set above the stage. */
+.scenario { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px 48px; align-items: start; margin: 0 0 28px; padding-top: 20px; border-top: 1px solid var(--border); }
+.scenario-kicker { font: 650 0.78rem var(--font-text); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.scenario p { margin: 0; max-width: 58ch; font-size: 1.05rem; line-height: 1.55; }
+.scenario-facts { margin: 0; display: grid; gap: 0; }
+.scenario-facts > div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.scenario-facts > div:first-child { padding-top: 0; }
+.scenario-facts dt { font-size: 0.82rem; color: var(--muted); padding-top: 2px; }
+.scenario-facts dd { margin: 0; font-size: 0.95rem; }
+@media (max-width: 760px) { .scenario { grid-template-columns: 1fr; } }
