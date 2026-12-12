@@ -35,14 +35,22 @@
     <p class="badge">Section 2 of 11</p>
     <h1>The agent loop</h1>
     <p class="concept" data-content="concept"></p>
-    <p class="note" data-content="block-scale"></p>
 
-    <!-- Walkthrough: a full-width stage stays pinned while the page scrolls. -->
+    <!-- Walkthrough: a full-width stage that plays when it comes into view. -->
     <section class="stage" aria-labelledby="narrative-heading">
       <h2 id="narrative-heading" class="visually-hidden">Walkthrough</h2>
       <div class="stage-pin">
         <div class="stage-inner">
           <div class="stage-scene" id="narrative-scene"></div>
+          <div class="stage-seen" id="seen-panel" hidden>
+            <div class="stage-seen-head">
+              <h3 id="seen-title"></h3>
+              <button type="button" class="button" id="seen-close">Close</button>
+            </div>
+            <ol class="seen-list" id="seen-list"></ol>
+            <p class="seen-total"><span>Total</span><span class="mono" id="seen-total"></span></p>
+            <p class="note" id="seen-conversation"></p>
+          </div>
           <div class="stage-foot">
             <div class="stage-text">
               <p class="stage-step" id="narrative-status"></p>
@@ -55,14 +63,15 @@
                 <button type="button" class="button button-primary" id="narrative-play" aria-pressed="false">Play</button>
                 <button type="button" class="button" id="narrative-prev">Back</button>
                 <button type="button" class="button" id="narrative-next">Next</button>
-                <span class="stage-hint">or scroll</span>
+                <button type="button" class="button" id="seen-toggle" aria-expanded="false" aria-controls="seen-panel">What does the model see?</button>
               </div>
+              <label class="stage-seek"><span class="visually-hidden">Position in the session</span>
+                <input type="range" id="narrative-seek" min="0" max="14" step="0.01" value="0">
+              </label>
             </div>
           </div>
         </div>
       </div>
-      <!-- One spacer per step: scrolling through them advances the stage. -->
-      <div class="stage-steps" id="narrative-steps" aria-hidden="true"></div>
     </section>
 
     <!-- Predict, then reveal. Unscored. -->
@@ -71,44 +80,6 @@
       <p id="predict-question"></p>
       <div class="choices" id="predict-choices" role="group" aria-labelledby="predict-heading"></div>
       <p class="reveal" id="predict-reveal" aria-live="polite"></p>
-    </section>
-
-    <!-- Sandbox: every event in the session, one step at a time. -->
-    <section class="section-block" aria-labelledby="sandbox-heading">
-      <h2 id="sandbox-heading">Step through the whole session</h2>
-      <p class="note">Every request, tool call, and result in the session. <span data-content="block-scale"></span></p>
-      <div class="sandbox">
-        <div>
-          <div class="visual-frame" id="sandbox-scene"></div>
-          <ul class="legend loop-legend"></ul>
-          <div class="stepper">
-            <button type="button" class="button" id="sandbox-prev">Back</button>
-            <button type="button" class="button button-primary" id="sandbox-next">Next</button>
-            <button type="button" class="button" id="sandbox-reset">Start over</button>
-            <span class="stepper-status" id="sandbox-status"></span>
-          </div>
-          <p class="note keys">Keys: <kbd>Left</kbd> <kbd>Right</kbd> step</p>
-        </div>
-
-        <div class="panel">
-          <p class="stage-label" id="panel-stage"></p>
-          <p id="panel-explain" aria-live="polite"></p>
-          <dl class="readouts">
-            <dt id="readout-request-label">Request</dt>
-            <dd id="readout-request"></dd>
-            <dt>Conversation now</dt>
-            <dd id="readout-conversation"></dd>
-            <dt>Total input sent</dt>
-            <dd id="readout-total"></dd>
-          </dl>
-          <button type="button" class="button" id="seen-toggle" aria-expanded="false" aria-controls="seen-panel">What does the model see?</button>
-          <div class="seen-panel" id="seen-panel" hidden>
-            <h3 id="seen-title"></h3>
-            <ol class="seen-list" id="seen-list"></ol>
-            <p class="seen-total"><span>Total</span><span class="mono" id="seen-total"></span></p>
-          </div>
-        </div>
-      </div>
     </section>
 
     <section class="section-block panel quiz" aria-labelledby="quiz-heading">

@@ -175,16 +175,14 @@ Every section also names one **signature moment**: the single visual the student
 
 **Concept:** the model is stateless; the harness re-sends the whole conversation on every request.
 
-**Signature moment:** every turn, the whole conversation visibly travels back into the model as a growing train of blocks. By step 5 the train is long, and the re-sending is obvious.
+**Signature moment:** on every request the whole conversation visibly streams back into the model. By the fifth request the stream is long, and the re-sending is obvious.
 
-**Visual, two parts:**
-- A loop diagram with four stages: You ask, Model decides, Harness runs the tool, Result returns. The active stage is highlighted.
-- A stacked "request" bar showing what is sent on the current request: system prompt, tool definitions, and each message, with tool results in their own color. The bar grows as the session continues.
+**Visual:** one stage (section 5, v2.5). The harness holds the conversation as a ledger that only grows, one block per item, sized by tokens and coloured by role. You, the model, and the files and shell sit around it. A counter shows the size of the request just sent, and one bar per request builds up beside it.
 
 **Interactions:**
-- **Next** and **Back** buttons step through a scripted session. Use the practice-app investigation as the script: read the test file, run the tests, search for the function, read the source file, report the finding. Store the steps in `loop.json` with a label and a token size for each piece.
-- At each step, the side panel explains what happened and shows the running request size.
-- A **"What does the model see?"** button opens a panel listing every item in the current request, in order.
+- Left alone, the stage plays a six-step tour of the scripted session (`loop.json` "steps"), with a caption per step.
+- **Back**, **Next**, the arrow keys and a scrub bar move through every event of the session (`loop.json` "session"), each with its own explanation. Use the practice-app investigation as the script: read the test file, run the tests, search for the function, read the source file, report the finding.
+- A **"What does the model see?"** button opens a panel listing every item in the current request, in order, with the conversation size and the total input sent so far.
 
 **Acceptance:** the request size shown at each step matches the sum of the items in the "What does the model see?" list. Stepping back restores the previous state exactly.
 
@@ -596,7 +594,8 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 - Editorial look: bundled fonts replace the system-only rule in section 5; titles and standfirsts use a serif display face, the landing course map is a numbered contents list, and findings and takeaways are set as pull-outs. Sections rise into place on first scroll, and the token chart plays once when first seen; both are skipped with reduced motion.
 
 **v2.5**
-- Stage: a section's signature walkthrough may be a full-width scene pinned under the header while the page scrolls. The stage is ink-coloured in both themes. The agent loop is the first: the harness's conversation is a ledger that only grows, the tokens of every item stream into the model on each request, and one reply returns.
-- A stage is a function of one time value, so scrolling scrubs it continuously: the picture moves whenever the page does, forwards or backwards, and the shown time chases the scroll position at a watchable pace. Play scrolls the walkthrough at a steady pace until any input; Back and Next move a step. With reduced motion the stage shows each step's state without movement.
+- Stage: a section's signature walkthrough may be a full-width, screen-high scene. The stage follows the site theme: warm paper in light, ink in dark. The agent loop is the first: the harness's conversation is a ledger that only grows, the tokens of every item stream into the model on each request, and one reply returns.
+- A stage is a function of one time value. It plays by itself when most of it is on screen and stops when it leaves; it holds on each step long enough to read the caption, and starts again after the last step. Pause, Back and Next, and a bar that scrubs the whole session by hand, sit under the caption. Nothing depends on scroll position or on finding a button. With reduced motion the stage does not play: it says why, shows each step's state without movement, and offers a button to turn motion on.
 - Phones: the section links stay on one row that scrolls sideways, and side-by-side layouts stack.
 - Landing: the harness diagram has slow ambient motion, off with reduced motion.
+- Agent loop (section 6.2): the separate step-by-step sandbox is folded into the stage. Back and Next stop on every event with its explanation, and the "What does the model see?" panel is part of the stage. The old box-and-arrow loop diagram is removed.

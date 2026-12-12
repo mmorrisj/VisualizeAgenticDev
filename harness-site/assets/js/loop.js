@@ -1,22 +1,19 @@
 /*
   loop.js: the agent loop section.
 
-  Two parts share one scene:
-  - a guided narrative (scroll steps from loop.json "steps")
-  - a sandbox stepping through every event in loop.json "session"
+  One recorded session, shown on one stage (loop-stage.js):
+  - left alone, the stage plays a six-step tour with a caption per step;
+  - Back, Next, the arrow keys and the scrub bar move through all fourteen
+    events of the session, each with its own explanation;
+  - "What does the model see?" lists every item in the current request.
 
   The session is turned into a list of snapshots up front (buildSession).
-  Each snapshot is a complete, immutable description of one step, so
-  rendering step N never depends on how you got there. That is what makes
-  Back restore the previous state exactly.
+  Each snapshot is a complete, immutable description of one event, so any
+  position can be shown from any other.
 */
 
 import { initPage, initSection } from "./common.js";
-import {
-  ROLES, BLOCK, el, text, createScene, drawModel, drawArrow, drawBlocks,
-  legendSwatch, animate,
-} from "./scene.js";
-import { createScrolly } from "./scrolly.js";
+import { ROLES, legendSwatch } from "./scene.js";
 import { mountLoopStage } from "./loop-stage.js";
 
 const fmt = (n) => n.toLocaleString("en-US");
@@ -88,8 +85,6 @@ export function buildSession(content) {
   };
 }
 
-/* Scene ------------------------------------------------------------------------- */
-
 const STAGE_TEXT = {
   ask: "You ask",
   decide: "Model decides",
@@ -97,182 +92,6 @@ const STAGE_TEXT = {
   return: "Result returns",
   answer: "Model answers you",
 };
-
-// Which nodes and arrows light up at each stage.
-const STAGE_ACTIVE = {
-  ask: { nodes: ["you"], arrows: ["youModel"] },
-  decide: { nodes: ["model"], arrows: ["modelHarness"] },
-  run: { nodes: ["harness"], arrows: ["modelHarness"] },
-  return: { nodes: ["result"], arrows: ["harnessResult", "resultModel"] },
-  answer: { nodes: ["model", "you"], arrows: ["modelYou"] },
-};
-
-/*
-  Two layouts, like the world diagram: "wide" puts the loop left and the
-  request on the right; "tall" stacks them for phones.
-*/
-const LAYOUTS = {
-  wide: {
-    width: 780, height: 300,
-    you: { x: 60, y: 70 },
-    model: { x: 250, y: 70, w: 130, h: 72 },
-    harness: { x: 250, y: 236, w: 150 },
-    result: { x: 80, y: 236, w: 130 },
-    train: { x: 380, y: 34, perRow: 32 },
-    history: { x: 380, y: 150, labelW: 76, barMax: 230 },
-  },
-  tall: {
-    width: 400, height: 520,
-    you: { x: 60, y: 60 },
-    model: { x: 280, y: 60, w: 130, h: 72 },
-    harness: { x: 280, y: 220, w: 150 },
-    result: { x: 85, y: 220, w: 140 },
-    train: { x: 14, y: 300, perRow: 31 },
-    history: { x: 14, y: 400, labelW: 76, barMax: 220 },
-  },
-};
-
-function blocksFor(tokens, perBlock) {
-  return Math.max(1, Math.round(tokens / perBlock));
-}
-
-/** A pill-shaped stage node; `kind` picks the outline color. */
-function drawStageNode(parent, { x, y, w, label, kind }) {
-  const g = el("g", { class: `component stage-node ${kind}-node` }, parent);
-  el("rect", { class: "component-pill", x: x - w / 2, y: y - 17, width: w, height: 34, rx: 17 }, g);
-  text(g, x, y + 4.5, label, { "text-anchor": "middle", "font-size": 13 });
-  return g;
-}
-
-function describe(snap, session) {
-  const parts = [`${STAGE_TEXT[snap.stage]}.`];
-  const r = snap.current;
-  parts.push(r.sent ? `Request ${r.number} sent: ${fmt(r.total)} tokens.` : `Request 1 being built: ${fmt(r.total)} tokens.`);
-  if (snap.requests.length) parts.push(`Requests so far: ${snap.requests.map(fmt).join(", ")}.`);
-  const stale = snap.conversation.filter((i) => i.stale);
-  if (stale.length) parts.push(`${stale.length} outdated item still in the conversation.`);
-  parts.push(`${session.requestCount} requests in this session.`);
-  return parts.join(" ");
-}
-
-/**
- * Draw one snapshot. `animateFrom` is the previous index when moving
- * forward by one step; otherwise the state is drawn with no motion.
- */
-function renderScene(container, snap, session, perBlock, layoutName, animateFrom) {
-  const L = LAYOUTS[layoutName];
-  const svg = createScene(container, { width: L.width, height: L.height, label: describe(snap, session) });
-  const active = STAGE_ACTIVE[snap.stage];
-
-  // Loop diagram ---------------------------------------------------------
-  const M = L.model;
-  const arrows = {
-    youModel: { x1: L.you.x + 28, y1: L.you.y - 8, x2: M.x - M.w / 2 - 2, y2: M.y - 8 },
-    modelYou: { x1: M.x - M.w / 2 - 2, y1: M.y + 12, x2: L.you.x + 28, y2: L.you.y + 12, dashed: true },
-    modelHarness: { x1: M.x, y1: M.y + M.h / 2 + 2, x2: L.harness.x, y2: L.harness.y - 19 },
-    harnessResult: { x1: L.harness.x - L.harness.w / 2 - 2, y1: L.harness.y, x2: L.result.x + L.result.w / 2 + 2, y2: L.result.y },
-    resultModel: { x1: L.result.x + 20, y1: L.result.y - 19, x2: M.x - M.w / 2 + 6, y2: M.y + M.h / 2 + 2 },
-  };
-  for (const [name, a] of Object.entries(arrows)) {
-    drawArrow(svg, { ...a, active: active.arrows.includes(name) });
-  }
-  const mid = (a) => ({ x: (a.x1 + a.x2) / 2, y: (a.y1 + a.y2) / 2 });
-  const rm = mid(arrows.resultModel);
-  text(svg, rm.x - 8, rm.y + 4, "next request", { "text-anchor": "end", class: "label-muted" });
-  const ym = mid(arrows.youModel);
-  text(svg, ym.x, ym.y - 22, "request", { "text-anchor": "middle", class: "label-muted" });
-
-  const you = el("g", { class: "actor" }, svg);
-  el("circle", { class: "actor-shape", cx: L.you.x, cy: L.you.y, r: 26 }, you);
-  text(you, L.you.x, L.you.y + 5, "You", { "text-anchor": "middle", class: "label-strong" });
-
-  const model = drawModel(svg, { cx: M.x, cy: M.y, w: M.w, h: M.h, sublabel: "stateless" });
-  const harness = drawStageNode(svg, { ...L.harness, label: "Harness runs tool", kind: "harness" });
-  const result = drawStageNode(svg, { ...L.result, label: "Tool result", kind: "result" });
-
-  const nodes = { you, model, harness, result };
-  for (const name of active.nodes) nodes[name].classList.add("is-active");
-
-  // Request train: the whole conversation, in order ---------------------------
-  const T = L.train;
-  const r = snap.current;
-  const heading = r.sent ? `Request ${r.number} sent` : "Request 1 being built";
-  text(svg, T.x, T.y - 12, heading, { class: "label-strong" });
-  text(svg, T.x + T.perRow * (BLOCK.size + BLOCK.gap) - BLOCK.gap, T.y - 12, `${fmt(r.total)} tokens`, {
-    "text-anchor": "end", class: "mono label-strong",
-  });
-
-  const segments = snap.conversation.map((item) => ({
-    role: item.role,
-    blocks: blocksFor(item.tokens, perBlock),
-    className: item.stale ? "is-stale" : "",
-  }));
-  const train = drawBlocks(svg, { x: T.x, y: T.y, segments, perRow: T.perRow, svg });
-
-  // Request history: one bar per request sent, on a fixed scale ---------------
-  const H = L.history;
-  text(svg, H.x, H.y, "Requests sent so far", { class: "label-muted" });
-  snap.requests.forEach((total, i) => {
-    const y = H.y + 12 + i * 22;
-    const w = Math.max(2, (total / session.maxRequest) * H.barMax);
-    const latest = r.sent && i === snap.requests.length - 1;
-    text(svg, H.x, y + 11, `Request ${i + 1}`, { class: "label-muted" });
-    el("rect", { class: `history-bar${latest ? " is-latest" : ""}`, x: H.x + H.labelW, y, width: w, height: 14, rx: 3 }, svg);
-    text(svg, H.x + H.labelW + w + 6, y + 11, fmt(total), { class: "mono label-muted" });
-  });
-
-  // Motion: only when stepping forward by one --------------------------------
-  if (animateFrom === snap.index - 1) {
-    // New blocks fade in.
-    const firstNew = snap.conversation.slice(0, snap.newFrom)
-      .reduce((n, item) => n + blocksFor(item.tokens, perBlock), 0);
-    [...train.group.children].slice(firstNew).forEach((node, i) => {
-      node.style.opacity = "0";
-      animate(node, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 500 + Math.min(i * 20, 400) });
-    });
-
-    // The signature moment: a copy of the sent request flies into the model.
-    if (snap.sentCount) {
-      const sentBlocks = snap.conversation.slice(0, snap.sentCount)
-        .reduce((n, item) => n + blocksFor(item.tokens, perBlock), 0);
-      const ghost = el("g", { "aria-hidden": "true" }, svg);
-      const copy = train.group.cloneNode(true);
-      [...copy.children].slice(sentBlocks).forEach((node) => node.remove());
-      [...copy.children].forEach((node) => { node.style.opacity = ""; });
-      ghost.append(copy);
-      ghost.style.transformBox = "fill-box";
-      ghost.style.transformOrigin = "center";
-      const rows = Math.ceil(sentBlocks / T.perRow);
-      const cx = T.x + (Math.min(sentBlocks, T.perRow) * (BLOCK.size + BLOCK.gap)) / 2;
-      const cy = T.y + (rows * (BLOCK.size + BLOCK.gap)) / 2;
-      animate(ghost, [
-        { transform: "translate(0px, 0px) scale(1)", opacity: 0.9 },
-        { transform: `translate(${M.x - cx}px, ${M.y - cy}px) scale(0.15)`, opacity: 0 },
-      ], { duration: 900 }).then(() => ghost.remove());
-    }
-  }
-}
-
-/**
- * Mount a scene that picks its layout from the container width and
- * redraws (without motion) when that changes.
- */
-function mountLoopScene(container, session, perBlock) {
-  let layout = null;
-  let index = 0;
-  const pick = () => (container.clientWidth < 560 ? "tall" : "wide");
-
-  function show(next, { animateFrom = null } = {}) {
-    index = next;
-    layout = pick();
-    renderScene(container, session.snapshots[index], session, perBlock, layout, animateFrom);
-  }
-
-  if ("ResizeObserver" in window) {
-    new ResizeObserver(() => { if (pick() !== layout) show(index); }).observe(container);
-  }
-  return { show, get index() { return index; } };
-}
 
 /* Legend -------------------------------------------------------------------------- */
 
@@ -292,24 +111,16 @@ function renderLegend(list, roles, hasStale) {
   list.append(li);
 }
 
-/* Sandbox panel ---------------------------------------------------------------------- */
+/* What the model sees ------------------------------------------------------------------ */
 
-function renderPanel(snap, session, els) {
-  els.stage.textContent = STAGE_TEXT[snap.stage];
-  els.explain.textContent = snap.explain;
-
+/**
+ * List exactly the items in the snapshot's request, so the total always
+ * equals the request size the stage shows.
+ */
+function renderSeen(snap, els) {
   const r = snap.current;
-  els.requestLabel.textContent = r.sent ? `Request ${r.number} (last sent)` : "Request 1 (being built)";
-  els.requestSize.textContent = `${fmt(r.total)} tokens`;
-  els.conversation.textContent = `${fmt(sum(snap.conversation))} tokens`;
-  els.totalInput.textContent = `${fmt(snap.totalInput)} tokens over ${snap.requests.length} request${snap.requests.length === 1 ? "" : "s"}`;
-
-  // "What does the model see?" lists exactly the items in the request above,
-  // so its total always equals the request size shown.
-  els.seenTitle.textContent = r.sent
-    ? `Request ${r.number}, as the model read it`
-    : "Request 1, as it will be sent";
-  els.seenList.replaceChildren();
+  els.title.textContent = r.sent ? `Request ${r.number}, as the model read it` : "Request 1, as it will be sent";
+  els.list.replaceChildren();
   for (const item of r.items) {
     const li = document.createElement("li");
     const name = document.createElement("span");
@@ -325,13 +136,12 @@ function renderPanel(snap, session, els) {
     size.className = "mono";
     size.textContent = fmt(item.tokens);
     li.append(name, size);
-    els.seenList.append(li);
+    els.list.append(li);
   }
-  els.seenTotal.textContent = fmt(sum(r.items));
-
-  els.status.textContent = `Step ${snap.index + 1} of ${session.snapshots.length}`;
-  els.prev.disabled = snap.index === 0;
-  els.next.disabled = snap.index === session.snapshots.length - 1;
+  els.total.textContent = fmt(sum(r.items));
+  els.conversation.textContent =
+    `The conversation now holds ${fmt(sum(snap.conversation))} tokens. ` +
+    `Total input sent so far: ${fmt(snap.totalInput)} tokens over ${snap.requests.length} request${snap.requests.length === 1 ? "" : "s"}.`;
 }
 
 /* Predict, then reveal ---------------------------------------------------------------- */
@@ -370,130 +180,177 @@ async function main() {
   if (!content) return;
 
   const session = buildSession(content);
-  const perBlock = content.tokens_per_block;
   document.getElementById("source-note").textContent = content.source_note;
-  document.querySelectorAll("[data-content='block-scale']").forEach((node) => {
-    node.textContent = `One block = ${perBlock} tokens.`;
-  });
   const hasStale = content.session.some((event) => event.stale);
   const used = new Set([...content.fixed, ...content.session.map((e) => e.item).filter(Boolean)].map((i) => i.role));
   const roles = Object.keys(ROLES).filter((role) => used.has(role));
   document.querySelectorAll(".loop-legend").forEach((list) => renderLegend(list, roles, hasStale));
 
-  // Narrative: empty spacers drive the pinned stage; the caption sits in it.
-  const stepsBox = document.getElementById("narrative-steps");
+  // Walkthrough: the stage plays by itself when it comes into view.
   const caption = document.getElementById("narrative-caption");
-  stepsBox.replaceChildren();
-  for (let i = 0; i < content.steps.length; i += 1) {
-    const spacer = document.createElement("div");
-    spacer.className = "stage-spacer";
-    stepsBox.append(spacer);
-  }
+  const status = document.getElementById("narrative-status");
+  const play = document.getElementById("narrative-play");
+  const prev = document.getElementById("narrative-prev");
+  const next = document.getElementById("narrative-next");
+  const seek = document.getElementById("narrative-seek");
+  const motionNote = document.getElementById("narrative-motion");
+  const stageSection = document.querySelector(".stage");
+  const seenToggle = document.getElementById("seen-toggle");
+  const seenPanel = document.getElementById("seen-panel");
+  const seenEls = {
+    title: document.getElementById("seen-title"),
+    list: document.getElementById("seen-list"),
+    total: document.getElementById("seen-total"),
+    conversation: document.getElementById("seen-conversation"),
+  };
 
   const allItems = [...content.fixed, ...content.session.map((event) => event.item).filter(Boolean)];
-  const stageBox = document.getElementById("narrative-scene");
-  const stage = mountLoopStage(stageBox, session, allItems);
-  const spacers = [...stepsBox.children];
-  // Each narrative step rests where its session event has fully happened.
+  const events = session.snapshots;
+  const lastEvent = events.length - 1;
+  // Each tour step rests where its session event has fully happened.
   const anchors = content.steps.map((step) => step.state.session_step + 1);
+  const lastStep = anchors.length - 1;
+  const PACE = 0.62; // session events per second while playing
+  const EPS = 0.001;
+
+  let step = 0;             // tour step whose caption is showing while playing
+  let playing = false;
+  let userPaused = false;   // the reader took control; do not auto-resume
+  let dwell = 0;
+  let seeking = false;
+  let seenEvent = -1;
+
+  // The event that time t is in, or has just finished.
+  const eventAt = (t) => Math.min(lastEvent, Math.max(0, Math.ceil(t - EPS) - 1));
+
   // The system's reduced-motion setting is honoured unless the reader turns
-  // motion on for this walkthrough. The note makes the setting visible, so a
-  // still stage is never a mystery.
+  // motion on here. The note makes the setting visible.
   let motionOn = false;
-  const systemReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const reduced = () => systemReduced() && !motionOn;
-  const motionNote = document.getElementById("narrative-motion");
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches && !motionOn;
+
+  function setCaption(textValue) {
+    if (caption.textContent === textValue) return;
+    caption.textContent = textValue;
+    caption.classList.remove("is-fresh");
+    void caption.offsetWidth; // restart the fade for the new text
+    caption.classList.add("is-fresh");
+  }
+
+  /** Tour caption: one of the six steps, used while the stage plays. */
+  function showStep(i) {
+    step = i;
+    status.textContent = `Step ${i + 1} of ${anchors.length}`;
+    setCaption(content.steps[i].text);
+  }
+
+  /** Event caption: one of the fourteen events, used when stepping by hand. */
+  function showEvent(k) {
+    status.textContent = `Event ${k + 1} of ${events.length}: ${STAGE_TEXT[events[k].stage]}`;
+    setCaption(events[k].explain);
+  }
+
+  const stage = mountLoopStage(document.getElementById("narrative-scene"), session, allItems, {
+    onFrame: (t) => {
+      if (!seeking) seek.value = String(t);
+      prev.disabled = t <= 1 + EPS;
+      next.disabled = t >= stage.end - EPS;
+      const k = eventAt(t);
+      if (k !== seenEvent) { seenEvent = k; renderSeen(events[k], seenEls); }
+    },
+    onArrive: () => {
+      if (!playing) return;
+      // Hold long enough to read the caption, then move on; loop at the end.
+      const words = content.steps[step].text.split(/\s+/).length;
+      window.clearTimeout(dwell);
+      dwell = window.setTimeout(() => {
+        if (!playing) return;
+        if (step === lastStep) { stage.snapTo(0); showStep(0); } else showStep(step + 1);
+        stage.setTarget(anchors[step], { rate: PACE });
+      }, step === lastStep ? 4500 : Math.max(1400, words * 170));
+    },
+  });
+  seek.max = String(stage.end);
+
+  function setPlaying(on) {
+    playing = on;
+    window.clearTimeout(dwell);
+    play.textContent = on ? "Pause" : "Play";
+    play.setAttribute("aria-pressed", String(on));
+    if (!on) { stage.setTarget(stage.t); return; }
+    if (stage.t >= anchors[lastStep] - EPS) stage.snapTo(0);
+    // Head for the first tour step that is still ahead.
+    const ahead = anchors.findIndex((a) => a > stage.t + EPS);
+    showStep(ahead < 0 ? lastStep : ahead);
+    stage.setTarget(anchors[step], { rate: PACE });
+  }
+
+  /** Stop the tour and rest on event k. */
+  function goEvent(k) {
+    userPaused = true;
+    if (playing) setPlaying(false);
+    showEvent(k);
+    stage.setTarget(k + 1);
+  }
+
+  play.addEventListener("click", () => {
+    if (reduced()) { if (!next.disabled) next.click(); return; }
+    userPaused = playing;
+    setPlaying(!playing);
+  });
+  // Next finishes the event in progress, or plays the following one.
+  next.addEventListener("click", () => goEvent(Math.min(lastEvent, Math.floor(stage.t + EPS))));
+  prev.addEventListener("click", () => goEvent(Math.max(0, Math.ceil(stage.t - EPS) - 2)));
+
+  // Arrow keys step while focus is in the stage (the bar handles its own).
+  stageSection.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target === seek) return;
+    if (event.key === "ArrowRight" && !next.disabled) { event.preventDefault(); next.click(); }
+    if (event.key === "ArrowLeft" && !prev.disabled) { event.preventDefault(); prev.click(); }
+  });
+
+  // The bar scrubs the whole session by hand.
+  seek.addEventListener("input", () => {
+    seeking = true;
+    userPaused = true;
+    if (playing) setPlaying(false);
+    const t = Number(seek.value);
+    stage.snapTo(t);
+    showEvent(eventAt(t));
+  });
+  seek.addEventListener("change", () => { seeking = false; });
+
+  seenToggle.addEventListener("click", () => {
+    const open = seenToggle.getAttribute("aria-expanded") !== "true";
+    seenToggle.setAttribute("aria-expanded", String(open));
+    seenPanel.hidden = !open;
+    // Reading the list needs the stage to hold still.
+    if (open && playing) { userPaused = true; setPlaying(false); showEvent(eventAt(stage.t)); }
+  });
+  document.getElementById("seen-close").addEventListener("click", () => seenToggle.click());
+
   const syncMotion = () => {
     motionNote.hidden = !reduced();
     stage.allowMotion(!reduced());
   };
-  motionNote.querySelector("button").addEventListener("click", () => { motionOn = true; syncMotion(); follow(); });
+  motionNote.querySelector("button").addEventListener("click", () => {
+    motionOn = true;
+    syncMotion();
+    userPaused = false;
+    setPlaying(true);
+  });
 
-  /*
-    Scroll position to stage time: a straight line between steps, so every
-    bit of scrolling moves the picture and there is no dead stretch.
-  */
-  function timeFromScroll() {
-    const mid = window.innerHeight / 2;
-    const centers = spacers.map((node) => { const r = node.getBoundingClientRect(); return r.top + r.height / 2; });
-    if (mid <= centers[0]) return anchors[0];
-    for (let i = 0; i < centers.length - 1; i += 1) {
-      if (mid >= centers[i + 1]) continue;
-      // A sliver at each end counts as the step itself, so a scroll that
-      // stops a pixel off still rests exactly on the step's state.
-      const raw = (mid - centers[i]) / (centers[i + 1] - centers[i]);
-      const f = Math.min(1, Math.max(0, (raw - 0.03) / 0.94));
-      return anchors[i] + (anchors[i + 1] - anchors[i]) * f;
-    }
-    return anchors[anchors.length - 1];
-  }
-
-  let activeStep = 0;
+  stage.snapTo(reduced() ? anchors[0] : 0);
+  showStep(0);
   syncMotion();
-  const follow = () => { if (!reduced()) stage.setTarget(timeFromScroll()); };
-  window.addEventListener("scroll", follow, { passive: true });
-  window.addEventListener("resize", follow);
 
-  const scrolly = createScrolly({
-    steps: spacers,
-    prev: document.getElementById("narrative-prev"),
-    next: document.getElementById("narrative-next"),
-    status: document.getElementById("narrative-status"),
-    onStep: (i) => {
-      activeStep = i;
-      caption.textContent = content.steps[i].text;
-      caption.classList.remove("is-fresh");
-      void caption.offsetWidth; // restart the fade for the new text
-      caption.classList.add("is-fresh");
-      // With reduced motion the stage shows each step's state, with no movement.
-      if (reduced()) stage.snapTo(anchors[i]);
-    },
-  });
-  follow();
-
-  // Play: scroll the walkthrough at a steady pace. Any input of yours stops it.
-  const play = document.getElementById("narrative-play");
-  let playing = 0;
-  const stopPlay = () => {
-    if (!playing) return;
-    cancelAnimationFrame(playing);
-    playing = 0;
-    play.textContent = "Play";
-    play.setAttribute("aria-pressed", "false");
-  };
-  play.addEventListener("click", () => {
-    if (playing) { stopPlay(); return; }
-    if (reduced()) { scrolly.goTo(Math.min(activeStep + 1, spacers.length - 1)); return; }
-    const end = () => { const r = spacers[spacers.length - 1].getBoundingClientRect(); return r.top + r.height / 2 - window.innerHeight / 2; };
-    if (end() <= 2) {
-      const r = spacers[0].getBoundingClientRect();
-      window.scrollBy({ top: r.top + r.height / 2 - window.innerHeight / 2, behavior: "instant" });
-      stage.snapTo(0);
-      follow();
-    } else if (activeStep === 0) {
-      spacers[0].scrollIntoView({ block: "center", behavior: "instant" });
-    }
-    play.textContent = "Pause";
-    play.setAttribute("aria-pressed", "true");
-    let last = performance.now();
-    let carry = 0;
-    const pace = () => spacers[0].offsetHeight / 6; // px per second: about six seconds a step
-    const step = (now) => {
-      // Wait for the stage to catch up, so nothing is skipped.
-      carry += stage.moving && stage.t < timeFromScroll() - 0.6 ? 0 : (pace() * (now - last)) / 1000;
-      last = now;
-      const left = end();
-      const move = Math.min(Math.floor(carry), Math.max(0, Math.ceil(left)));
-      if (move > 0) { carry -= move; window.scrollBy({ top: move, behavior: "instant" }); }
-      if (left <= 1) { stopPlay(); return; }
-      playing = requestAnimationFrame(step);
-    };
-    playing = requestAnimationFrame(step);
-  });
-  for (const type of ["wheel", "touchstart", "keydown"]) {
-    window.addEventListener(type, (event) => { if (event.target !== play) stopPlay(); }, { passive: true });
+  // Start when most of the stage is on screen; stop when it leaves.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      const inView = entry.intersectionRatio >= 0.55;
+      if (inView && !playing && !userPaused && !reduced()) setPlaying(true);
+      if (!inView && playing) setPlaying(false);
+    }, { threshold: [0, 0.55, 1] }).observe(stageSection);
   }
-  for (const id of ["narrative-prev", "narrative-next"]) document.getElementById(id).addEventListener("click", stopPlay);
 
   // The stage pins just under the site header, whatever height that wraps to.
   const header = document.querySelector(".site-header");
@@ -503,47 +360,6 @@ async function main() {
 
   // Predict --------------------------------------------------------------
   initPredict(content.predict, session);
-
-  // Sandbox -----------------------------------------------------------------
-  const sandbox = mountLoopScene(document.getElementById("sandbox-scene"), session, perBlock);
-  const els = {
-    stage: document.getElementById("panel-stage"),
-    explain: document.getElementById("panel-explain"),
-    requestLabel: document.getElementById("readout-request-label"),
-    requestSize: document.getElementById("readout-request"),
-    conversation: document.getElementById("readout-conversation"),
-    totalInput: document.getElementById("readout-total"),
-    seenTitle: document.getElementById("seen-title"),
-    seenList: document.getElementById("seen-list"),
-    seenTotal: document.getElementById("seen-total"),
-    status: document.getElementById("sandbox-status"),
-    prev: document.getElementById("sandbox-prev"),
-    next: document.getElementById("sandbox-next"),
-  };
-
-  const go = (i, animateFrom = null) => {
-    sandbox.show(i, { animateFrom });
-    renderPanel(session.snapshots[i], session, els);
-  };
-  els.prev.addEventListener("click", () => go(sandbox.index - 1));
-  // Desktop shortcut: the arrow keys step while focus is in the sandbox.
-  document.getElementById("sandbox-scene").closest("section").addEventListener("keydown", (event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === "ArrowRight" && !els.next.disabled) { event.preventDefault(); els.next.click(); }
-    if (event.key === "ArrowLeft" && !els.prev.disabled) { event.preventDefault(); els.prev.click(); }
-  });
-  els.next.addEventListener("click", () => go(sandbox.index + 1, sandbox.index));
-  document.getElementById("sandbox-reset").addEventListener("click", () => go(0));
-
-  const seenToggle = document.getElementById("seen-toggle");
-  const seenPanel = document.getElementById("seen-panel");
-  seenToggle.addEventListener("click", () => {
-    const open = seenToggle.getAttribute("aria-expanded") !== "true";
-    seenToggle.setAttribute("aria-expanded", String(open));
-    seenPanel.hidden = !open;
-  });
-
-  go(0);
 }
 
 main();
