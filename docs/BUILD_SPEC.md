@@ -37,7 +37,7 @@ Development tooling (linters, a test runner) is allowed only if it's optional, a
 
 1. Harness anatomy
 2. Agent loop stepper
-3. Context window simulator
+3. Context window
 4. Token growth explorer
 5. Extension chooser
 6. Inside an extension (section 6.7)
@@ -191,7 +191,7 @@ Every section also names one **signature moment**: the single visual the student
 
 **Acceptance:** the request size shown at each step matches the sum of the items in the "What does the model see?" list. Stepping back restores the previous state exactly.
 
-### 6.3 Context window simulator
+### 6.3 Context window
 
 **Concept:** fixed overhead is paid on every request, tool results accumulate, and compaction loses detail.
 
@@ -199,26 +199,9 @@ Every section also names one **signature moment**: the single visual the student
 
 **Replay (v2.5):** the measured Lab B session is a stage (section 5) that plays by itself. The window is a container as tall as the limit; fixed overhead sits at the bottom, each tool result stacks on top, and the 80% line is drawn across it. When the level crosses the line, older results collapse to hatched stubs and their contents drift away. A counter shows the request size and its share of the window; one bar per request shows the sawtooth, with what each compaction cut off kept as an outline. One caption per request; Pause, Back, Next, arrow keys and a scrub bar.
 
-**Simulator visual:** a horizontal context window with a visible limit line. Segments: harness system prompt, tool definitions, instructions file, conversation, tool results.
+**Simulator: removed in v2.5.** The page no longer has the slider-driven simulator; the measured replay and the Lab A comparison carry the section.
 
-**Controls (sliders, each with a numeric readout):**
-- Instructions file size
-- Number of tool definitions (stands in for MCP servers added)
-- Average tool result size
-- Number of steps
-
-**Behavior:**
-- As steps increase, tool-result segments append. Before each append, if the new total would cross 80% of the limit, compaction runs first: the oldest tool results collapse into a small "summary" block, with a brief visual marker. Count compactions and show the count.
-- A line below states, in plain language, how many times the fixed overhead was sent and its total cost in tokens.
-- **Edge cases:**
-  - If one tool result is larger than the space left after compaction, it is truncated to fit, and the visual marks it "truncated".
-  - If fixed overhead alone (system prompt, tool definitions, instructions file) exceeds the limit, the simulation does not start. It shows "Overhead exceeds the context window", which is itself a teaching point.
-
-**Presets (buttons):** "Short instructions file", "Bloated instructions file", "Broad task". These match the Module 3 lab (bloated file roughly 5x the short one).
-
-**Model:** use simple, documented arithmetic in `context.js`, with defaults in `context.json`. Include a comment block explaining every formula. Numbers are illustrative; label the visual "Illustrative numbers."
-
-**Acceptance:** with the "Bloated instructions file" preset, the overhead line shows a larger total than "Short instructions file" for the same number of steps. Compaction never lets the total exceed the limit, including with every slider at its maximum.
+**Acceptance:** the replay shows the recorded size at each of the 15 requests and four compactions; Lab A shows three runs.
 
 ### 6.4 Token growth explorer
 
@@ -607,5 +590,6 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 - Landing: the harness diagram has slow ambient motion, off with reduced motion.
 - Agent loop (section 6.2): the separate step-by-step sandbox is folded into the stage. Back and Next stop on every event with its explanation, and the "What does the model see?" panel is part of the stage. The old box-and-arrow loop diagram is removed.
 - Context window (section 6.3): the Lab B replay is now a self-playing stage in place of the stepper and side panel. The numbers are unchanged. The stage clock and the play controls are shared modules (`stage-clock.js`, `stage-player.js`); the agent loop stage uses the same clock.
+- Context window (section 6.3): the "Try it" simulator is removed, with its content, validator rules and styles. The curriculum explorer's Module 3 prompt now points at the replay.
 - Agent loop (section 6.2): a short scenario block above the stage says what session is replayed: the question, the project, the harness's tools, and what to watch. Its text is `scenario` in `loop.json`.
 - Agent loop (section 6.2): the session is now an illustrative everyday one, not the Module 1 coding replay: you ask for a summary of yesterday's emails; the model loads an Outlook skill, lists the mailbox (permission prompt), reads the two emails that need attention, and answers. Sizes are written for the page at about 4 characters per token and the source note says so. The box the harness acts on is labelled from `world_label` in `loop.json`.
