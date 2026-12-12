@@ -3,7 +3,7 @@
  "concept": "The window fills from two directions: fixed overhead that is sent on every request, and tool results that pile up. When it is nearly full the harness compacts, and detail is lost.",
  "module_link": "../course/modules/03-context-engineering/README.md",
  "steps": [],
- "source_note": "Replay and Lab A numbers were measured by running the course's mini-harness with its mock model; sizes use its estimate of about 4 characters per token. The simulator is a simplified model of the same harness; its numbers are illustrative.",
+ "source_note": "Replay and Lab A numbers were measured by running the course's mini-harness with its mock model; sizes use its estimate of about 4 characters per token.",
  "replay": {
   "title": "Tool results fill the window until the harness compacts",
   "intro": "The course's long-session scenario, run with a deliberately small 2,500-token window so compaction happens. The animation plays its 15 requests; pause or step through them at any point.",
@@ -800,89 +800,6 @@
     "first_request": 3080,
     "session_total": 17786,
     "requests": 5
-   }
-  ]
- },
- "simulator": {
-  "title": "Try it: what fills the window fastest?",
-  "intro": "A simplified model of the same harness. Two things to try: load the bloated instructions file and see whether compaction now happens; then shrink the average tool result and see how much later the window fills.",
-  "system_tokens": 102,
-  "tokens_per_tool": 59,
-  "user_message_tokens": 26,
-  "model_message_tokens": 47,
-  "stub_tokens": 27,
-  "keep_recent_results": 2,
-  "result_pattern": [
-   0.5,
-   1.2,
-   1.0,
-   0.7,
-   1.6
-  ],
-  "limits": [
-   2500,
-   8000,
-   32000
-  ],
-  "defaults": {
-   "limit": 8000,
-   "instructions": 193,
-   "tools": 5,
-   "result": 210,
-   "steps": 15
-  },
-  "ranges": {
-   "instructions": [
-    0,
-    3000,
-    25
-   ],
-   "tools": [
-    1,
-    40,
-    1
-   ],
-   "result": [
-    20,
-    800,
-    10
-   ],
-   "steps": [
-    1,
-    40,
-    1
-   ]
-  },
-  "presets": [
-   {
-    "id": "short",
-    "label": "Short instructions file",
-    "values": {
-     "instructions": 193,
-     "tools": 5,
-     "result": 210,
-     "steps": 15
-    }
-   },
-   {
-    "id": "bloated",
-    "label": "Bloated instructions file",
-    "values": {
-     "instructions": 2618,
-     "tools": 5,
-     "result": 210,
-     "steps": 15
-    }
-   },
-   {
-    "id": "broad",
-    "label": "Broad task",
-    "values": {
-     "instructions": 193,
-     "tools": 5,
-     "result": 420,
-     "steps": 30
-    }
    }
   ]
  },
