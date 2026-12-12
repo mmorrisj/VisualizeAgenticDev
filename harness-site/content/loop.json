@@ -15,7 +15,7 @@
       },
       {
         "label": "What the harness can do",
-        "value": "Load a skill, list emails, read one email. Nothing else."
+        "value": "Load a skill, list emails, read an email. Nothing else."
       },
       {
         "label": "What to watch",
@@ -97,31 +97,31 @@
         "label": "Result: 12 emails, sender and subject",
         "tokens": 230
       },
-      "explain": "The list comes back: twelve emails, each with a sender and a subject line."
+      "explain": "The list comes back: twelve emails, each with a sender and a subject line. Subject lines are not enough for a good summary."
     },
     {
       "stage": "decide",
       "item": {
         "id": "call-03",
         "role": "model",
-        "label": "Model: search_emails \"budget\"",
-        "tokens": 42
+        "label": "Model: read_email 3",
+        "tokens": 30
       },
-      "explain": "Request 3 carries the skill and the list. One subject mentions a budget deadline. The model asks to search for related emails, but this harness has no search tool."
+      "explain": "Request 3 carries the skill and the list. Two emails look like they need you. The model asks to read the first one in full: a client meeting that has moved."
     },
     {
       "stage": "run",
-      "explain": "The harness has no search tool. It still has to answer with something."
+      "explain": "The harness fetches that one email from Outlook. The model never touches the mailbox itself."
     },
     {
       "stage": "return",
       "item": {
         "id": "result-03",
         "role": "result",
-        "label": "Result: Unknown tool: search_emails",
-        "tokens": 14
+        "label": "Result: email 3, \"Client meeting moved to Thursday\"",
+        "tokens": 140
       },
-      "explain": "The answer is the text \"Unknown tool: search_emails\", and that answer becomes context too. Models can ask for tools that do not exist."
+      "explain": "The email's full text comes back and joins the conversation, where it stays. Nothing is ever taken out."
     },
     {
       "stage": "decide",
@@ -131,11 +131,11 @@
         "label": "Model: read_email 7",
         "tokens": 30
       },
-      "explain": "Request 4. The model adapts and asks to read the budget email in full."
+      "explain": "Request 4 carries all of that again. The model asks to read the second email, about a budget deadline."
     },
     {
       "stage": "run",
-      "explain": "The harness fetches that one email from Outlook."
+      "explain": "The harness fetches the budget email."
     },
     {
       "stage": "return",
@@ -145,15 +145,15 @@
         "label": "Result: email 7, \"Budget sign-off due Friday\"",
         "tokens": 160
       },
-      "explain": "The email's full text is appended. The conversation is now more than five times the size of request 1."
+      "explain": "The email's full text is appended. The conversation is now about six times the size of request 1."
     },
     {
       "stage": "answer",
       "item": {
         "id": "answer",
         "role": "model",
-        "label": "Model: 12 emails. One needs you: budget sign-off by Friday. I haven't sent or changed anything.",
-        "tokens": 90
+        "label": "Model: 12 emails. Two need you: client meeting moved to Thursday, budget sign-off by Friday. I haven't sent or changed anything.",
+        "tokens": 100
       },
       "explain": "Request 5 is sent. This time the reply has no tool requests, which is the loop's only exit. The model writes the summary and stops."
     }
@@ -184,9 +184,9 @@
       }
     },
     {
-      "text": "The model asked for a search tool this harness does not have. The harness answers anyway, and \"Unknown tool: search_emails\" becomes part of the conversation.",
+      "text": "Request 3 brings back one full email. Request 4 sends everything again, that email included, just to ask for a second one. Nothing is ever taken out of the conversation.",
       "state": {
-        "session_step": 9
+        "session_step": 10
       }
     },
     {
