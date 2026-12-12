@@ -88,9 +88,23 @@ export async function loadContent(name) {
   return response.json();
 }
 
-/** Content links are written relative to the site root; resolve them. */
+export const siteRoot = () => SITE_ROOT;
+
+/** The reader page's address for a written file (see doc.js). */
+export function readerLink(url) {
+  const reader = new URL("doc.html", SITE_ROOT);
+  reader.searchParams.set("src", url.pathname.slice(new URL("../", SITE_ROOT).pathname.length));
+  reader.hash = url.hash;
+  return reader.href;
+}
+
+/**
+ * Content links are written relative to the site root; resolve them.
+ * Markdown files open in the reader, since a browser shows them as raw text.
+ */
 export function resolveSiteLink(path) {
-  return new URL(path, SITE_ROOT).href;
+  const url = new URL(path, SITE_ROOT);
+  return /\.md$/i.test(url.pathname) ? readerLink(url) : url.href;
 }
 
 /**

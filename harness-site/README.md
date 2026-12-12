@@ -139,7 +139,7 @@ python3 harness-site/tools/stamp.py /srv/training/harness 2026-10-14
 
 Run `stamp.py` on the deployed copy only, never on this folder. The GitHub Pages workflow does this automatically, and also leaves out `tools/` and any course file named `*INSTRUCTOR*`.
 
-Links to the written course (`module_link`, `written_course_link`) are relative to the site root and default to a `course/` folder next to this one. Edit them in `content/` to match where the course is hosted.
+Links to the written course (`module_link`, `written_course_link`) are relative to the site root and default to a `course/` folder next to this one. Edit them in `content/` to match where the course is hosted. A link to a Markdown file opens in the reader page (`doc.html`), which shows the file as a formatted page; a browser on its own would show raw text.
 
 ## Layout
 

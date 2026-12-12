@@ -81,6 +81,8 @@ harness-site/
 │       ├── context-stage.js   # the context window's replay, drawn as a stage
 │       ├── stage-clock.js     # the clock every stage runs on
 │       ├── stage-player.js    # play, pause, step and scrub controls for a stage
+│       ├── markdown.js        # small Markdown renderer for the reader page
+│       ├── doc.js             # reader page: shows a written course file as a page
 │       ├── anatomy.js
 │       ├── loop.js
 │       ├── context.js
@@ -591,5 +593,6 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 - Agent loop (section 6.2): the separate step-by-step sandbox is folded into the stage. Back and Next stop on every event with its explanation, and the "What does the model see?" panel is part of the stage. The old box-and-arrow loop diagram is removed.
 - Context window (section 6.3): the Lab B replay is now a self-playing stage in place of the stepper and side panel. The numbers are unchanged. The stage clock and the play controls are shared modules (`stage-clock.js`, `stage-player.js`); the agent loop stage uses the same clock.
 - Context window (section 6.3): the "Try it" simulator is removed, with its content, validator rules and styles. The curriculum explorer's Module 3 prompt now points at the replay.
+- Reader page (`doc.html`): links to the written course open the Markdown file as a formatted page instead of raw text. The renderer is in-house (`markdown.js`), builds DOM nodes only, and opens only files under the folder that holds the site and the course, from the same origin. Mermaid diagrams are shown as their source. The Pages build now stages `prompt-lab/README.md`, which three sections link to.
 - Agent loop (section 6.2): a short scenario block above the stage says what session is replayed: the question, the project, the harness's tools, and what to watch. Its text is `scenario` in `loop.json`.
 - Agent loop (section 6.2): the session is now an illustrative everyday one, not the Module 1 coding replay: you ask for a summary of yesterday's emails; the model loads an Outlook skill, lists the mailbox (permission prompt), reads the two emails that need attention, and answers. Sizes are written for the page at about 4 characters per token and the source note says so. The box the harness acts on is labelled from `world_label` in `loop.json`.
