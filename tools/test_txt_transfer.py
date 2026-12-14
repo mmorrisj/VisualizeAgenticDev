@@ -106,3 +106,10 @@ def test_convert_refuses_two_files_that_would_share_a_name(tree, tmp_path):
     with pytest.raises(tt.TransferError, match="dot-hidden"):
         tt.convert(tree, tmp_path / "txt")
     assert not (tmp_path / "txt").exists()
+
+
+def test_convert_without_a_destination_writes_beside_the_source(tree, tmp_path):
+    assert tt.main(["convert", "--src", str(tree)]) == 0
+    assert (tmp_path / "src-txt" / tt.MANIFEST).is_file()
+    assert tt.main(["convert", "--src", str(tree)]) == 1  # the default folder is now in use
+    assert tt.revert(tmp_path / "src-txt", tmp_path / "back") == 0

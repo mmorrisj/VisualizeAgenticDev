@@ -16,7 +16,8 @@ Visual, interactive training material for agentic development concepts.
 Some transfer routes only accept `.txt` files. [`tools/txt_transfer.py`](tools/txt_transfer.py) makes a copy of the repository in which every file is a `.txt` file, and rebuilds the original from that copy, byte for byte. It uses only the Python standard library.
 
 ```bash
-python3 tools/txt_transfer.py convert ../harness-txt             # this repository -> ../harness-txt
+python3 tools/txt_transfer.py convert                            # this repository -> ../<its folder name>-txt
+python3 tools/txt_transfer.py convert ../harness-txt             # or name the folder yourself
 python3 tools/txt_transfer.py revert ../harness-txt ../harness   # on the other side: back to real files
 ```
 
