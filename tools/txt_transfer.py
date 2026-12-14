@@ -5,6 +5,7 @@ Some transfer routes only accept .txt files. This script makes a copy of a
 folder in which every file is a .txt file, and rebuilds the original folder
 from such a copy, byte for byte.
 
+    python3 tools/txt_transfer.py convert                 # this repository -> ../<its name>-txt
     python3 tools/txt_transfer.py convert DEST            # this repository -> DEST
     python3 tools/txt_transfer.py convert DEST --src DIR  # any folder -> DEST
     python3 tools/txt_transfer.py revert SRC DEST         # a converted copy -> DEST
@@ -22,6 +23,7 @@ How a file is stored:
     list and checks every checksum.
 
 The source folder is never changed. DEST must be empty or not exist yet.
+Without DEST, `convert` writes next to the source folder, in <its name>-txt.
 Only the standard library is used, so it runs on an offline machine.
 """
 
@@ -40,6 +42,7 @@ import sys
 MANIFEST = "TXT_MANIFEST.json.txt"
 FORMAT = 1
 HIDDEN_PREFIX = "dot-"
+DEFAULT_SUFFIX = "-txt"
 # Skipped when the source is not a git repository (git's own list is used when it is).
 SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
 
@@ -89,8 +92,15 @@ def require_empty(dest: pathlib.Path) -> None:
         raise TransferError(f"{dest} already exists and is not empty. Choose a new folder.")
 
 
-def convert(src: pathlib.Path, dest: pathlib.Path) -> int:
-    src, dest = src.resolve(), dest.resolve()
+def default_dest(src: pathlib.Path) -> pathlib.Path:
+    """Where `convert` writes when no folder is given: beside src, named <src>-txt."""
+    src = src.resolve()
+    return src.parent / f"{src.name}{DEFAULT_SUFFIX}"
+
+
+def convert(src: pathlib.Path, dest: pathlib.Path | None = None) -> int:
+    src = src.resolve()
+    dest = default_dest(src) if dest is None else dest.resolve()
     if not src.is_dir():
         raise TransferError(f"{src} is not a folder.")
     if dest == src or src in dest.parents:
@@ -192,7 +202,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Convert every file in a folder to .txt, and back.")
     commands = parser.add_subparsers(dest="command", required=True)
     to_txt = commands.add_parser("convert", help="write a .txt copy of a folder")
-    to_txt.add_argument("dest", type=pathlib.Path, help="new folder for the .txt copy")
+    to_txt.add_argument("dest", type=pathlib.Path, nargs="?",
+                        help="new folder for the .txt copy (default: next to the source, named <source>-txt)")
     to_txt.add_argument("--src", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent,
                         help="folder to convert (default: this repository)")
     back = commands.add_parser("revert", help="rebuild the original folder from a .txt copy")
