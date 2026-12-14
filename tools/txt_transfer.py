@@ -14,6 +14,9 @@ How a file is stored:
     added to its name: site.css -> site.css.txt, notes.txt -> notes.txt.txt.
   - Any other file is written as base64 text, with ".b64.txt" added:
     font.woff2 -> font.woff2.b64.txt.
+  - A name that starts with a dot is hidden on most systems, so in the copy the
+    dot becomes "dot-": .github/ -> dot-github/, .gitignore -> dot-gitignore.txt.
+    `revert` puts the real names back.
   - TXT_MANIFEST.json.txt at the top of the copy lists every file with its
     original path, permission bits and SHA-256. `revert` rebuilds from that
     list and checks every checksum.
@@ -36,6 +39,7 @@ import sys
 
 MANIFEST = "TXT_MANIFEST.json.txt"
 FORMAT = 1
+HIDDEN_PREFIX = "dot-"
 # Skipped when the source is not a git repository (git's own list is used when it is).
 SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
 
@@ -75,6 +79,11 @@ def is_text(data: bytes) -> bool:
     return True
 
 
+def visible(rel: pathlib.PurePosixPath) -> pathlib.PurePosixPath:
+    """The same path with no hidden (dot-first) folder or file names."""
+    return pathlib.PurePosixPath(*(HIDDEN_PREFIX + part[1:] if part.startswith(".") else part for part in rel.parts))
+
+
 def require_empty(dest: pathlib.Path) -> None:
     if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
         raise TransferError(f"{dest} already exists and is not empty. Choose a new folder.")
@@ -88,13 +97,22 @@ def convert(src: pathlib.Path, dest: pathlib.Path) -> int:
         raise TransferError("DEST must be outside the folder being converted.")
     require_empty(dest)
 
-    entries = []
-    for rel in list_files(src):
-        if rel.name == MANIFEST and len(rel.parts) == 1:
-            raise TransferError(f"{src} is already a converted copy (it has {MANIFEST}). Use `revert`.")
+    files = list_files(src)
+    if pathlib.PurePosixPath(MANIFEST) in files:
+        raise TransferError(f"{src} is already a converted copy (it has {MANIFEST}). Use `revert`.")
+    # Read and name everything first, so a name clash leaves no half-built copy.
+    planned, taken = [], {MANIFEST.lower(): MANIFEST}
+    for rel in files:
         data = (src / rel).read_bytes()
         text = is_text(data)
-        stored = pathlib.PurePosixPath(f"{rel}.txt" if text else f"{rel}.b64.txt")
+        stored = visible(rel.with_name(rel.name + (".txt" if text else ".b64.txt")))
+        other = taken.setdefault(str(stored).lower(), str(rel))
+        if other != str(rel):
+            raise TransferError(f"{rel} and {other} would both be stored as {stored}. Rename one of them.")
+        planned.append((rel, stored, data, text))
+
+    entries = []
+    for rel, stored, data, text in planned:
         target = dest / stored
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data if text else base64.encodebytes(data))

@@ -20,6 +20,9 @@ def tree(tmp_path):
     (src / "a" / "b" / "font.woff2").write_bytes(bytes(range(256)) * 3)
     (src / "notes.txt").write_text("already text\n")
     (src / ".hidden").write_text("")
+    (src / ".github" / "workflows").mkdir(parents=True)
+    (src / ".github" / "workflows" / "ci.yml").write_text("on: push\n")
+    (src / "a" / ".keep.bin").write_bytes(b"\0\1")
     (src / "run.sh").write_text("#!/bin/sh\n")
     os.chmod(src / "run.sh", 0o755)
     (src / "__pycache__").mkdir()
@@ -89,3 +92,17 @@ def test_convert_refuses_an_already_converted_copy(tree, tmp_path):
     tt.convert(tree, tmp_path / "txt")
     with pytest.raises(tt.TransferError):
         tt.convert(tmp_path / "txt", tmp_path / "again")
+
+
+def test_no_hidden_names_in_the_copy(tree, tmp_path):
+    tt.convert(tree, tmp_path / "txt")
+    names = {p.relative_to(tmp_path / "txt").as_posix() for p in (tmp_path / "txt").rglob("*")}
+    assert not [n for n in names if any(part.startswith(".") for part in n.split("/"))]
+    assert {"dot-hidden.txt", "dot-github/workflows/ci.yml.txt", "a/dot-keep.bin.b64.txt"} <= names
+
+
+def test_convert_refuses_two_files_that_would_share_a_name(tree, tmp_path):
+    (tree / "dot-hidden").write_text("clash")
+    with pytest.raises(tt.TransferError, match="dot-hidden"):
+        tt.convert(tree, tmp_path / "txt")
+    assert not (tmp_path / "txt").exists()
