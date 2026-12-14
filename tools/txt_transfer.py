@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Convert every file in a folder to a .txt file, and turn them back again.
+
+Some transfer routes only accept .txt files. This script makes a copy of a
+folder in which every file is a .txt file, and rebuilds the original folder
+from such a copy, byte for byte.
+
+    python3 tools/txt_transfer.py convert DEST            # this repository -> DEST
+    python3 tools/txt_transfer.py convert DEST --src DIR  # any folder -> DEST
+    python3 tools/txt_transfer.py revert SRC DEST         # a converted copy -> DEST
+
+How a file is stored:
+  - A text file (valid UTF-8, no NUL bytes) is copied unchanged, with ".txt"
+    added to its name: site.css -> site.css.txt, notes.txt -> notes.txt.txt.
+  - Any other file is written as base64 text, with ".b64.txt" added:
+    font.woff2 -> font.woff2.b64.txt.
+  - TXT_MANIFEST.json.txt at the top of the copy lists every file with its
+    original path, permission bits and SHA-256. `revert` rebuilds from that
+    list and checks every checksum.
+
+The source folder is never changed. DEST must be empty or not exist yet.
+Only the standard library is used, so it runs on an offline machine.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+import pathlib
+import stat
+import subprocess
+import sys
+
+MANIFEST = "TXT_MANIFEST.json.txt"
+FORMAT = 1
+# Skipped when the source is not a git repository (git's own list is used when it is).
+SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
+
+
+class TransferError(Exception):
+    """A problem the user can fix; reported without a traceback."""
+
+
+def list_files(src: pathlib.Path) -> list[pathlib.PurePosixPath]:
+    """Files to convert, relative to src: git's list when src is a repository."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(src), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            capture_output=True, check=True,
+        ).stdout
+        names = [n for n in out.decode("utf-8", "surrogateescape").split("\0") if n]
+        return sorted(pathlib.PurePosixPath(n) for n in names if (src / n).is_file() and not (src / n).is_symlink())
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    found = []
+    for root, dirs, files in os.walk(src):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        for name in files:
+            path = pathlib.Path(root) / name
+            if path.is_file() and not path.is_symlink():
+                found.append(pathlib.PurePosixPath(path.relative_to(src).as_posix()))
+    return sorted(found)
+
+
+def is_text(data: bytes) -> bool:
+    if b"\0" in data:
+        return False
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
+def require_empty(dest: pathlib.Path) -> None:
+    if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
+        raise TransferError(f"{dest} already exists and is not empty. Choose a new folder.")
+
+
+def convert(src: pathlib.Path, dest: pathlib.Path) -> int:
+    src, dest = src.resolve(), dest.resolve()
+    if not src.is_dir():
+        raise TransferError(f"{src} is not a folder.")
+    if dest == src or src in dest.parents:
+        raise TransferError("DEST must be outside the folder being converted.")
+    require_empty(dest)
+
+    entries = []
+    for rel in list_files(src):
+        if rel.name == MANIFEST and len(rel.parts) == 1:
+            raise TransferError(f"{src} is already a converted copy (it has {MANIFEST}). Use `revert`.")
+        data = (src / rel).read_bytes()
+        text = is_text(data)
+        stored = pathlib.PurePosixPath(f"{rel}.txt" if text else f"{rel}.b64.txt")
+        target = dest / stored
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data if text else base64.encodebytes(data))
+        entries.append({
+            "path": str(rel),
+            "stored": str(stored),
+            "encoding": "text" if text else "base64",
+            "mode": stat.S_IMODE((src / rel).stat().st_mode),
+            "sha256": hashlib.sha256(data).hexdigest(),
+        })
+
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / MANIFEST).write_text(json.dumps({"format": FORMAT, "files": entries}, indent=1) + "\n", encoding="utf-8")
+    binary = sum(1 for e in entries if e["encoding"] == "base64")
+    print(f"Converted {len(entries)} files to .txt in {dest} ({binary} stored as base64).")
+    return 0
+
+
+def safe_relative(name: str) -> pathlib.PurePosixPath:
+    """A manifest path, refused if it could land outside the folder."""
+    path = pathlib.PurePosixPath(name)
+    if not name or path.is_absolute() or ".." in path.parts or "\\" in name or ":" in path.parts[0]:
+        raise TransferError(f"The manifest names an unsafe path: {name!r}")
+    return path
+
+
+def revert(src: pathlib.Path, dest: pathlib.Path) -> int:
+    src, dest = src.resolve(), dest.resolve()
+    manifest_path = src / MANIFEST
+    if not manifest_path.is_file():
+        raise TransferError(f"{src} has no {MANIFEST}, so it is not a converted copy.")
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        entries = manifest["files"]
+        version = manifest["format"]
+    except (ValueError, KeyError, TypeError) as error:
+        raise TransferError(f"{MANIFEST} cannot be read: {error}") from error
+    if version != FORMAT:
+        raise TransferError(f"{MANIFEST} is format {version}; this script reads format {FORMAT}.")
+    if dest == src or src in dest.parents or dest in src.parents:
+        raise TransferError("DEST must be a separate folder from the converted copy.")
+    require_empty(dest)
+
+    # Check everything before writing anything, so a bad copy leaves no half-built folder.
+    problems, ready = [], []
+    for entry in entries:
+        rel, stored = safe_relative(entry["path"]), safe_relative(entry["stored"])
+        source = src / stored
+        if not source.is_file():
+            problems.append(f"missing: {stored}")
+            continue
+        raw = source.read_bytes()
+        try:
+            data = base64.b64decode(raw, validate=False) if entry["encoding"] == "base64" else raw
+        except ValueError:
+            problems.append(f"not valid base64: {stored}")
+            continue
+        if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+            problems.append(f"changed in transfer (checksum differs): {stored}")
+            continue
+        ready.append((rel, data, int(entry["mode"])))
+    if problems:
+        for line in problems:
+            print(f"  {line}", file=sys.stderr)
+        raise TransferError(f"{len(problems)} of {len(entries)} files failed their check. Nothing was written.")
+
+    for rel, data, mode in ready:
+        target = dest / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        os.chmod(target, mode)
+    print(f"Restored {len(ready)} files to {dest}. Every checksum matched.")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Convert every file in a folder to .txt, and back.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    to_txt = commands.add_parser("convert", help="write a .txt copy of a folder")
+    to_txt.add_argument("dest", type=pathlib.Path, help="new folder for the .txt copy")
+    to_txt.add_argument("--src", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent,
+                        help="folder to convert (default: this repository)")
+    back = commands.add_parser("revert", help="rebuild the original folder from a .txt copy")
+    back.add_argument("src", type=pathlib.Path, help="the converted copy")
+    back.add_argument("dest", type=pathlib.Path, help="new folder for the restored files")
+    args = parser.parse_args(argv)
+    try:
+        return convert(args.src, args.dest) if args.command == "convert" else revert(args.src, args.dest)
+    except TransferError as error:
+        print(f"txt_transfer: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
