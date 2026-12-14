@@ -126,3 +126,17 @@ def test_revert_without_a_destination_writes_beside_the_copy(tree, tmp_path):
     del want["__pycache__/x.pyc"]
     assert snapshot(other / "course") == want == snapshot(other / "plain-restored")
     assert tt.main(["revert", str(other / "course-txt")]) == 1  # the default folder is now in use
+
+
+def test_text_only_leaves_out_files_that_are_not_text(tree, tmp_path, capsys):
+    assert tt.main(["convert", str(tmp_path / "txt"), "--src", str(tree), "--text-only"]) == 0
+    names = [p.name for p in (tmp_path / "txt").rglob("*") if p.is_file()]
+    assert names and not [n for n in names if n.endswith(".b64.txt")]
+    manifest = json.loads((tmp_path / "txt" / tt.MANIFEST).read_text())
+    assert manifest["left_out"] == ["a/.keep.bin", "a/b/font.woff2"]
+    assert tt.revert(tmp_path / "txt", tmp_path / "back") == 0
+    assert "a/b/font.woff2" in capsys.readouterr().out
+    want = snapshot(tree)
+    for name in ("__pycache__/x.pyc", "a/.keep.bin", "a/b/font.woff2"):
+        del want[name]
+    assert snapshot(tmp_path / "back") == want

@@ -8,6 +8,7 @@ from such a copy, byte for byte.
     python3 tools/txt_transfer.py convert                 # this repository -> ../<its name>-txt
     python3 tools/txt_transfer.py convert DEST            # this repository -> DEST
     python3 tools/txt_transfer.py convert DEST --src DIR  # any folder -> DEST
+    python3 tools/txt_transfer.py convert --text-only     # leave out files that are not text
     python3 tools/txt_transfer.py revert SRC              # a converted copy -> beside it
     python3 tools/txt_transfer.py revert SRC DEST         # a converted copy -> DEST
 
@@ -16,6 +17,8 @@ How a file is stored:
     added to its name: site.css -> site.css.txt, notes.txt -> notes.txt.txt.
   - Any other file is written as base64 text, with ".b64.txt" added:
     font.woff2 -> font.woff2.b64.txt.
+    With --text-only these files are left out instead, for transfer routes
+    that reject encoded content. The manifest lists what was left out.
   - A name that starts with a dot is hidden on most systems, so in the copy the
     dot becomes "dot-": .github/ -> dot-github/, .gitignore -> dot-gitignore.txt.
     `revert` puts the real names back.
@@ -108,7 +111,14 @@ def default_restore_dest(src: pathlib.Path) -> pathlib.Path:
     return src.parent / (name or f"{src.name}-restored")
 
 
-def convert(src: pathlib.Path, dest: pathlib.Path | None = None) -> int:
+def report_left_out(left_out: list[str]) -> None:
+    if left_out:
+        print(f"Left out {len(left_out)} files that are not text:")
+        for name in left_out:
+            print(f"  {name}")
+
+
+def convert(src: pathlib.Path, dest: pathlib.Path | None = None, text_only: bool = False) -> int:
     src = src.resolve()
     dest = default_dest(src) if dest is None else dest.resolve()
     if not src.is_dir():
@@ -121,10 +131,13 @@ def convert(src: pathlib.Path, dest: pathlib.Path | None = None) -> int:
     if pathlib.PurePosixPath(MANIFEST) in files:
         raise TransferError(f"{src} is already a converted copy (it has {MANIFEST}). Use `revert`.")
     # Read and name everything first, so a name clash leaves no half-built copy.
-    planned, taken = [], {MANIFEST.lower(): MANIFEST}
+    planned, left_out, taken = [], [], {MANIFEST.lower(): MANIFEST}
     for rel in files:
         data = (src / rel).read_bytes()
         text = is_text(data)
+        if text_only and not text:
+            left_out.append(str(rel))
+            continue
         stored = visible(rel.with_name(rel.name + (".txt" if text else ".b64.txt")))
         other = taken.setdefault(str(stored).lower(), str(rel))
         if other != str(rel):
@@ -145,9 +158,10 @@ def convert(src: pathlib.Path, dest: pathlib.Path | None = None) -> int:
         })
 
     dest.mkdir(parents=True, exist_ok=True)
-    (dest / MANIFEST).write_text(json.dumps({"format": FORMAT, "files": entries}, indent=1) + "\n", encoding="utf-8")
+    (dest / MANIFEST).write_text(json.dumps({"format": FORMAT, "files": entries, "left_out": left_out}, indent=1) + "\n", encoding="utf-8")
     binary = sum(1 for e in entries if e["encoding"] == "base64")
     print(f"Converted {len(entries)} files to .txt in {dest} ({binary} stored as base64).")
+    report_left_out(left_out)
     return 0
 
 
@@ -206,6 +220,8 @@ def revert(src: pathlib.Path, dest: pathlib.Path | None = None) -> int:
         target.write_bytes(data)
         os.chmod(target, mode)
     print(f"Restored {len(ready)} files to {dest}. Every checksum matched.")
+    left_out = manifest.get("left_out") or []
+    report_left_out([str(name) for name in left_out])
     return 0
 
 
@@ -217,13 +233,15 @@ def main(argv: list[str] | None = None) -> int:
                         help="new folder for the .txt copy (default: next to the source, named <source>-txt)")
     to_txt.add_argument("--src", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent,
                         help="folder to convert (default: this repository)")
+    to_txt.add_argument("--text-only", action="store_true",
+                        help="leave out files that are not text instead of storing them as base64")
     back = commands.add_parser("revert", help="rebuild the original folder from a .txt copy")
     back.add_argument("src", type=pathlib.Path, help="the converted copy")
     back.add_argument("dest", type=pathlib.Path, nargs="?",
                       help="new folder for the restored files (default: next to the copy, its name without -txt)")
     args = parser.parse_args(argv)
     try:
-        return convert(args.src, args.dest) if args.command == "convert" else revert(args.src, args.dest)
+        return convert(args.src, args.dest, args.text_only) if args.command == "convert" else revert(args.src, args.dest)
     except TransferError as error:
         print(f"txt_transfer: {error}", file=sys.stderr)
         return 1
