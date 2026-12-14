@@ -8,6 +8,7 @@ from such a copy, byte for byte.
     python3 tools/txt_transfer.py convert                 # this repository -> ../<its name>-txt
     python3 tools/txt_transfer.py convert DEST            # this repository -> DEST
     python3 tools/txt_transfer.py convert DEST --src DIR  # any folder -> DEST
+    python3 tools/txt_transfer.py revert SRC              # a converted copy -> beside it
     python3 tools/txt_transfer.py revert SRC DEST         # a converted copy -> DEST
 
 How a file is stored:
@@ -23,7 +24,9 @@ How a file is stored:
     list and checks every checksum.
 
 The source folder is never changed. DEST must be empty or not exist yet.
-Without DEST, `convert` writes next to the source folder, in <its name>-txt.
+Without DEST, `convert` writes next to the source folder, in <its name>-txt,
+and `revert` writes next to the copy, under the copy's name without "-txt"
+(or with "-restored" added when the name does not end in "-txt").
 Only the standard library is used, so it runs on an offline machine.
 """
 
@@ -98,6 +101,13 @@ def default_dest(src: pathlib.Path) -> pathlib.Path:
     return src.parent / f"{src.name}{DEFAULT_SUFFIX}"
 
 
+def default_restore_dest(src: pathlib.Path) -> pathlib.Path:
+    """Where `revert` writes when no folder is given: beside the copy, minus its -txt ending."""
+    src = src.resolve()
+    name = src.name[: -len(DEFAULT_SUFFIX)] if src.name.endswith(DEFAULT_SUFFIX) else ""
+    return src.parent / (name or f"{src.name}-restored")
+
+
 def convert(src: pathlib.Path, dest: pathlib.Path | None = None) -> int:
     src = src.resolve()
     dest = default_dest(src) if dest is None else dest.resolve()
@@ -149,8 +159,9 @@ def safe_relative(name: str) -> pathlib.PurePosixPath:
     return path
 
 
-def revert(src: pathlib.Path, dest: pathlib.Path) -> int:
-    src, dest = src.resolve(), dest.resolve()
+def revert(src: pathlib.Path, dest: pathlib.Path | None = None) -> int:
+    src = src.resolve()
+    dest = default_restore_dest(src) if dest is None else dest.resolve()
     manifest_path = src / MANIFEST
     if not manifest_path.is_file():
         raise TransferError(f"{src} has no {MANIFEST}, so it is not a converted copy.")
@@ -208,7 +219,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="folder to convert (default: this repository)")
     back = commands.add_parser("revert", help="rebuild the original folder from a .txt copy")
     back.add_argument("src", type=pathlib.Path, help="the converted copy")
-    back.add_argument("dest", type=pathlib.Path, help="new folder for the restored files")
+    back.add_argument("dest", type=pathlib.Path, nargs="?",
+                      help="new folder for the restored files (default: next to the copy, its name without -txt)")
     args = parser.parse_args(argv)
     try:
         return convert(args.src, args.dest) if args.command == "convert" else revert(args.src, args.dest)

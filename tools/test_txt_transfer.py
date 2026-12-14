@@ -113,3 +113,16 @@ def test_convert_without_a_destination_writes_beside_the_source(tree, tmp_path):
     assert (tmp_path / "src-txt" / tt.MANIFEST).is_file()
     assert tt.main(["convert", "--src", str(tree)]) == 1  # the default folder is now in use
     assert tt.revert(tmp_path / "src-txt", tmp_path / "back") == 0
+
+
+def test_revert_without_a_destination_writes_beside_the_copy(tree, tmp_path):
+    other = tmp_path / "elsewhere"
+    other.mkdir()
+    tt.convert(tree, other / "course-txt")
+    tt.convert(tree, other / "plain")
+    assert tt.main(["revert", str(other / "course-txt")]) == 0
+    assert tt.main(["revert", str(other / "plain")]) == 0
+    want = snapshot(tree)
+    del want["__pycache__/x.pyc"]
+    assert snapshot(other / "course") == want == snapshot(other / "plain-restored")
+    assert tt.main(["revert", str(other / "course-txt")]) == 1  # the default folder is now in use

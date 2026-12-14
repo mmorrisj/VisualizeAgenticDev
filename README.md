@@ -18,7 +18,8 @@ Some transfer routes only accept `.txt` files. [`tools/txt_transfer.py`](tools/t
 ```bash
 python3 tools/txt_transfer.py convert                            # this repository -> ../<its folder name>-txt
 python3 tools/txt_transfer.py convert ../harness-txt             # or name the folder yourself
-python3 tools/txt_transfer.py revert ../harness-txt ../harness   # on the other side: back to real files
+python3 tools/txt_transfer.py revert ../harness-txt              # on the other side: back to real files, in ../harness
+python3 tools/txt_transfer.py revert ../harness-txt ../somewhere # or name the folder yourself
 ```
 
 - Text files are copied unchanged with `.txt` added to the name (`site.css` becomes `site.css.txt`).
