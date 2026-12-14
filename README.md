@@ -22,6 +22,7 @@ python3 tools/txt_transfer.py revert ../harness-txt ../harness   # on the other 
 
 - Text files are copied unchanged with `.txt` added to the name (`site.css` becomes `site.css.txt`).
 - Other files, such as fonts, are written as base64 text (`font.woff2` becomes `font.woff2.b64.txt`).
+- Hidden names lose their leading dot: `.github/` becomes `dot-github/` and `.gitignore` becomes `dot-gitignore.txt`. `revert` restores the real names.
 - `TXT_MANIFEST.json.txt` lists every file with its checksum. `revert` checks them all and writes nothing if any file is missing or changed.
 - The source folder is never changed, and the destination must be a new or empty folder.
 - `convert` carries the files git tracks plus new files git does not ignore. It does not carry git history.
