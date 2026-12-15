@@ -80,6 +80,7 @@ harness-site/
 │       ├── loop-stage.js      # the agent loop's full-screen pinned walkthrough
 │       ├── context-stage.js   # the context window's replay, drawn as a stage
 │       ├── tokens-stage.js    # token growth's two sessions, drawn as a stage
+│       ├── extensions-stage.js # the chooser's one-session walkthrough, drawn as a stage
 │       ├── stage-clock.js     # the clock every stage runs on
 │       ├── stage-player.js    # play, pause, step and scrub controls for a stage
 │       ├── markdown.js        # small Markdown renderer for the reader page
@@ -225,7 +226,7 @@ Every section also names one **signature moment**: the single visual the student
 
 **Concept:** instructions files, skills, subagents, hooks, MCP servers, and plugins differ in when they load, what they cost, who triggers them, and whether they're guaranteed to run.
 
-**Signature moment:** a timeline scrubber plays one session, and each mechanism lights up on the harness ring when it activates. The hook fires every time; the skill fires only when the model picks it.
+**Signature moment (v2.7):** a stage (section 5) that plays one session by itself, above the decision flow. On the left are the two things that can trigger a mechanism: the model, which chooses, and the harness, which runs it regardless. In the middle are five rows: skill, MCP server, subagent and hook inside a dashed plugin outline, and the instructions file below. On the right is a ledger of what reached the context, split into "on every request" and "only when used". For each of ten events, dots travel from whichever side triggered it to the row, the row counts how often it ran, and any block it adds travels to the ledger. The hook runs twice and adds nothing; the subagent fills its own context (740 tokens) and only its 72-token summary crosses over. Every size is a measured figure from the Module 5 labs and the validator rejects a block that does not match them. Content is `timeline` in `extensions.json`.
 
 **Part A, decision flow:** a clickable version of the Module 5 decision chart. The student answers one question at a time (buttons for Yes or No); the path they took stays visible. The final node names the mechanism and shows its trade-offs.
 
@@ -596,6 +597,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 - Reader page (`doc.html`): links to the written course open the Markdown file as a formatted page instead of raw text. The renderer is in-house (`markdown.js`), builds DOM nodes only, and opens only files under the folder that holds the site and the course, from the same origin. Mermaid diagrams are shown as their source. The Pages build now stages `prompt-lab/README.md`, which three sections link to.
 - Agent loop (section 6.2): a short scenario block above the stage says what session is replayed: the question, the project, the harness's tools, and what to watch. Its text is `scenario` in `loop.json`.
 - Agent loop (section 6.2): the session is now an illustrative everyday one, not the Module 1 coding replay: you ask for a summary of yesterday's emails; the model loads an Outlook skill, lists the mailbox (permission prompt), reads the two emails that need attention, and answers. Sizes are written for the page at about 4 characters per token and the source note says so. The box the harness acts on is labelled from `world_label` in `loop.json`.
+
+**v2.7**
+- Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
 
 **v2.6**
 - Token growth (section 6.4): the two-session comparison is now a self-playing stage in place of the chart with its session buttons and Play button. Each request's bar is added to its session's pile as it is sent. The numbers are unchanged. The caching chart is unchanged.

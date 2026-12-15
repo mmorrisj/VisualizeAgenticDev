@@ -298,5 +298,226 @@
    "explanation": "Instructions file: a short fact relevant to nearly every task."
   }
  ],
- "takeaway": "Put facts in the instructions file, procedures in skills, guarantees in hooks, systems behind MCP, and bundles in plugins. Every one of them except the first runs code as you."
+ "takeaway": "Put facts in the instructions file, procedures in skills, guarantees in hooks, systems behind MCP, and bundles in plugins. Every one of them except the first runs code as you.",
+ "timeline": {
+  "title": "One session: who triggers each mechanism, and what it adds",
+  "intro": "The animation plays one session with five mechanisms installed. Watch which ones the model chooses and which ones the harness runs regardless; pause or step through it at any point.",
+  "scenario": {
+   "heading": "The session this plays",
+   "text": "A practice project has a failing test. The harness has an instructions file, and one plugin that installs a skill, an MCP server, a subagent and a hook.",
+   "facts": [
+    {
+     "label": "Your request",
+     "value": "\"The tests are failing. Find out why, fix it, add a regression test, and check whether any user has an empty password.\""
+    },
+    {
+     "label": "What the model can choose",
+     "value": "A skill for diagnosing test failures, a database tool on an MCP server, and a subagent that reviews test changes."
+    },
+    {
+     "label": "What the harness always does",
+     "value": "Sends the instructions file on every request, and runs a hook before every file edit."
+    },
+    {
+     "label": "What to watch",
+     "value": "Which box each trigger comes from, and what lands in the context on the right."
+    }
+   ]
+  },
+  "rows": [
+   {
+    "id": "skill",
+    "label": "Skill",
+    "trigger": "model",
+    "when": "body loads only when chosen"
+   },
+   {
+    "id": "mcp",
+    "label": "MCP server",
+    "trigger": "model",
+    "when": "runs when its tool is called"
+   },
+   {
+    "id": "subagent",
+    "label": "Subagent",
+    "trigger": "model",
+    "when": "works in its own context"
+   },
+   {
+    "id": "hook",
+    "label": "Hook",
+    "trigger": "harness",
+    "when": "before every file edit"
+   },
+   {
+    "id": "instructions",
+    "label": "Instructions file",
+    "trigger": "harness",
+    "when": "full text, on every request"
+   }
+  ],
+  "plugin": {
+   "label": "Plugin",
+   "note": "one package installs these four",
+   "members": [
+    "skill",
+    "mcp",
+    "subagent",
+    "hook"
+   ]
+  },
+  "events": [
+   {
+    "trigger": "harness",
+    "rows": [
+     "instructions"
+    ],
+    "counts": false,
+    "adds": [
+     {
+      "id": "instructions",
+      "row": "instructions",
+      "role": "instructions",
+      "label": "Instructions file",
+      "tokens": 193,
+      "always": true
+     }
+    ],
+    "caption": "The session starts. The harness loads the instructions file in full: {tokens} tokens that are sent on every request from now on, whether or not the task needs them."
+   },
+   {
+    "trigger": "harness",
+    "rows": [
+     "skill",
+     "mcp",
+     "subagent"
+    ],
+    "counts": false,
+    "adds": [
+     {
+      "id": "skill-listing",
+      "row": "skill",
+      "role": "skill",
+      "label": "Skill description",
+      "tokens": 50,
+      "always": true
+     },
+     {
+      "id": "mcp-tools",
+      "row": "mcp",
+      "role": "tools",
+      "label": "MCP tool definitions",
+      "tokens": 145,
+      "always": true
+     },
+     {
+      "id": "agent-listing",
+      "row": "subagent",
+      "role": "subagent",
+      "label": "Subagent description",
+      "tokens": 28,
+      "always": true
+     }
+    ],
+    "caption": "Also at the start, the harness adds a one-line description of the skill, a one-line description of the subagent, and the MCP server's tool definitions: {tokens} more tokens on every request. The hook adds nothing."
+   },
+   {
+    "trigger": "model",
+    "rows": [
+     "skill"
+    ],
+    "adds": [
+     {
+      "id": "skill-body",
+      "row": "skill",
+      "role": "skill",
+      "label": "Skill body",
+      "tokens": 171,
+      "always": false
+     }
+    ],
+    "caption": "You ask why the tests are failing. The model matches that to the skill's description and picks the skill. Only now does the skill's body load: {tokens} tokens."
+   },
+   {
+    "trigger": "model",
+    "rows": [
+     "skill"
+    ],
+    "counts": false,
+    "adds": [
+     {
+      "id": "triage-out",
+      "row": "skill",
+      "role": "result",
+      "label": "Script summary",
+      "tokens": 55,
+      "always": false
+     }
+    ],
+    "caption": "The skill tells the model to run a script. It runs through the normal shell tool, outside the model, and only its two-line summary enters the context: {tokens} tokens."
+   },
+   {
+    "trigger": "model",
+    "rows": [
+     "mcp"
+    ],
+    "times": 3,
+    "adds": [
+     {
+      "id": "mcp-results",
+      "row": "mcp",
+      "role": "result",
+      "label": "Query results",
+      "tokens": 109,
+      "always": false
+     }
+    ],
+    "caption": "To check the database, the model calls a tool on the MCP server three times. The server is a separate process with its own access; each result joins the conversation."
+   },
+   {
+    "trigger": "harness",
+    "rows": [
+     "hook"
+    ],
+    "caption": "The model asks to edit a source file. Before the edit happens, the harness runs the hook. The model did not choose this and cannot skip it. Nothing is added to the context."
+   },
+   {
+    "trigger": "harness",
+    "rows": [
+     "hook"
+    ],
+    "caption": "The model adds a regression test. The hook runs again: every edit, every time, whatever the model decides."
+   },
+   {
+    "trigger": "model",
+    "rows": [
+     "subagent"
+    ],
+    "own": 740,
+    "caption": "The model hands the review of the new test to a subagent. It reads {own} tokens in a context of its own, which the main conversation never sees."
+   },
+   {
+    "trigger": "model",
+    "rows": [],
+    "from_own": true,
+    "adds": [
+     {
+      "id": "summary",
+      "row": "subagent",
+      "role": "subagent",
+      "label": "Subagent summary",
+      "tokens": 72,
+      "always": false
+     }
+    ],
+    "caption": "Only the subagent's summary comes back: {tokens} tokens."
+   },
+   {
+    "trigger": "harness",
+    "rows": [],
+    "caption": "The model chose the skill, the MCP tool and the subagent. The harness sent the instructions file and ran the hook without being asked. A plugin is one package that installs the skill, the MCP server, the subagent and the hook together."
+   }
+  ],
+  "source_note": "Sizes in the animation are measured: the plugin's parts come from Module 5's example plugin, and the instructions file is Module 3's short AGENTS.md. The order of events is scripted."
+ }
 }

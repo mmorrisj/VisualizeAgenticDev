@@ -907,6 +907,60 @@ def check_inside_extensions(report: Report, path: pathlib.Path, data: dict) -> N
                     report.error(path, f"{where}: placeholder {{{ref}}} does not resolve to a number")
 
 
+def check_extensions_timeline(report: Report, path: pathlib.Path, timeline: dict) -> None:
+    """The played session: every event names known rows, every size it shows
+    matches the measured figure it is taken from."""
+    check_keys(report, path, timeline, {"title": str, "intro": str, "scenario": dict, "rows": list, "plugin": dict,
+                                        "events": list, "source_note": str}, "timeline")
+    if not isinstance(timeline, dict):
+        return
+    rows = {r.get("id") for r in timeline.get("rows", []) if isinstance(r, dict)}
+    for i, row in enumerate(timeline.get("rows", [])):
+        check_keys(report, path, row, {"id": str, "label": str, "trigger": str, "when": str}, f"timeline.rows[{i}]")
+        if isinstance(row, dict) and row.get("trigger") not in ("model", "harness"):
+            report.error(path, f"timeline.rows[{i}].trigger must be 'model' or 'harness'")
+    unknown = set(timeline.get("plugin", {}).get("members", [])) - rows
+    if unknown:
+        report.error(path, f"timeline.plugin.members names unknown rows {sorted(unknown)}")
+
+    # Measured sizes this session is allowed to show, by block id.
+    measured: dict[str, int] = {}
+    try:
+        inside = json.loads((SITE_ROOT / "content" / "inside-extensions.json").read_text(encoding="utf-8"))["session"]
+        context = json.loads((SITE_ROOT / "content" / "context.json").read_text(encoding="utf-8"))
+        measured.update({key: part["tokens"] for key, part in inside["always"].items()})
+        measured.update({event["id"]: event["tokens"] for event in inside["events"]})
+        measured["mcp-results"] = sum(e["tokens"] for e in inside["events"] if e.get("mechanism") == "mcp" and e["role"] == "result")
+        measured["own"] = sum(e["tokens"] for e in inside["events"] if e["ctx"] == "sub")
+        measured["instructions"] = context["lab_a"]["runs"][1]["instructions_tokens"]
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        report.error(path, "timeline: could not read the measured sizes from inside-extensions.json and context.json")
+
+    for i, event in enumerate(timeline.get("events", [])):
+        where = f"timeline.events[{i}]"
+        check_keys(report, path, event, {"trigger": str, "rows": list, "caption": str}, where)
+        if not isinstance(event, dict):
+            continue
+        if event.get("trigger") not in ("model", "harness"):
+            report.error(path, f"{where}.trigger must be 'model' or 'harness'")
+        if set(event.get("rows", [])) - rows:
+            report.error(path, f"{where}.rows names an unknown row")
+        adds = event.get("adds", [])
+        for j, add in enumerate(adds):
+            check_keys(report, path, add, {"id": str, "row": str, "role": str, "label": str, "tokens": int, "always": bool}, f"{where}.adds[{j}]")
+            if not isinstance(add, dict):
+                continue
+            if add.get("row") not in rows:
+                report.error(path, f"{where}.adds[{j}].row is not a known row")
+            if measured and measured.get(add.get("id")) != add.get("tokens"):
+                report.error(path, f"{where}.adds[{j}]: {add.get('id')} shows {add.get('tokens')} tokens; the measured figure is {measured.get(add.get('id'))}")
+        if "own" in event and measured and event["own"] != measured.get("own"):
+            report.error(path, f"{where}.own shows {event['own']} tokens; the measured figure is {measured.get('own')}")
+        for name in re.findall(r"\{(\w+)\}", str(event.get("caption", ""))):
+            if name not in ("tokens", "own") or (name == "tokens" and not adds) or (name == "own" and "own" not in event):
+                report.error(path, f"{where}.caption uses '{{{name}}}' with nothing to fill it")
+
+
 def check_extensions(report: Report, path: pathlib.Path, data: dict) -> None:
     """The decision flow must be a tree whose every path ends at a result,
     and every result and scenario must name a known mechanism."""
@@ -941,6 +995,7 @@ def check_extensions(report: Report, path: pathlib.Path, data: dict) -> None:
     walk(flow.get("start"), frozenset())
     if flow.get("share_yes", {}).get("mechanism") not in mechanisms:
         report.error(path, "flow.share_yes must name a known mechanism")
+    check_extensions_timeline(report, path, data.get("timeline", {}))
     for i, sc in enumerate(data.get("scenarios", [])):
         check_keys(report, path, sc, {"id": str, "text": str, "answer": list, "explanation": str}, f"scenarios[{i}]")
         unknown = set(sc.get("answer", [])) - mechanisms if isinstance(sc, dict) else set()
