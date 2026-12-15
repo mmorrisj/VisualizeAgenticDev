@@ -12,12 +12,17 @@
     mount: (callbacks) => stage   builds the stage (see stage-clock.js)
     caption: (k) => string, status: (k) => string,
     rate: (k) => events per second while event k plays,
+    watch,                   optional: the element whose visibility starts and stops play
+                             (default: section)
   })
+
+  The stage it returns also has jumpTo(k): stop, cut to the start of event k
+  and play that one event.
 */
 
 const EPS = 0.001;
 
-export function runStagePlayer({ section, els, mount, caption, status, rate = () => 0.5 }) {
+export function runStagePlayer({ section, els, mount, caption, status, rate = () => 0.5, watch = section }) {
   const { play, prev, next, seek, motionNote } = els;
   let playing = false;
   let userPaused = false; // the reader took control; do not auto-resume
@@ -96,7 +101,7 @@ export function runStagePlayer({ section, els, mount, caption, status, rate = ()
   prev.addEventListener("click", () => goEvent(Math.max(0, Math.ceil(stage.t - EPS) - 2)));
 
   section.addEventListener("keydown", (event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.target === seek) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.target === seek) return;
     if (event.key === "ArrowRight" && !next.disabled) { event.preventDefault(); next.click(); }
     if (event.key === "ArrowLeft" && !prev.disabled) { event.preventDefault(); prev.click(); }
   });
@@ -131,7 +136,7 @@ export function runStagePlayer({ section, els, mount, caption, status, rate = ()
       const inView = entry.intersectionRatio >= 0.55;
       if (inView && !playing && !userPaused && !reduced()) setPlaying(true);
       if (!inView && playing) setPlaying(false);
-    }, { threshold: [0, 0.55, 1] }).observe(section);
+    }, { threshold: [0, 0.55, 1] }).observe(watch);
   }
 
   // The stage fills the screen under the site header, whatever height that wraps to.
@@ -140,5 +145,15 @@ export function runStagePlayer({ section, els, mount, caption, status, rate = ()
   setHeader();
   if ("ResizeObserver" in window) new ResizeObserver(setHeader).observe(header);
 
-  return stage;
+  /** Stop, cut to the start of event k, and play that one event. */
+  function jumpTo(k) {
+    userPaused = true;
+    if (playing) setPlaying(false);
+    stage.snapTo(k);
+    if (reduced()) stage.snapTo(k + 1);
+    show(k);
+    stage.setTarget(k + 1);
+  }
+
+  return Object.assign(stage, { jumpTo });
 }

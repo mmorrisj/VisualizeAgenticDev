@@ -3,7 +3,7 @@
 
   One session (triage failing tests, fix them, add a regression test, check
   for empty passwords) seen through four lenses: MCP server, skill, subagent,
-  and plugin. Each lens is a Play tour over the same scene: You, the harness,
+  and plugin. The lenses are one self-playing timeline over the same scene: You, the harness,
   and the model across the top; an "outside the model" lane with the MCP
   server process, the skills folder, and the subagent's own context; and the
   context the model receives, drawn as a bar of blocks along the bottom.
@@ -17,7 +17,9 @@
 */
 
 import { initPage, initSection } from "./common.js";
-import { el, text, createScene, setSceneLabel, setSceneInteractive, prefersReducedMotion } from "./scene.js";
+import { el, text, createScene, setSceneLabel, setSceneInteractive } from "./scene.js";
+import { createClock } from "./stage-clock.js";
+import { runStagePlayer } from "./stage-player.js";
 
 const MECHS = ["mcp", "skill", "subagent"];
 const MECH_LABEL = { mcp: "MCP server", skill: "Skill", subagent: "Subagent" };
@@ -295,155 +297,185 @@ function drawBar(svg, ctx, h, { focus, maxTokens }) {
   h.barEnd = x;
 }
 
-/* Effects ------------------------------------------------------------------------------ */
+/* Effects ------------------------------------------------------------------------------
+   Each step's motion is a pure function of how far through the step we are (p, 0 to 1).
+   buildEffect() adds whatever extra shapes the motion needs to a freshly drawn scene and
+   returns apply(p). At p = 1 the scene is exactly the step's resting picture. */
 
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const ease = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+const span = (p, a, b) => clamp01((p - a) / (b - a));
+const lerp = (a, b, u) => a + (b - a) * u;
 
-function anim(node, keyframes, options = {}) {
-  if (!node || prefersReducedMotion() || typeof node.animate !== "function") return Promise.resolve();
-  return node.animate(keyframes, { duration: 700, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "both", ...options })
-    .finished.catch(() => {});
+function place(node, { dx = 0, dy = 0, sx = 1, sy = 1, opacity = 1, origin = "" } = {}) {
+  if (!node) return;
+  if (origin) { node.style.transformBox = "fill-box"; node.style.transformOrigin = origin; }
+  const moved = dx || dy || sx !== 1 || sy !== 1;
+  node.style.transform = moved ? `translate(${dx}px,${dy}px) scale(${sx},${sy})` : "";
+  node.style.opacity = opacity >= 1 ? "" : String(opacity);
 }
 
-/** A dot travelling a pipe: out (harness to server) or in (server to harness). */
-async function packet(h, dir, cls = "") {
-  const line = dir === "out" ? G.pipeOut : G.pipeIn;
-  const dot = el("circle", { cx: line.x, cy: line.y1, r: 7, class: `ix-packet ${cls}` }, h.svg);
-  await anim(dot, [{ transform: "translate(0,0)", opacity: 0.2 }, { transform: `translate(0,${line.y2 - line.y1}px)`, opacity: 1 }],
-    { duration: 520, fill: "none" });
-  dot.remove();
+const dropIn = (node, u, dx = 0) => {
+  const e = ease(u);
+  place(node, { dx, dy: -46 * (1 - e), opacity: e });
+};
+
+/** The plugin's package and its four parts, which travel to where they live. */
+function buildPlugin(h, withPackage) {
+  const origin = { x: 470, y: 330 };
+  const parts = [
+    { label: "skill", x: G.skills.x + 100, y: G.skills.y + 46 },
+    { label: "subagent", x: G.sub.x + 160, y: G.sub.y + 40 },
+    { label: "hook", x: G.hook.x + G.hook.w / 2, y: G.hook.y + 12 },
+    { label: "MCP server", x: G.mcp.x + 125, y: G.mcp.y + 46 },
+  ];
+  let pkg = null;
+  if (withPackage) {
+    pkg = el("g", { class: "ix-package" }, h.svg);
+    el("rect", { x: origin.x - 90, y: origin.y - 26, width: 180, height: 52, rx: 10 }, pkg);
+    text(pkg, origin.x, origin.y + 5, "practice-toolkit", { "text-anchor": "middle", class: "ix-box-title" });
+  }
+  const chips = parts.map((part, i) => {
+    const g = el("g", { class: "ix-part" }, h.svg);
+    const cx = origin.x - 135 + i * 90;
+    el("rect", { x: cx - 40, y: origin.y + 36, width: 80, height: 24, rx: 8 }, g);
+    text(g, cx, origin.y + 52, part.label, { "text-anchor": "middle", class: "ix-small" });
+    return { g, dx: part.x - cx, dy: part.y - (origin.y + 48) };
+  });
+  return { pkg, chips };
 }
 
-const dropIn = (node, delay = 0) =>
-  anim(node, [{ transform: "translateY(-46px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], { duration: 650, delay });
+function buildEffect(effect, h, step, ctxs, data) {
+  const focus = [...h.segs.values()].filter((s) => s.node.classList.contains("is-focus"));
+  const dropFocus = (p, a, b) => focus.forEach((s, i) => dropIn(s.node, span(p, a + i * 0.04, b)));
 
-async function runEffect(effect, h, step, ctxs, data) {
-  const focusIds = [...h.segs.values()].filter((s) => s.node.classList.contains("is-focus")).map((s) => s.node);
+  // Dots that cross the pipes, one after another: out is harness to server, in is the reply.
+  const wires = (step.wire || []).map((i) => data.measured.wire[i]);
+  const dots = wires.map((w) => {
+    const line = w.dir === "out" ? G.pipeOut : G.pipeIn;
+    const bad = effect === "refuse" && w.dir === "in";
+    return { line, node: el("circle", { cx: line.x, cy: line.y1, r: 7, class: `ix-packet${bad ? " is-error" : ""}` }, h.svg) };
+  });
+  const packets = (p, a, b) => dots.forEach((dot, i) => {
+    const u = span(p, lerp(a, b, i / dots.length), lerp(a, b, (i + 1) / dots.length));
+    dot.node.setAttribute("cy", lerp(dot.line.y1, dot.line.y2, ease(u)));
+    dot.node.style.opacity = u <= 0 || u >= 1 ? "0" : String(0.2 + 0.8 * Math.min(1, u * 3));
+  });
+
   switch (effect) {
-    case "launch": {
-      await anim(h.mcp, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "translateY(0)" }]);
-      for (const p of [h.pipeOut, h.pipeIn]) {
-        p.style.strokeDasharray = "64";
-        anim(p, [{ strokeDashoffset: 64 }, { strokeDashoffset: 0 }], { duration: 500 });
-      }
-      return wait(prefersReducedMotion() ? 0 : 520);
-    }
+    case "launch":
+      return (p) => {
+        const e = ease(span(p, 0.05, 0.5));
+        place(h.mcp, { dy: 16 * (1 - e), opacity: e });
+        const u = span(p, 0.45, 0.9);
+        for (const pipe of [h.pipeOut, h.pipeIn]) {
+          pipe.style.strokeDasharray = u >= 1 ? "" : "64";
+          pipe.style.strokeDashoffset = u >= 1 ? "" : String(64 * (1 - u));
+        }
+      };
     case "packet":
-    case "refuse": {
-      for (const i of step.wire || []) {
-        const w = data.measured.wire[i];
-        const bad = effect === "refuse" && w.dir === "in";
-        await packet(h, w.dir, bad ? "is-error" : "");
-      }
-      if (effect === "refuse") {
-        await Promise.all(focusIds.map((n) => anim(n, [
-          { transform: "translateX(0)" }, { transform: "translateX(-5px)" }, { transform: "translateX(5px)" },
-          { transform: "translateX(-3px)" }, { transform: "translateX(0)" }], { duration: 420 })));
-      }
-      return Promise.all(focusIds.map((n, i) => dropIn(n, i * 80)));
-    }
     case "drop-in":
-      for (const i of step.wire || []) await packet(h, data.measured.wire[i].dir);
-      return Promise.all(focusIds.map((n, i) => dropIn(n, i * 80)));
+    case "refuse": {
+      const start = dots.length ? 0.55 : 0.08;
+      const landed = effect === "refuse" ? 0.8 : 0.95;
+      return (p) => {
+        packets(p, 0.05, start);
+        // A refused call arrives, then shakes.
+        const s = effect === "refuse" ? span(p, 0.8, 0.98) : 0;
+        const shake = s > 0 && s < 1 ? Math.sin(s * Math.PI * 4) * 5 * (1 - s) : 0;
+        focus.forEach((seg, i) => dropIn(seg.node, span(p, start + i * 0.04, landed), shake));
+      };
+    }
     case "unfold":
-      return Promise.all(focusIds.map((n) => {
-        n.style.transformBox = "fill-box";
-        n.style.transformOrigin = "left center";
-        return anim(n, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 900 });
-      }));
+      return (p) => focus.forEach((s) => place(s.node, { sx: Math.max(0.001, ease(span(p, 0.08, 0.9))), origin: "left center" }));
     case "condense": {
-      // The full output arrives at full width, then shrinks into the two lines that enter.
+      // The full output appears at full width, then shrinks into the two lines that enter.
       const t = data.measured.triage;
-      const seg = [...h.segs.values()].find((s) => s.node.classList.contains("is-focus"));
-      if (!seg) return undefined;
-      const full = t.full_tokens / t.condensed_tokens * seg.w;
+      const seg = focus[0];
+      if (!seg) return () => {};
+      const full = (t.full_tokens / t.condensed_tokens) * seg.w;
       const ghost = el("rect", { x: seg.x, y: G.bar.y - 70, width: full, height: 40, rx: 4, class: "ix-ghost" }, h.svg);
-      const label = text(h.svg, seg.x + 8, G.bar.y - 45,
+      const label = text(h.svg, seg.x, G.bar.y - 78,
         `full test output: ${fmt(t.full_chars)} characters, ${tokens(t.full_tokens)}`, { class: "ix-small" });
-      await anim(ghost, [{ opacity: 0 }, { opacity: 1 }], { duration: 350 });
-      await wait(prefersReducedMotion() ? 0 : 500);
-      ghost.style.transformBox = "fill-box";
-      ghost.style.transformOrigin = "left top";
-      await anim(ghost, [{ transform: "scale(1,1)" }, { transform: `scale(${seg.w / full},1.15) translateY(52px)`, opacity: 0.2 }], { duration: 900 });
-      ghost.remove();
-      label.remove();
-      return dropIn(seg.node);
+      return (p) => {
+        const shown = span(p, 0.05, 0.2);
+        const s = ease(span(p, 0.45, 0.75));
+        place(ghost, { dy: 52 * s, sx: lerp(1, seg.w / full, s), sy: lerp(1, 1.15, s), origin: "left top",
+          opacity: s >= 1 ? 0 : 0.85 * shown * (1 - 0.7 * s) });
+        ghost.style.opacity = String(s >= 1 ? 0 : 0.85 * shown * (1 - 0.7 * s));
+        label.style.opacity = String(shown * (1 - s));
+        dropIn(seg.node, span(p, 0.75, 0.95));
+      };
     }
     case "split":
-      return anim(h.sub, [{ opacity: 0, transform: "translate(-120px,-60px) scale(0.6)" }, { opacity: 1, transform: "translate(0,0) scale(1)" }], { duration: 800 });
-    case "sub-grow":
-      return Promise.all([...h.subSegs.values()].map((n, i) => dropIn(n, i * 140)));
-    case "collapse": {
-      const seg = [...h.segs.values()].find((s) => s.seg.id === "summary");
-      const ghost = el("rect", { x: G.sub.x, y: G.sub.y, width: G.sub.w, height: G.sub.h, rx: 12, class: "ix-ghost is-sub" }, h.svg);
-      ghost.style.transformBox = "fill-box";
-      ghost.style.transformOrigin = "left top";
-      if (seg) {
-        const sx = Math.max(0.02, seg.w / G.sub.w);
-        const sy = G.bar.h / G.sub.h;
-        await anim(ghost, [{ transform: "translate(0,0) scale(1,1)", opacity: 0.9 },
-          { transform: `translate(${seg.x - G.sub.x}px,${G.bar.y - G.sub.y}px) scale(${sx},${sy})`, opacity: 0.6 }], { duration: 1000 });
-      }
-      ghost.remove();
-      return seg ? dropIn(seg.node) : undefined;
+      return (p) => {
+        const e = ease(span(p, 0.08, 0.85));
+        place(h.sub, { dx: -120 * (1 - e), dy: -60 * (1 - e), sx: lerp(0.6, 1, e), sy: lerp(0.6, 1, e), opacity: e, origin: "center" });
+      };
+    case "sub-grow": {
+      const nodes = [...h.subSegs.values()];
+      return (p) => nodes.forEach((n, i) => {
+        const a = 0.08 + (i * 0.5) / Math.max(1, nodes.length);
+        dropIn(n, span(p, a, a + 0.38));
+      });
     }
-    case "unpack":
-    case "fly":
-      return pluginMotion(effect, h);
+    case "collapse": {
+      // The subagent's whole context shrinks into the one block that comes back.
+      const seg = [...h.segs.values()].find((s) => s.seg.id === "summary");
+      if (!seg) return () => {};
+      const ghost = el("rect", { x: G.sub.x, y: G.sub.y, width: G.sub.w, height: G.sub.h, rx: 12, class: "ix-ghost is-sub" }, h.svg);
+      return (p) => {
+        const s = ease(span(p, 0.05, 0.7));
+        place(ghost, { dx: (seg.x - G.sub.x) * s, dy: (G.bar.y - G.sub.y) * s,
+          sx: lerp(1, Math.max(0.02, seg.w / G.sub.w), s), sy: lerp(1, G.bar.h / G.sub.h, s), origin: "left top" });
+        ghost.style.opacity = String(p < 0.03 || s >= 1 ? 0 : lerp(0.9, 0.6, s));
+        dropIn(seg.node, span(p, 0.7, 0.95));
+      };
+    }
+    case "unpack": {
+      // The opened package stays: it is part of this step's resting picture.
+      const { pkg, chips } = buildPlugin(h, true);
+      return (p) => {
+        const e = ease(span(p, 0.05, 0.35));
+        place(pkg, { sx: lerp(0.8, 1, e), sy: lerp(0.8, 1, e), opacity: e, origin: "center" });
+        chips.forEach((c, i) => {
+          const u = ease(span(p, 0.3 + i * 0.12, 0.6 + i * 0.12));
+          place(c.g, { dy: -30 * (1 - u), opacity: u });
+        });
+      };
+    }
+    case "fly": {
+      const { chips } = buildPlugin(h, false);
+      return (p) => {
+        chips.forEach((c, i) => {
+          const u = ease(span(p, 0.05 + i * 0.06, 0.6 + i * 0.06));
+          place(c.g, { dx: c.dx * u, dy: c.dy * u, opacity: 1 - u });
+          c.g.style.opacity = String(1 - u);
+        });
+        dropFocus(p, 0.7, 0.95);
+      };
+    }
     case "hook-fire":
-      return anim(h.hook, [{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 1100 });
+      return (p) => { h.hook.style.opacity = p >= 1 ? "" : String(1 - 0.65 * Math.abs(Math.sin(p * Math.PI * 2))); };
     case "toggle-off": {
-      // Ghosts of what the plugin added fade out of the bar.
+      // Ghosts of what the plugin added fall out of the bar.
       const before = ctxs.full;
-      const gone = before.always.filter((b) => MECHS.includes(b.mechanism));
       const scaleX = G.bar.w / h.maxTokens;
       let x = G.bar.x;
       const ghosts = [];
       for (const b of before.always) {
         const w = b.tokens * scaleX;
-        if (gone.includes(b)) ghosts.push(el("rect", { x, y: G.bar.y, width: w - 1.5, height: G.bar.h, rx: 3, class: `ix-seg block role-${b.role}` }, h.svg));
+        if (MECHS.includes(b.mechanism)) ghosts.push(el("rect", { x, y: G.bar.y, width: w - 1.5, height: G.bar.h, rx: 3, class: `ix-seg block role-${b.role}` }, h.svg));
         x += w;
       }
-      await Promise.all(ghosts.map((n) => anim(n, [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(30px)" }], { duration: 900 })));
-      ghosts.forEach((n) => n.remove());
-      return undefined;
+      return (p) => {
+        const u = ease(span(p, 0.1, 0.9));
+        ghosts.forEach((n) => { place(n, { dy: 30 * u }); n.style.opacity = String(1 - u); });
+      };
     }
     default:
-      return undefined;
+      return () => {};
   }
-}
-
-/** The plugin's package opens, and its four parts travel to where they live. */
-async function pluginMotion(effect, h, still = false) {
-  const origin = { x: 470, y: 330 };
-  const parts = [
-    { label: "skill", to: h.skills, x: G.skills.x + 100, y: G.skills.y + 46 },
-    { label: "subagent", to: h.sub, x: G.sub.x + 160, y: G.sub.y + 40 },
-    { label: "hook", to: h.hook, x: G.hook.x + G.hook.w / 2, y: G.hook.y + 12 },
-    { label: "MCP server", to: h.mcp, x: G.mcp.x + 125, y: G.mcp.y + 46 },
-  ];
-  const pkg = el("g", { class: "ix-package" }, h.svg);
-  el("rect", { x: origin.x - 90, y: origin.y - 26, width: 180, height: 52, rx: 10 }, pkg);
-  text(pkg, origin.x, origin.y + 5, "practice-toolkit", { "text-anchor": "middle", class: "ix-box-title" });
-  const chips = parts.map((p, i) => {
-    const g = el("g", { class: "ix-part" }, h.svg);
-    const cx = origin.x - 135 + i * 90;
-    el("rect", { x: cx - 40, y: origin.y + 36, width: 80, height: 24, rx: 8 }, g);
-    text(g, cx, origin.y + 52, p.label, { "text-anchor": "middle", class: "ix-small" });
-    return { g, cx, cy: origin.y + 48, p };
-  });
-  if (effect === "unpack") {
-    if (still) return undefined; // drawn as part of the step's resting state
-    await anim(pkg, [{ opacity: 0, transform: "scale(0.8)" }, { opacity: 1, transform: "scale(1)" }], { duration: 500 });
-    await Promise.all(chips.map((c, i) => anim(c.g, [{ opacity: 0, transform: "translateY(-30px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 500, delay: i * 120 })));
-    return undefined;
-  }
-  pkg.remove();
-  await Promise.all(chips.map((c, i) => anim(c.g, [{ transform: "translate(0,0)", opacity: 1 },
-    { transform: `translate(${c.p.x - c.cx}px,${c.p.y - c.cy}px)`, opacity: 0 }], { duration: 1000, delay: i * 150 })));
-  chips.forEach((c) => c.g.remove());
-  const hits = [...h.segs.values()].filter((s) => s.node.classList.contains("is-focus"));
-  return Promise.all(hits.map((s, i) => dropIn(s.node, i * 120)));
 }
 
 /* Wire panel --------------------------------------------------------------------------- */
@@ -527,17 +559,16 @@ function lensOn(state) {
 
 function createLenses(data) {
   const els = {
+    section: document.getElementById("lens-panel").closest("section"),
     tabs: document.getElementById("lens-tabs"),
     panel: document.getElementById("lens-panel"),
     intro: document.getElementById("lens-intro"),
     scene: document.getElementById("lens-scene"),
     status: document.getElementById("lens-status"),
     text: document.getElementById("lens-text"),
-    progress: document.getElementById("lens-progress"),
     play: document.getElementById("lens-play"),
     back: document.getElementById("lens-back"),
     next: document.getElementById("lens-next"),
-    restart: document.getElementById("lens-restart"),
     seek: document.getElementById("lens-seek"),
     motion: document.getElementById("lens-motion"),
     wire: document.getElementById("lens-wire"),
@@ -552,25 +583,20 @@ function createLenses(data) {
   const lenses = data.lenses;
   const eventById = new Map(session.events.map((e) => [e.id, e]));
 
+  // The four lenses are one timeline: time k + p is p of the way through step k.
+  const flat = [];
+  lenses.forEach((lens) => lens.steps.forEach((step, i) => flat.push({ lens, step, i })));
+  const starts = lenses.map((lens) => flat.findIndex((f) => f.lens === lens));
+
   // One horizontal scale for every lens, so block widths are comparable.
   let maxTokens = 1;
-  for (const lens of lenses) {
-    for (const step of lens.steps) {
-      const c = contextAt(session, step.state.at, lensOn(step.state));
-      maxTokens = Math.max(maxTokens, c.alwaysTotal + c.convTotal);
-    }
+  for (const { step } of flat) {
+    const c = contextAt(session, step.state.at, lensOn(step.state));
+    maxTokens = Math.max(maxTokens, c.alwaysTotal + c.convTotal);
   }
 
-  let lens = lenses[0];
-  let index = 0;
-  let playing = false;
-  let runId = 0;
-  let timer = 0;
-  // True while the tour may start or resume by itself; any reader action ends that.
-  let auto = !prefersReducedMotion();
-  let inView = false;
-
-  const tabs = lenses.map((l) => {
+  let player = null;
+  const tabs = lenses.map((l, li) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "tab";
@@ -578,22 +604,21 @@ function createLenses(data) {
     b.setAttribute("role", "tab");
     b.setAttribute("aria-controls", "lens-panel");
     b.textContent = l.label;
-    b.addEventListener("click", () => { auto = false; select(l.id); });
+    b.addEventListener("click", () => player.jumpTo(starts[li]));
     b.addEventListener("keydown", (event) => {
       const d = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
       if (!d) return;
       event.preventDefault();
-      const next = lenses[(lenses.indexOf(l) + d + lenses.length) % lenses.length];
-      auto = false;
-      select(next.id);
-      document.getElementById(`lens-tab-${next.id}`).focus();
+      const to = (li + d + lenses.length) % lenses.length;
+      player.jumpTo(starts[to]);
+      tabs[to].focus();
     });
     return b;
   });
   els.tabs.replaceChildren(...tabs);
 
-  function describe(step, ctx) {
-    const parts = [`${lens.label} lens, step ${index + 1} of ${lens.steps.length}.`];
+  function describe({ lens, step, i }, ctx) {
+    const parts = [`${lens.label} lens, step ${i + 1} of ${lens.steps.length}.`];
     parts.push(ctx.started
       ? `The model's context is ${tokens(ctx.alwaysTotal + ctx.convTotal)}: ${tokens(ctx.alwaysTotal)} on every request and ${tokens(ctx.convTotal)} of conversation.`
       : `Before the first request: ${tokens(ctx.alwaysTotal)} will be sent on every request.`);
@@ -604,19 +629,29 @@ function createLenses(data) {
     return parts.join(" ");
   }
 
-  async function goTo(i, { animated = false } = {}) {
-    clearTimeout(timer);
-    index = Math.max(0, Math.min(lens.steps.length - 1, i));
-    const myRun = ++runId;
-    const step = lens.steps[index];
+  let drawn = -1;
+  let effect = () => {};
+
+  /** Draw step k at rest, set up its motion, and bring the panel beside it up to date. */
+  function drawStep(k) {
+    drawn = k;
+    const at = flat[k];
+    const { lens, step } = at;
     const on = lensOn(step.state);
     const ctx = contextAt(session, step.state.at, on);
     const h = drawScene(els.scene, ctx, { focus: step.state.focus, on, maxTokens, lensId: lens.id });
     h.maxTokens = maxTokens;
-    setSceneLabel(h.svg, describe(step, ctx));
+    setSceneLabel(h.svg, describe(at, ctx));
+    const full = contextAt(session, step.state.at, new Set(MECHS));
+    effect = buildEffect(step.state.effect, h, step, { full }, data);
 
-    els.status.textContent = `${lens.label}: step ${index + 1} of ${lens.steps.length}`;
-    els.text.textContent = fill(step.text, data);
+    tabs.forEach((b, li) => {
+      const selected = lenses[li] === lens;
+      b.setAttribute("aria-selected", String(selected));
+      b.tabIndex = selected ? 0 : -1;
+    });
+    els.panel.setAttribute("aria-labelledby", `lens-tab-${lens.id}`);
+    els.intro.textContent = lens.intro;
     els.always.textContent = tokens(ctx.alwaysTotal);
     els.conv.textContent = tokens(ctx.convTotal);
     els.total.textContent = tokens(ctx.alwaysTotal + ctx.convTotal);
@@ -624,97 +659,34 @@ function createLenses(data) {
     els.sub.hidden = !showSub;
     els.subLabel.hidden = !showSub;
     els.sub.textContent = tokens(ctx.subTotal);
-    els.progress.style.width = `${((index + 1) / lens.steps.length) * 100}%`;
-    els.back.disabled = index === 0;
-    els.next.disabled = index === lens.steps.length - 1;
-    els.seek.max = String(lens.steps.length - 1);
-    els.seek.value = String(index);
-    els.seek.setAttribute("aria-valuetext", `Step ${index + 1} of ${lens.steps.length}`);
     renderWire(els.wire, els.wireTitle, step, data, eventById.get(step.state.focus));
-
-    // The opened package is part of that step's resting state, so Back shows it too.
-    if (!animated && step.state.effect === "unpack") pluginMotion("unpack", h, true);
-    if (animated && step.state.effect !== "none") {
-      const full = contextAt(session, step.state.at, new Set(MECHS));
-      await runEffect(step.state.effect, h, step, { full }, data);
-    }
-    if (myRun !== runId || !playing) return;
-    // Time to read the caption, then on to the next step, or to the next lens after the last one.
-    const words = els.text.textContent.split(/\s+/).length;
-    const last = index === lens.steps.length - 1;
-    timer = setTimeout(() => {
-      if (!playing) return;
-      if (!last) goTo(index + 1, { animated: true });
-      else select(lenses[(lenses.indexOf(lens) + 1) % lenses.length].id, { keepPlaying: true });
-    }, Math.max(3000, words * 200) + (last ? 1500 : 0));
   }
 
-  function setPlaying(value, { stay = false } = {}) {
-    playing = value;
-    els.play.textContent = playing ? "Pause" : "Play";
-    els.play.setAttribute("aria-pressed", String(playing));
-    if (playing) {
-      // Starting by itself: give the step on screen its reading time before moving on.
-      if (stay) goTo(index);
-      else if (index >= lens.steps.length - 1) goTo(0, { animated: true });
-      else goTo(index + 1, { animated: true });
-    } else {
-      clearTimeout(timer);
-    }
+  function render(t) {
+    // At rest on a whole number, show the step before it as finished.
+    let k = Math.max(0, Math.min(flat.length - 1, Math.floor(t)));
+    let p = clamp01(t - k);
+    if (p === 0 && k > 0) { k -= 1; p = 1; }
+    if (k !== drawn) drawStep(k);
+    effect(p);
   }
 
-  function select(id, { keepPlaying = false } = {}) {
-    lens = lenses.find((l) => l.id === id) || lenses[0];
-    if (!keepPlaying) setPlaying(false);
-    for (const b of tabs) {
-      const selected = b.id === `lens-tab-${lens.id}`;
-      b.setAttribute("aria-selected", String(selected));
-      b.tabIndex = selected ? 0 : -1;
-    }
-    els.panel.setAttribute("aria-labelledby", `lens-tab-${lens.id}`);
-    els.intro.textContent = lens.intro;
-    goTo(0, { animated: true });
-  }
-
-  els.play.addEventListener("click", () => { auto = false; setPlaying(!playing); });
-  els.next.addEventListener("click", () => { auto = false; setPlaying(false); goTo(index + 1, { animated: true }); });
-  els.back.addEventListener("click", () => { auto = false; setPlaying(false); goTo(index - 1); });
-  els.restart.addEventListener("click", () => { auto = false; setPlaying(false); goTo(0, { animated: true }); });
-  els.seek.addEventListener("input", () => { auto = false; setPlaying(false); goTo(Number(els.seek.value)); });
-
-  // Like the other stages: play when the picture is on screen, stop when it is not.
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
-      inView = entry.intersectionRatio >= 0.55;
-      if (!auto) return;
-      if (inView && !playing) setPlaying(true, { stay: true });
-      else if (!inView && playing) setPlaying(false);
-    }, { threshold: [0, 0.55, 1] }).observe(els.scene);
-  }
-  if (prefersReducedMotion()) els.motion.hidden = false;
-
-  els.panel.closest("section").addEventListener("keydown", (event) => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    const onTab = event.target.getAttribute?.("role") === "tab";
-    const onButton = event.target.tagName === "BUTTON";
-    if (event.key === " " && !onButton) {
-      event.preventDefault();
-      auto = false;
-      setPlaying(!playing);
-    } else if (event.key === "ArrowRight" && !onTab && index < lens.steps.length - 1) {
-      event.preventDefault();
-      auto = false;
-      setPlaying(false);
-      goTo(index + 1, { animated: true });
-    } else if (event.key === "ArrowLeft" && !onTab && index > 0) {
-      event.preventDefault();
-      auto = false;
-      setPlaying(false);
-      goTo(index - 1);
-    }
+  player = runStagePlayer({
+    section: els.section,
+    watch: els.scene,
+    els: { caption: els.text, status: els.status, play: els.play, prev: els.back, next: els.next, seek: els.seek, motionNote: els.motion },
+    mount: (callbacks) => createClock(els.scene, { end: flat.length, render, ...callbacks }),
+    caption: (k) => fill(flat[k].step.text, data),
+    status: (k) => `${flat[k].lens.label}: step ${flat[k].i + 1} of ${flat[k].lens.steps.length}`,
+    rate: () => 0.45,
   });
 
-  select(lenses[0].id);
+  els.section.addEventListener("keydown", (event) => {
+    if (event.key !== " " || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (["BUTTON", "INPUT", "A"].includes(event.target.tagName)) return;
+    event.preventDefault();
+    els.play.click();
+  });
 }
 
 function renderLegend(list, roles) {
