@@ -20,7 +20,9 @@
     "input": "{input} tokens sent",
     "running": "In progress",
     "label": "Total input sent by three sessions on the same question, against the session limit.",
-    "sandbox_label": "Total input sent by the chosen session, against the session limit."
+    "sandbox_label": "Total input sent by the chosen session, against the session limit.",
+    "limit_short": "Limit: {limit}",
+    "input_short": "{input} tokens"
   },
   "outcomes": {
     "correct": "Finished. Answered {answer}: right.",
@@ -62,7 +64,7 @@
   },
   "steps": [
     {
-      "text": "The question: \"{question}\" The agent is not told which of {datasets} datasets holds the answer. In these sessions it has three tools, search_catalog, describe_dataset and run_query, and no other way to see the data. A session may send {limit} tokens of input in total, across all its requests.",
+      "text": "The agent is not told which of {datasets} datasets holds the answer. It can search the catalogue, describe a dataset and run a query. A session may send {limit} tokens of input in total.",
       "state": {
         "shown": {
           "naive": 0,
@@ -73,7 +75,7 @@
       }
     },
     {
-      "text": "Design one: search_catalog returns every dataset. The engine cuts the result at {result_limit} characters. {naive.listed} of the {datasets} datasets arrive and {naive.removed} characters are removed. Nothing tells the agent whether the dataset it needs was in the part that was removed.",
+      "text": "Design one: the search returns every dataset. The result is cut at {result_limit} characters, so only {naive.listed} of {datasets} arrive. Nothing tells the agent whether the one it needs was cut off.",
       "state": {
         "shown": {
           "naive": 2,
@@ -87,7 +89,7 @@
       }
     },
     {
-      "text": "That result stays in the conversation, so each later request sends it again. The agent describes datasets one at a time. After {naive.requests} requests the session has sent {naive.input} tokens and stops at the limit with no answer. {naive.results} of those tokens were tool results, mostly that one search result sent {naive.resends} times. The largest single request was only {naive.largest} tokens.",
+      "text": "That result stays in the conversation, so every later request sends it again. After {naive.requests} requests the session has sent {naive.input} tokens and stops at the limit with no answer. No single request was larger than {naive.largest} tokens.",
       "state": {
         "shown": {
           "naive": "all",
@@ -101,7 +103,7 @@
       }
     },
     {
-      "text": "Design two: search_catalog returns at most five matches. {trap.listed} datasets match the words in the question, with {trap.first} first. The dataset that holds the answer, {right_dataset}, is not in the list: nothing in its name or description uses the question's words.",
+      "text": "Design two: the search returns at most five matches. {trap.first} comes first. The dataset that holds the answer, {right_dataset}, is not in the list: nothing in its name or description uses the question's words.",
       "state": {
         "shown": {
           "naive": "all",
@@ -115,7 +117,7 @@
       }
     },
     {
-      "text": "The agent describes {trap.dataset}, runs one query against it and answers {trap.answer}. The session finished in {trap.requests} requests and {trap.input} tokens. The expected answer is {expected}. The scorer's record of the dataset it used: {trap_why}.",
+      "text": "The agent queries {trap.dataset} and answers {trap.answer} in {trap.requests} requests and {trap.input} tokens. The expected answer is {expected}. Cheap, and wrong.",
       "state": {
         "shown": {
           "naive": "all",
@@ -129,7 +131,7 @@
       }
     },
     {
-      "text": "Design three: the same search, over a catalogue with notes written by someone who knows the data, shown in each result. {right_dataset} now matches, because its note uses the question's words, and the note on {trap_dataset} says its counts are too high.",
+      "text": "Design three: the same search, with notes written by someone who knows the data. {right_dataset} now matches, because its note uses the question's words, and the note on {trap_dataset} says its counts are too high.",
       "state": {
         "shown": {
           "naive": "all",
@@ -143,7 +145,7 @@
       }
     },
     {
-      "text": "The agent queries {right.dataset} and answers {right.answer}, the expected value, in {right.requests} requests and {right.input} tokens. All three designs gave the same agent the same three tools. Design two sent {trap.input} tokens and was wrong. Design three sent {right.input} and was right.",
+      "text": "The agent queries {right.dataset} and answers {right.answer}, the expected value, in {right.requests} requests and {right.input} tokens. Same agent, same three tools. Only what the search returned changed.",
       "state": {
         "shown": {
           "naive": "all",
@@ -267,5 +269,29 @@
       "A search that returns everything can spend the session's whole budget before the question is answered.",
       "A short note on a dataset, saying what it is for and what it is not, is what steers the agent past a plausible wrong table."
     ]
+  },
+  "scenario": {
+    "heading": "The scenario",
+    "text": "An agent is asked one question about a company's data. It is not told which dataset holds the answer. Three teams each give it a different search tool. Watch what each design costs, and what it answers.",
+    "facts": [
+      {
+        "label": "The question",
+        "value": "\"{question}\""
+      },
+      {
+        "label": "The catalogue",
+        "value": "{datasets} datasets"
+      },
+      {
+        "label": "The budget",
+        "value": "{limit} input tokens for the whole session"
+      }
+    ]
+  },
+  "outcome_short": {
+    "correct": "{answer}: right",
+    "trap": "{answer}: wrong",
+    "wrong": "{answer}: wrong",
+    "limit": "No answer"
   }
 }

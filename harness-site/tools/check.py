@@ -98,7 +98,8 @@ CONTENT_SCHEMAS = {
 CONTENT_SCHEMAS["discovery.json"] = {
     "id": str, "concept": str, "module_link": str, "source_note": str, "tokens_per_block": int, "block_scale": str,
     "banner": str, "scope_note": str, "legend": dict, "scene": dict, "outcomes": dict, "received": dict,
-    "narrative": dict, "steps": list, "predict": dict, "sandbox": dict, "takeaways": dict}
+    "narrative": dict, "steps": list, "predict": dict, "sandbox": dict, "takeaways": dict,
+    "scenario": dict, "outcome_short": dict}
 # Every kind of change a student can make in the sandbox (compareKey in assets/js/discovery-model.js).
 DISCOVERY_COMPARE = {"now-correct", "now-trap", "now-wrong", "now-limit", "unchanged-notes-hidden", "unchanged-no-notes",
                      "unchanged-limit", "unchanged-nothing-to-fix", "unchanged"}

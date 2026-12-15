@@ -4,7 +4,8 @@
   The page draws recorded sessions of the Dataset Discovery Challenge's
   engine (content/discovery-results.json). It runs nothing.
 
-  - The narrative puts three tool designs side by side on one question.
+  - The narrative puts three tool designs side by side on one question, as a
+    stage that plays by itself (discovery-stage.js).
   - The sandbox lets a student change three settings and a question, and
     shows the recorded session for that choice.
 
@@ -16,7 +17,8 @@
 
 import { initPage, initSection, loadContent, showLoadError } from "./common.js";
 import { BLOCK, el, text, createScene, legendSwatch, animate } from "./scene.js";
-import { createScrolly } from "./scrolly.js";
+import { runStagePlayer } from "./stage-player.js";
+import { mountDiscoveryStage } from "./discovery-stage.js";
 import {
   PARTS, PART_ROLE, answerText, budgetSegments, callText, callsUpTo, compareKey, fill, inputSoFar, narrativeVars,
   received, sandboxVars, sessionById, sessionFor,
@@ -93,34 +95,9 @@ function renderLegend(list, content) {
   }
 }
 
-/* Narrative: three budgets side by side ------------------------------------------- */
+/* Narrative: three budgets side by side, as a stage -------------------------------- */
 
-const NARRATIVE = { width: 780, height: 286, column: 260, perRow: 20, baseline: 204, left: 10 };
-
-function drawNarrative(container, { results, content, sessions, counts, previous }) {
-  const svg = createScene(container, { width: NARRATIVE.width, height: NARRATIVE.height, label: "" });
-  const summaries = [];
-  let limitY = 0;
-  content.narrative.designs.forEach((design, k) => {
-    const x = NARRATIVE.left + k * NARRATIVE.column;
-    const g = el("g", { class: "discovery-budget" }, svg);
-    text(g, x, 14, design.label, { class: "label-strong", "font-size": 13 });
-    text(g, x, 30, design.sub, { class: "label-muted", "font-size": 12 });
-    const drawn = drawBudget(g, {
-      results, content, session: sessions[design.key], upto: counts[design.key],
-      before: previous ? previous[design.key] : counts[design.key],
-      x, baseline: NARRATIVE.baseline, perRow: NARRATIVE.perRow, textX: x, textY: NARRATIVE.baseline + 20,
-      heading: `${design.label}, ${design.sub}`,
-    });
-    summaries.push(drawn.summary);
-    limitY = drawn.limitY;
-    fadeIn(drawn.fresh);
-  });
-  limitLabel(svg, NARRATIVE.width - 6, limitY - 7, content, results);
-  svg.setAttribute("aria-label", `${content.scene.label} ${summaries.join(" ")}`);
-}
-
-/** The panel under the narrative scene: the text a tool returned, or the agent's last message. */
+/** The panel under the stage: the text a tool returned, or the agent's last message. */
 function renderReceived(panel) {
   document.getElementById("received-heading").textContent = panel.heading;
   document.getElementById("received-call").textContent = panel.call;
@@ -132,50 +109,43 @@ function renderReceived(panel) {
 
 function initNarrative(results, content, vars) {
   const narrative = content.narrative;
-  const sessions = Object.fromEntries(narrative.designs.map((d) => [d.key, sessionById(results, d.id, narrative.question)]));
   const designIdFor = Object.fromEntries(narrative.designs.map((d) => [d.key, d.id]));
-  document.getElementById("narrative-question").textContent = vars.question;
-  renderLegend(document.getElementById("narrative-legend"), content);
+  const byId = (id) => document.getElementById(id);
 
-  const stepsBox = document.getElementById("narrative-steps");
-  stepsBox.replaceChildren();
-  for (const step of content.steps) {
-    const wrap = document.createElement("div");
-    wrap.className = "step";
-    const card = document.createElement("div");
-    card.className = "step-card";
-    const p = document.createElement("p");
-    p.textContent = fill(step.text, vars);
-    card.append(p);
-    wrap.append(card);
-    stepsBox.append(wrap);
-  }
+  byId("scenario-heading").textContent = content.scenario.heading;
+  byId("scenario-text").textContent = fill(content.scenario.text, vars);
+  byId("scenario-facts").replaceChildren(...content.scenario.facts.flatMap((fact) => {
+    const dt = document.createElement("dt");
+    dt.textContent = fact.label;
+    const dd = document.createElement("dd");
+    dd.textContent = fill(fact.value, vars);
+    return [dt, dd];
+  }));
+  renderLegend(byId("narrative-legend"), content);
 
-  const scene = document.getElementById("narrative-scene");
-  const countsAt = (i) => Object.fromEntries(Object.entries(content.steps[i].state.shown)
-    .map(([key, shown]) => [key, shown === "all" ? sessions[key].requests : shown]));
-  let last = -1;
-  const prev = document.getElementById("narrative-prev");
-  const next = document.getElementById("narrative-next");
-  createScrolly({
-    steps: [...stepsBox.children],
-    prev,
-    next,
-    status: document.getElementById("narrative-status"),
-    onStep: (i) => {
-      // The scene is rebuilt from the step alone, so Back restores it exactly.
-      // Blocks fade in only when the narrative moves forward by one step.
-      drawNarrative(scene, {
-        results, content, sessions, counts: countsAt(i),
-        previous: i === last + 1 && last >= 0 ? countsAt(last) : null,
-      });
-      const receive = content.steps[i].state.receive;
-      renderReceived(received(results, content, narrative.question,
-        receive && { ...receive, design: designIdFor[receive.design] }));
-      last = i;
+  let shown = -1;
+  runStagePlayer({
+    section: byId("narrative-scene").closest(".stage"),
+    els: {
+      caption: byId("narrative-caption"), status: byId("narrative-status"), play: byId("narrative-play"),
+      prev: byId("narrative-prev"), next: byId("narrative-next"), seek: byId("narrative-seek"),
+      motionNote: byId("narrative-motion"),
     },
+    mount: (callbacks) => mountDiscoveryStage(byId("narrative-scene"), results, content, callbacks),
+    caption: (k) => fill(content.steps[k].text, vars),
+    status: (k) => {
+      // The panel under the stage follows the step: what the agent received, or what it answered.
+      if (k !== shown) {
+        shown = k;
+        const receive = content.steps[k].state.receive;
+        renderReceived(received(results, content, narrative.question,
+          receive && { ...receive, design: designIdFor[receive.design] }));
+      }
+      return `Step ${k + 1} of ${content.steps.length}`;
+    },
+    // The step that sends most of a long session gets more time.
+    rate: (k) => (k === 2 ? 0.16 : 0.4),
   });
-  stepKeys(scene.closest("section"), prev, next);
 }
 
 /** Desktop shortcut: the arrow keys step while focus is inside `section`. */

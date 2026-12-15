@@ -1690,3 +1690,17 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 @media (max-width: 900px) { .flow-page .flow-workbench { grid-template-columns: minmax(0, 1fr); } }
 /* Prompt lab tables scroll inside their own box on a narrow screen. */
 #sensitivity-table, #harness-table, #per_correct-table, #predictions-table { overflow-x: auto; }
+
+/* Finding the right data: three budgets as a stage */
+.dv-vessel { fill: var(--stage-frame); stroke: var(--stage-line); stroke-width: 1; }
+.dv-part { opacity: 0.92; }
+.dv-limit { stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.dv-limit.is-hit { stroke-width: 3; stroke-dasharray: none; }
+.dv-ghost { fill: var(--stage-on-role); stroke: var(--stage-edge); stroke-width: 1; opacity: 0; }
+.dv-column.is-waiting { opacity: 0.45; }
+.stage-svg .dv-sub { font-size: 15px; fill: var(--muted); }
+.stage-svg .dv-count { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+.stage-svg .dv-outcome { font-family: var(--font-display); letter-spacing: -0.01em; opacity: 0; }
+.stage-svg .dv-outcome.is-correct { fill: var(--success); }
+.stage-svg .dv-outcome.is-trap, .stage-svg .dv-outcome.is-wrong, .stage-svg .dv-outcome.is-limit { fill: var(--danger); }
+.stage-svg .dv-limit-label { fill: var(--danger); font-size: 12px; font-weight: 600; }
