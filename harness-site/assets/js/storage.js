@@ -42,7 +42,7 @@ function createStage(content) {
     },
     mount: (callbacks) => { stage = mountStorageStage(byId("storage-scene"), content, callbacks); return stage; },
     caption: (k) => events[k].caption.replace("{places}", String(holders(stage.plan, k, 1).size)),
-    status: (k) => `Event ${k + 1} of ${events.length}`,
+    status: (k) => `Step ${k + 1} of ${events.length}`,
     rate: (k) => ((events[k].moves || []).length > 2 ? 0.3 : 0.42),
   });
 }

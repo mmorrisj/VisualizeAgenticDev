@@ -284,7 +284,7 @@ export function mountStorageStage(container, content, { onFrame = () => {}, onAr
     parts.number.classList.toggle("is-hot", held.size > 0);
 
     const names = [...held].map((id) => label[id]).join(", ");
-    const text_ = `Event ${k + 1} of ${END}. ${held.size ? `The file's content is held in ${held.size} place${held.size === 1 ? "" : "s"}: ${names}.` : "No copy of the file's content has been made yet."} ${step.open ? "The session is open." : "The session is closed and the context is empty."}`;
+    const text_ = `Step ${k + 1} of ${END}. ${held.size ? `The file's content is held in ${held.size} place${held.size === 1 ? "" : "s"}: ${names}.` : "No copy of the file's content has been made yet."} ${step.open ? "The session is open." : "The session is closed and the context is empty."}`;
     if (text_ !== lastLabel) { lastLabel = text_; parts.svg.setAttribute("aria-label", text_); }
   }
 

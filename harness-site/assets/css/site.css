@@ -1052,8 +1052,6 @@ kbd {
 .flow-page .flow-player { padding: 18px; }
 .flow-page { padding-top: 22px; }
 .flow-page > h1 { font-size: 2.3rem; margin: 8px 0; }
-.flow-page > .concept { border: 0; padding: 0; font-size: 1.12rem; font-weight: 500; max-width: none; margin: 6px 0; }
-.flow-page > #flow-disclaimer { font-size: 0.76rem; margin-bottom: 12px; }
 .flow-page #flow-intro { font-size: 0.87rem; margin: 12px 0; }
 .flow-page .flow-experiments { margin-top: 12px; }
 .flow-page .flow-brief { font-size: 0.88rem; margin-bottom: 18px; }
@@ -1687,3 +1685,8 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .ca-gap { opacity: 0; }
 .ca-gap-line { stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .stage-svg .ca-gap-text { fill: var(--danger); font-size: 13px; font-weight: 600; }
+
+/* Flow simulations on a narrow screen: the setup panel sits above the player. */
+@media (max-width: 900px) { .flow-page .flow-workbench { grid-template-columns: minmax(0, 1fr); } }
+/* Prompt lab tables scroll inside their own box on a narrow screen. */
+#sensitivity-table, #harness-table, #per_correct-table, #predictions-table { overflow-x: auto; }

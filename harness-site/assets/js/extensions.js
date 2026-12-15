@@ -391,7 +391,7 @@ function createTimeline(timeline) {
     },
     mount: (callbacks) => mountExtensionsStage(document.getElementById("timeline-scene"), timeline, callbacks),
     caption: (k) => events[k].caption.replace(/\{(\w+)\}/g, (whole, key) => values(k)[key] ?? whole),
-    status: (k) => `Event ${k + 1} of ${events.length}`,
+    status: (k) => `Step ${k + 1} of ${events.length}`,
     rate: () => 0.5,
   });
 }
@@ -401,7 +401,6 @@ async function main() {
   const content = await initSection("extensions");
   if (!content) return;
   document.getElementById("source-note").textContent = content.source_note;
-  document.getElementById("takeaway").textContent = content.takeaway;
   const rules = document.getElementById("rules");
   for (const r of content.rules_of_thumb) {
     const li = document.createElement("li");

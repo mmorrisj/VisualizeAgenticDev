@@ -119,5 +119,13 @@
     "Newer",
     "Newest",
     "Newest"
-  ]
+  ],
+  "takeaways": {
+    "title": "What to take away",
+    "points": [
+      "Separate technique from information. How you word a prompt matters less on newer models; a fact the model was never given is missing on every model.",
+      "A harness lets a model find what is in the files, and that search is paid for in tokens. It cannot find what only you know.",
+      "Compare by cost per correct result, and trust checks with known answers over an AI judge's opinion."
+    ]
+  }
 }

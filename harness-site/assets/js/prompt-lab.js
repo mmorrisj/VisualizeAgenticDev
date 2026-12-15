@@ -1,5 +1,5 @@
 /*
-  prompt-lab.js: "Prompts across model generations" (PROMPT_LAB_SPEC section 14).
+  prompt-lab.js: "Prompts across models" (PROMPT_LAB_SPEC section 14).
 
   Everything is drawn from two content files:
   - prompt-lab.json: the page's text;

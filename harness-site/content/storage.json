@@ -331,7 +331,7 @@
   ]
  },
  "takeaways": {
-  "title": "What to take from this section",
+  "title": "What to take away",
   "points": [
    "The model keeps nothing. Memory is files the harness loads again at the start of each session.",
    "Anything the agent reads is copied: into the context, the transcript, and every request sent to the model.",

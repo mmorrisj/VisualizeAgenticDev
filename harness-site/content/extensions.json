@@ -298,7 +298,6 @@
    "explanation": "Instructions file: a short fact relevant to nearly every task."
   }
  ],
- "takeaway": "Put facts in the instructions file, procedures in skills, guarantees in hooks, systems behind MCP, and bundles in plugins. Every one of them except the first runs code as you.",
  "timeline": {
   "title": "One session: who triggers each mechanism, and what it adds",
   "intro": "The animation plays one session with five mechanisms installed. Watch which ones the model chooses and which ones the harness runs regardless; pause or step through it at any point.",
@@ -519,5 +518,14 @@
    }
   ],
   "source_note": "Sizes in the animation are measured: the plugin's parts come from Module 5's example plugin, and the instructions file is Module 3's short AGENTS.md. The order of events is scripted."
+ },
+ "takeaways": {
+  "title": "What to take away",
+  "points": [
+   "Put facts in the instructions file, procedures in skills, guarantees in hooks, systems behind MCP, and bundles in plugins.",
+   "Ask who triggers it. Only a hook is guaranteed to run; the model decides whether to use a skill, a subagent or an MCP tool.",
+   "Ask what it costs. Whatever is always loaded is sent on every request; the rest is paid for only when it is used.",
+   "Every one of them except the instructions file runs code as you."
+  ]
  }
 }

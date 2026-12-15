@@ -275,7 +275,7 @@ export function mountExtensionsStage(container, timeline, { onFrame = () => {}, 
     if (heads.used) heads.used.number.textContent = `${fmt(onUse)}${unit}`;
 
     const ran = timeline.rows.map((row, r) => `${row.label} ran ${step.usesAfter[r]} time${step.usesAfter[r] === 1 ? "" : "s"}`).join(", ");
-    const label = `Event ${k + 1} of ${END}. ${ran}. In the context on every request: ${fmt(step.alwaysAfter)} tokens. Added only when used: ${fmt(step.usedAfter)} tokens.`;
+    const label = `Step ${k + 1} of ${END}. ${ran}. In the context on every request: ${fmt(step.alwaysAfter)} tokens. Added only when used: ${fmt(step.usedAfter)} tokens.`;
     if (label !== lastLabel) { lastLabel = label; parts.svg.setAttribute("aria-label", label); }
   }
 

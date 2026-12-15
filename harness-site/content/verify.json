@@ -194,5 +194,13 @@
       "nothing-cheaper": "No verdict changed, and the verifier costs less.",
       "nothing": "No verdict changed."
     }
+  },
+  "takeaways": {
+    "title": "What to take away",
+    "points": [
+      "A report with a wrong number reads exactly like one with a right number. A reviewer that runs no query knows only what the report says.",
+      "A check that queries the data can catch what reading cannot. Each check costs queries, so choose checks for the faults you expect.",
+      "A check that flags everything catches every fault and is no use. Count false alarms as well as catches."
+    ]
   }
 }
