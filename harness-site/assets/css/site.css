@@ -1603,3 +1603,15 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .doc th { font-weight: 650; border-bottom: 2px solid var(--border); }
 .doc hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
 .doc hr + h2 { border-top: 0; padding-top: 0; margin-top: 0; }
+
+/* Token growth stage: one bar per request, and the pile every bar is added to. */
+.tk-bar { fill: var(--stage-quiet); transform-box: fill-box; transform-origin: 50% 100%; }
+.tk-bar.is-latest { fill: var(--accent-2); }
+.tk-row.is-done .tk-bar:not(.is-latest) { opacity: 0.55; }
+.tk-block { fill: var(--accent-2); opacity: 0.85; }
+.tk-block.is-alt { opacity: 0.6; }
+.tk-ghost { fill: var(--accent-2); stroke: var(--stage-edge); stroke-width: 1; opacity: 0; }
+.tk-mark { fill: var(--warning); }
+.stage-svg .tk-prompt { font-family: var(--font-display); font-size: 20px; }
+.stage-svg .tk-value { font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.stage-svg .tk-total { font-family: var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }

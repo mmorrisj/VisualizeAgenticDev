@@ -79,6 +79,7 @@ harness-site/
 │       ├── scrolly.js         # links narrative scroll steps to scene states
 │       ├── loop-stage.js      # the agent loop's full-screen pinned walkthrough
 │       ├── context-stage.js   # the context window's replay, drawn as a stage
+│       ├── tokens-stage.js    # token growth's two sessions, drawn as a stage
 │       ├── stage-clock.js     # the clock every stage runs on
 │       ├── stage-player.js    # play, pause, step and scrub controls for a stage
 │       ├── markdown.js        # small Markdown renderer for the reader page
@@ -211,15 +212,14 @@ Every section also names one **signature moment**: the single visual the student
 
 **Signature moment:** focused and broad sessions run side by side. Each request's blocks drop into a "total paid" pile underneath. The broad pile towers over the focused one, while the two final context sizes look almost the same.
 
-**Visual:** a bar chart, one bar per request, bar height equal to that request's input tokens. A running-total line overlays it. Hand-drawn SVG, with labeled axes.
+**Two sessions (v2.6):** a stage (section 5) that plays by itself. The focused session (5 requests) and the broad one (15) run side by side on shared scales, one request at a time. Each request's bar rises, then a copy of it travels to that session's pile and becomes its top block, while the pile's total counts up. The focused session stops after request 5; the broad one carries on, with a mark over each request that followed a compaction. One caption per request (`compare.captions` in `tokens.json`, with figures filled in from the sessions); Pause, Back, Next, arrow keys and a scrub bar. The measured sessions: focused ends at 1,273 tokens of context with 4,512 total input; broad ends at 2,086 with 20,882.
 
-**Controls:**
-- Session type: **Focused** (5 requests) or **Broad** (15 requests). Defaults taken from Module 7's example: focused ends near 1,200 tokens of context with about 4,300 total input; broad ends near 2,000 with about 21,000 total.
+**Caching chart:** a bar chart, one bar per request, hand-drawn SVG with labeled axes.
 - **Caching** toggle: splits each bar into "processed fresh" and "read from cache." Cached blocks are drawn dimmed. When on, show a single cache-miss bar partway through, where the blocks visibly re-solidify, with a tooltip explaining that an idle gap broke the cache.
 
 **Readouts:** final context size, total input, and the ratio between them.
 
-**Acceptance:** each bar has an accessible label (request number and token count); the chart has a text summary for screen readers; the ratio readout updates when the session type changes.
+**Acceptance:** the pile totals at each step equal the sum of that session's requests so far; the stage and the caching chart each have a text summary for screen readers that describes the current state.
 
 ### 6.5 Extension chooser
 
@@ -596,3 +596,6 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 - Reader page (`doc.html`): links to the written course open the Markdown file as a formatted page instead of raw text. The renderer is in-house (`markdown.js`), builds DOM nodes only, and opens only files under the folder that holds the site and the course, from the same origin. Mermaid diagrams are shown as their source. The Pages build now stages `prompt-lab/README.md`, which three sections link to.
 - Agent loop (section 6.2): a short scenario block above the stage says what session is replayed: the question, the project, the harness's tools, and what to watch. Its text is `scenario` in `loop.json`.
 - Agent loop (section 6.2): the session is now an illustrative everyday one, not the Module 1 coding replay: you ask for a summary of yesterday's emails; the model loads an Outlook skill, lists the mailbox (permission prompt), reads the two emails that need attention, and answers. Sizes are written for the page at about 4 characters per token and the source note says so. The box the harness acts on is labelled from `world_label` in `loop.json`.
+
+**v2.6**
+- Token growth (section 6.4): the two-session comparison is now a self-playing stage in place of the chart with its session buttons and Play button. Each request's bar is added to its session's pile as it is sent. The numbers are unchanged. The caching chart is unchanged.

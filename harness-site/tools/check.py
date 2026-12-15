@@ -966,6 +966,15 @@ def check_tokens(report: Report, path: pathlib.Path, data: dict) -> None:
             check_keys(report, path, req, {"n": int, "tokens": int, "call": str}, f"compare.sessions[{s}].requests[{i}]")
             if isinstance(req, dict) and (req.get("n") != i + 1 or not req.get("tokens", 0) > 0):
                 report.error(path, f"compare.sessions[{s}].requests[{i}] must be numbered {i + 1} with a positive size")
+    # One caption per request of the longer session; the stage fills these values in.
+    captions = compare.get("captions", [])
+    longest = max((len(x.get("requests", [])) for x in sessions if isinstance(x, dict)), default=0)
+    if not isinstance(captions, list) or len(captions) != longest:
+        report.error(path, f"compare.captions must hold one caption per request of the longer session ({longest})")
+    for i, caption in enumerate(captions if isinstance(captions, list) else []):
+        for name in re.findall(r"\{(\w+)\}", str(caption)):
+            if name not in ("n", "f_tokens", "b_tokens", "f_total", "b_total", "final", "total", "broad_n", "focused_n"):
+                report.error(path, f"compare.captions[{i}] uses an unknown value '{{{name}}}'")
     caching = data.get("caching", {})
     check_keys(report, path, caching, {"title": str, "intro": str, "finding": str, "explain": list, "requests": list, "miss_note": str}, "caching")
     explain = caching.get("explain", []) if isinstance(caching, dict) else []

@@ -1,19 +1,20 @@
 /*
   tokens.js: the token growth section.
 
-  1. Two sessions (measured): a focused question and a broad task.
-     Each request is a bar; the pile beside it is the session's total
-     input, the sum of every request. Side by side, the broad pile towers
-     over the focused one while their final requests are close in size.
-     A single session can also be shown alone, with the running total as
-     a line.
+  1. Two sessions (measured): a focused question and a broad task, as a
+     stage that plays by itself (tokens-stage.js). Each request is a bar;
+     once sent, it is added to that session's pile, the total input. The
+     broad pile towers over the focused one while their final requests
+     are close in size.
   2. Caching (the course's illustrative log): each request split into the
      part read from cache and the part processed fresh, with the one
      request where an idle gap broke the cache.
 */
 
 import { initPage, initSection } from "./common.js";
-import { el, text, createScene, setSceneLabel, prefersReducedMotion, animate } from "./scene.js";
+import { el, text, createScene, setSceneLabel } from "./scene.js";
+import { mountTokensStage } from "./tokens-stage.js";
+import { runStagePlayer } from "./stage-player.js";
 
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -51,209 +52,62 @@ function gridlines(g, { x, y, w, h }) {
   }
 }
 
-/** One bar per request. Returns the bar elements for animation. */
-function drawRequestBars(g, session, { x, y, w, h, max, upTo }) {
-  const slot = w / session.requests.length;
-  const barW = Math.min(30, slot * 0.68);
-  const bars = [];
-  session.requests.forEach((r, i) => {
-    const cx = x + slot * i + slot / 2;
-    if (session.requests.length <= 15 || (i + 1) % 5 === 0 || i === 0) {
-      text(g, cx, y + h + 16, String(r.n), { "text-anchor": "middle", class: "label-muted mono" });
-    }
-    if (i >= upTo) return;
-    const bh = (r.tokens / max) * h;
-    const bar = el("rect", {
-      class: "token-bar", x: cx - barW / 2, y: y + h - bh, width: barW, height: bh, rx: 2,
-      "aria-label": `Request ${r.n}: ${fmt(r.tokens)} input tokens`,
-    }, g);
-    const tip = el("title", {}, bar);
-    tip.textContent = `Request ${r.n}: ${fmt(r.tokens)} tokens. Then: ${r.call}${r.compacted ? ". Compacted before this request." : ""}`;
-    if (r.compacted) {
-      el("path", { class: "compaction-mark", d: `M ${cx - 5} ${y + h - bh - 12} L ${cx + 5} ${y + h - bh - 12} L ${cx} ${y + h - bh - 5} Z` }, g);
-    }
-    bars.push(bar);
-  });
-  text(g, x + w / 2, y + h + 34, "Request", { "text-anchor": "middle", class: "label-muted" });
-  return bars;
-}
-
-/**
- * The pile: every request's input stacked into one column, oldest at the
- * bottom. Its height is the session's total input.
- */
-function drawPile(g, session, { x, y, w, h, max, upTo }) {
-  let base = 0;
-  const blocks = [];
-  session.requests.forEach((r, i) => {
-    if (i >= upTo) return;
-    const bh = (r.tokens / max) * h;
-    const block = el("rect", {
-      class: `pile-block${i % 2 ? " is-alt" : ""}`, x, y: y + h - ((base + r.tokens) / max) * h, width: w, height: Math.max(0.5, bh - 1),
-    }, g);
-    const tip = el("title", {}, block);
-    tip.textContent = `Request ${r.n} adds ${fmt(r.tokens)} tokens`;
-    base += r.tokens;
-    blocks.push(block);
-  });
-  if (upTo > 0) {
-    text(g, x + w / 2, y + h - (base / max) * h - 10, fmt(base), { "text-anchor": "middle", class: "mono label-strong" });
-  }
-  return blocks;
-}
-
 /* 1. Two sessions ------------------------------------------------------------------ */
 
-function createCompare(compare) {
-  const sessions = compare.sessions;
-  const box = document.getElementById("compare-scene");
-  const modeBox = document.getElementById("compare-mode");
-  const playButton = document.getElementById("compare-play");
-  const readouts = document.getElementById("compare-readouts");
+/** Replace {name} placeholders; unknown names are left in place for check.py to find. */
+const fill = (template, values) => template.replace(/\{(\w+)\}/g, (whole, key) => (key in values ? values[key] : whole));
 
-  // Shared scales, so the two sessions can be compared by eye.
-  const barMax = niceMax(Math.max(...sessions.flatMap((s) => s.requests.map((r) => r.tokens))));
-  const pileMax = niceMax(Math.max(...sessions.map((s) => stats(s).total)));
-  const longest = Math.max(...sessions.map((s) => s.requests.length));
-
-  let mode = "both";
-  let upTo = longest;
-  let timer = 0;
-
-  const modes = [["focused", sessions[0].label], ["broad", sessions[1].label], ["both", "Side by side"]];
-  for (const [id, label] of modes) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "button";
-    b.textContent = label;
-    b.dataset.mode = id;
-    b.addEventListener("click", () => { stop(); mode = id; upTo = longest; render(); });
-    modeBox.append(b);
-  }
-
-  function render({ newest = false } = {}) {
-    modeBox.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-    document.getElementById("legend-pile").hidden = mode !== "both";
-    document.getElementById("legend-line").hidden = mode === "both";
-    const shown = mode === "both" ? sessions : sessions.filter((s) => s.id === mode);
-    const svg = createScene(box, { width: 1200, height: 430, label: "" });
-
-    const drawn = [];
-    if (mode === "both") {
-      shown.forEach((s, k) => {
-        const ox = 70 + k * 590;
-        const g = el("g", {}, svg);
-        text(g, ox, 26, `${s.label}: "${s.prompt}"`, { class: "label-strong" });
-        const area = { x: ox, y: 70, w: 340, h: 290 };
-        gridlines(g, area);
-        yAxis(g, { ...area, max: barMax, label: "Input per request" });
-        const bars = drawRequestBars(g, s, { ...area, max: barMax, upTo });
-        const pileArea = { x: ox + 400, y: 70, w: 70, h: 290 };
-        el("line", { class: "axis", x1: pileArea.x - 10, y1: pileArea.y + pileArea.h, x2: pileArea.x + pileArea.w + 10, y2: pileArea.y + pileArea.h }, g);
-        text(g, pileArea.x + pileArea.w / 2, pileArea.y + pileArea.h + 16, "Total input", { "text-anchor": "middle", class: "label-muted" });
-        // Both piles share one scale; one axis, on the right, labels it.
-        if (k === shown.length - 1) yAxis(g, { x: pileArea.x + pileArea.w + 10, y: pileArea.y, h: pileArea.h, max: pileMax, label: "", side: "right" });
-        const blocks = drawPile(g, s, { ...pileArea, max: pileMax, upTo });
-        drawn.push({ bars, blocks });
-      });
-    } else {
-      const s = shown[0];
-      const g = el("g", {}, svg);
-      text(g, 70, 26, `${s.label}: "${s.prompt}"`, { class: "label-strong" });
-      const area = { x: 70, y: 70, w: 1040, h: 290 };
-      gridlines(g, area);
-      yAxis(g, { ...area, max: barMax, label: "Input per request (bars)" });
-      const bars = drawRequestBars(g, s, { ...area, max: barMax, upTo });
-      // Running total on its own axis, on the right.
-      yAxis(g, { x: area.x + area.w, y: area.y, h: area.h, max: pileMax, label: "Running total (line)", side: "right" });
-      const slot = area.w / s.requests.length;
-      let running = 0;
-      const pts = s.requests.slice(0, upTo).map((r, i) => {
-        running += r.tokens;
-        return [area.x + slot * i + slot / 2, area.y + area.h - (running / pileMax) * area.h];
-      });
-      if (pts.length) {
-        el("path", { class: "running-line", d: `M ${pts.map((p) => p.join(" ")).join(" L ")}` }, g);
-        pts.forEach(([px, py], i) => {
-          const dot = el("circle", { class: "running-dot", cx: px, cy: py, r: 4 }, g);
-          const tip = el("title", {}, dot);
-          tip.textContent = `After request ${i + 1}: ${fmt(sum(s.requests.slice(0, i + 1).map((r) => r.tokens)))} tokens in total`;
-        });
-      }
-      drawn.push({ bars, blocks: [] });
-    }
-
-    // While playing, the newest bar grows and its block drops onto the pile.
-    if (newest && !prefersReducedMotion()) {
-      for (const { bars, blocks } of drawn) {
-        const bar = bars[upTo - 1];
-        const block = blocks[upTo - 1];
-        if (bar) {
-          bar.style.transformBox = "fill-box";
-          bar.style.transformOrigin = "bottom";
-          animate(bar, [{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: 260 });
-        }
-        if (block) animate(block, [{ transform: "translateY(-60px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], { duration: 320 });
-      }
-    }
-
-    // Readouts and the text summary for screen readers.
-    readouts.replaceChildren();
-    const summary = [];
-    for (const s of shown) {
-      const st = stats(s);
-      const card = document.createElement("div");
-      card.className = "panel readout-card";
-      const h = document.createElement("h3");
-      h.textContent = s.label;
-      const dl = document.createElement("dl");
-      dl.className = "readouts";
-      for (const [k, v] of [["Requests", String(st.count)], ["Final context", `${fmt(st.final)} tokens`],
-        ["Total input", `${fmt(st.total)} tokens`], ["Total input / final context", `${st.ratio.toFixed(1)}x`]]) {
-        const dt = document.createElement("dt"); dt.textContent = k;
-        const dd = document.createElement("dd"); dd.textContent = v;
-        dl.append(dt, dd);
-      }
-      card.append(h, dl);
-      readouts.append(card);
-      summary.push(`${s.label}: ${st.count} requests, sizes ${s.requests.map((r) => fmt(r.tokens)).join(", ")}. `
-        + `Final context ${fmt(st.final)} tokens, total input ${fmt(st.total)} tokens, ${st.ratio.toFixed(1)} times the final context.`);
-    }
-    setSceneLabel(svg, summary.join(" "));
-  }
-
-  function stop() {
-    window.clearTimeout(timer);
-    timer = 0;
-    playButton.textContent = "Play";
-  }
-
-  function tick() {
-    if (upTo >= (mode === "both" ? longest : sessions.find((s) => s.id === mode).requests.length)) { stop(); return; }
-    upTo += 1;
-    render({ newest: true });
-    timer = window.setTimeout(tick, 420);
-  }
-
-  playButton.addEventListener("click", () => {
-    if (timer) { stop(); return; }
-    upTo = 0;
-    render();
-    playButton.textContent = "Pause";
-    timer = window.setTimeout(tick, 300);
+/** The two sessions as a stage that plays by itself, one request at a time. */
+function createCompare(compare, ratios) {
+  let stage = null;
+  const values = (k) => {
+    const [f, b] = stage.plan.rows;
+    const at = (row) => Math.min(k, row.sizes.length - 1);
+    return {
+      ...ratios, n: k + 1,
+      f_tokens: fmt(f.sizes[at(f)]), b_tokens: fmt(b.sizes[at(b)]),
+      f_total: fmt(f.totals[at(f)]), b_total: fmt(b.totals[at(b)]),
+    };
+  };
+  stage = runStagePlayer({
+    section: document.getElementById("compare-scene").closest(".stage"),
+    els: {
+      caption: document.getElementById("compare-caption"),
+      status: document.getElementById("compare-status"),
+      play: document.getElementById("compare-play"),
+      prev: document.getElementById("compare-prev"),
+      next: document.getElementById("compare-next"),
+      seek: document.getElementById("compare-seek"),
+      motionNote: document.getElementById("compare-motion"),
+    },
+    mount: (callbacks) => {
+      stage = mountTokensStage(document.getElementById("compare-scene"), compare, callbacks);
+      return stage;
+    },
+    caption: (k) => fill(compare.captions[k], values(k)),
+    status: (k) => `Request ${k + 1} of ${compare.captions.length}`,
+    rate: () => 0.6,
   });
 
-  render();
-
-  // Play the build once, the first time the chart comes into view.
-  if (!prefersReducedMotion() && "IntersectionObserver" in window) {
-    const watcher = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      watcher.disconnect();
-      if (!timer) playButton.click();
-    }, { threshold: 0.6 });
-    watcher.observe(box);
-  }
+  // The two sessions in figures, under the stage.
+  const readouts = document.getElementById("compare-readouts");
+  readouts.replaceChildren(...compare.sessions.map((s) => {
+    const st = stats(s);
+    const card = document.createElement("div");
+    card.className = "panel readout-card";
+    const h = document.createElement("h3");
+    h.textContent = s.label;
+    const dl = document.createElement("dl");
+    dl.className = "readouts";
+    for (const [k, v] of [["Requests", String(st.count)], ["Final context", `${fmt(st.final)} tokens`],
+      ["Total input", `${fmt(st.total)} tokens`], ["Total input / final context", `${st.ratio.toFixed(1)}x`]]) {
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd"); dd.textContent = v;
+      dl.append(dt, dd);
+    }
+    card.append(h, dl);
+    return card;
+  }));
 }
 
 /* 2. Caching ------------------------------------------------------------------------ */
@@ -375,7 +229,7 @@ async function main() {
     copy.textContent = item.text;
     return [term, copy];
   }));
-  createCompare(content.compare);
+  createCompare(content.compare, values);
   createCaching(content.caching);
 }
 

@@ -80,6 +80,7 @@ harness-site/
       stage-player.js        autoplay, Pause, Back, Next, scrub bar for a stage
       loop-stage.js          the agent loop animation
       context-stage.js       the context window animation
+      tokens-stage.js        the token growth animation
       markdown.js  doc.js    the reader page
       <section>.js           one controller per section page
       flow-model.js  discovery-model.js  verify-model.js
@@ -248,7 +249,7 @@ Finds every `[data-quiz]` element, picks that section's questions from `quizzes.
 
 ## 7. The stage: the self-playing animation pattern
 
-This is the centrepiece technique. Two lessons use it (agent loop, context window) and it is the pattern to reuse for any new animated lesson.
+This is the centrepiece technique. Three lessons use it (agent loop, context window, token growth) and it is the pattern to reuse for any new animated lesson.
 
 ### The idea
 
@@ -396,7 +397,7 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 
 - **Idea:** total input over a session grows much faster than the final context size, because each request carries everything before it.
 - **Moment:** a focused and a broad session side by side; the broad session's total towers over the focused one while their final context sizes look similar.
-- **Page:** hand-drawn SVG bar charts, one bar per request, with a running total. Session type: focused (5 requests, about 1,200 tokens of final context, about 4,300 total input) or broad (15 requests, about 2,000 final, about 21,000 total). A caching toggle splits each bar into processed fresh and read from cache, with one cache-miss bar where an idle gap broke the cache. Readouts: final context, total input, and their ratio. "Request" on this page means one call made inside the loop; say so, and explain what caching is before showing it.
+- **Page:** a stage (section 7) that plays both sessions side by side on shared scales, one request at a time: each request's bar rises, then a copy of it travels to that session's pile and becomes its top block while the total counts up. The focused session has 5 requests (425, 739, 986, 1,089, 1,273; total 4,512). The broad one has 15, the same session as the context window lesson (total 20,882), with a mark over each request that followed a compaction. One caption per request, with figures filled in from the data. Below it, a hand-drawn SVG bar chart for caching: a toggle splits each bar into processed fresh and read from cache, with one cache-miss bar where an idle gap broke the cache. Readouts: final context, total input, and their ratio. "Request" on this page means one call made inside the loop; say so, and explain what caching is before showing it.
 - **Pairs with:** Module 7, Token observability.
 
 ### 5. Choosing an extension (`extensions`)
