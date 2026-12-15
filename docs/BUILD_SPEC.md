@@ -83,6 +83,7 @@ harness-site/
 │       ├── tokens-stage.js    # token growth's two sessions, drawn as a stage
 │       ├── extensions-stage.js # the chooser's one-session walkthrough, drawn as a stage
 │       ├── storage-stage.js   # what the harness keeps: one file's content followed through its stores
+│       ├── anatomy-stage.js   # harness anatomy: one request followed through the six parts
 │       ├── storage.js
 │       ├── stage-clock.js     # the clock every stage runs on
 │       ├── stage-player.js    # play, pause, step and scrub controls for a stage
@@ -169,15 +170,16 @@ Every section also names one **signature moment**: the single visual the student
 
 **Concept:** the model predicts text; the harness turns text into work.
 
-**Signature moment:** the page opens on the full harness, working. As the student scrolls, the components fall away one by one until the model is left alone, emitting text into nothing. Then the components snap back.
+**Signature moment:** one request travels through every part of the harness and back to you. Then the harness fades and the model is left alone, writing a request that nobody carries out.
 
 **Visual:** a central model node surrounded by the six harness components: Instructions, Tools, Context, Permissions, Memory, Interface. A "You" node sits outside the harness boundary; "Your files, shell, APIs" sits outside on the other side.
 
 **Interactions:**
-- Clicking a component highlights it and fills the side panel with: what it does, why it matters, and which module covers it.
+- The page opens with a short scenario ("summarise yesterday's emails") and a self-playing stage (section 5) of twelve events: the request moves from you through Interface, Memory, Instructions, Context, the model, Tools, Permissions and your mailbox, back through Context and the model to you. A card under the picture names what the request is carrying at each event. The last event shows the model alone. Pause, Back, Next, the arrow keys and a scrub bar control it.
+- Below the stage, "Explore the parts": clicking a component highlights it and fills the side panel with: what it does, why it matters, and which module covers it.
 - A toggle "Show model only" fades out every component, leaving the model alone with no path to files or tools, to make the point that the model cannot act by itself.
 
-**Content (`anatomy.json`):** one entry per component with `id`, `label`, `what`, `why`, `module_link`.
+**Content (`anatomy.json`):** one entry per component with `id`, `label`, `what`, `why`, `module_link`; and `walk`, holding the scenario and the events. Each event has `path` (the places the request passes, starting where the previous event ended), `title`, `carry` and `caption`; the last event has `alone: true` in place of a path. `tools/check.py` checks that the paths join up, use only moves the picture has, reach all six parts and end back with you.
 
 **Acceptance:** all six components reachable by keyboard (Tab, Enter); the panel's content is announced via an `aria-live="polite"` region.
 
@@ -616,6 +618,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.10**
+- Harness anatomy (section 6.1): the two tabbed tours ("How it works", "Example: fix a bug") are replaced by one self-playing stage that follows a single request, in the email scenario, through all six parts in twelve events and ends on the model alone. `anatomy.json` has `walk` in place of `tours`. "Explore the parts" is unchanged.
+
 **v2.9**
 - New page, "What the harness keeps" (section 6.11), seventh of twelve, between "Inside an extension" and "Flow simulations": where a session's data is saved, logged and cached, how memory comes back, and what to do about a spill. Every page's badge now reads "of 12". Four quiz questions; one joins the final review.
 

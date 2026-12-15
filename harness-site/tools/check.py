@@ -61,9 +61,8 @@ BANNED_WORD_RE = re.compile(r"beginner", re.IGNORECASE)
 # Required keys per content file. Extend as phases add content.
 SECTION_KEYS = {"id": str, "concept": str, "module_link": str, "steps": list}
 LOOP_KEYS = {**SECTION_KEYS, "tokens_per_block": int, "fixed": list, "session": list, "predict": dict, "scenario": dict}
-ANATOMY_KEYS = {"takeaways": dict, "id": str, "concept": str, "module_link": str, "tours": list,
+ANATOMY_KEYS = {"takeaways": dict, "id": str, "concept": str, "module_link": str, "walk": dict,
                 "components": list, "model": dict, "model_only": str, "intro": str, "bubble": dict}
-TOUR_KEYS = {"id": str, "label": str, "intro": str, "phases": list, "steps": list}
 # Must match COMPONENTS in assets/js/scene.js, which draws them.
 HARNESS_COMPONENTS = {"instructions", "tools", "context", "permissions", "memory", "interface"}
 COMPONENT_KEYS = {"id": str, "label": str, "example": str, "what": str, "why": str, "module_title": str, "module_link": str}
@@ -1125,48 +1124,43 @@ def check_anatomy(report: Report, path: pathlib.Path, data: dict) -> None:
         report.error(path, f"components must be exactly {sorted(HARNESS_COMPONENTS)}, found {ids}")
     check_keys(report, path, data.get("model"), {"label": str, "what": str, "why": str}, "model")
     check_keys(report, path, data.get("bubble"), {"text": str, "caption": str}, "bubble")
-    tour_ids = set()
-    for t, tour in enumerate(data.get("tours", [])):
-        check_keys(report, path, tour, TOUR_KEYS, f"tours[{t}]")
-        if not isinstance(tour, dict):
-            continue
-        if tour.get("id") in tour_ids:
-            report.error(path, f"tours[{t}].id '{tour.get('id')}' is used twice")
-        tour_ids.add(tour.get("id"))
-        check_tour(report, path, tour, f"tours[{t}]")
-    if not tour_ids:
-        report.error(path, "tours must list at least one tour")
-
-
-def check_tour(report: Report, path: pathlib.Path, tour: dict, where: str) -> None:
-    """Tour stops: each names where the line goes, and optionally where it
-    passes on the way, which phase it belongs to, and any request it sends."""
+    walk = data.get("walk")
+    check_keys(report, path, walk, {"scenario": dict, "world_label": str, "carrying": str, "source_note": str,
+                                    "events": list}, "walk")
+    if not isinstance(walk, dict):
+        return
+    check_keys(report, path, walk.get("scenario"), {"heading": str, "text": str, "facts": list}, "walk.scenario")
+    events = walk.get("events", [])
     places = HARNESS_COMPONENTS | {"you", "model", "world"}
-    phases = {ph.get("id") for ph in tour.get("phases", []) if isinstance(ph, dict)}
-    if not phases:
-        report.error(path, f"{where}.phases must list at least one {{id, label}}")
-    last_request = 0
-    for i, step in enumerate(tour.get("steps", [])):
-        check_keys(report, path, step, STEP_KEYS, f"{where}.steps[{i}]")
-        state = step.get("state", {}) if isinstance(step, dict) else {}
-        if state.get("phase") not in phases:
-            report.error(path, f"{where}.steps[{i}].state.phase must be one of {sorted(phases)}")
-        if "wire" in state and not isinstance(state["wire"], str):
-            report.error(path, f"{where}.steps[{i}].state.wire must be text")
-        if "request" in state:
-            check_keys(report, path, state["request"], {"number": int, "tokens": int}, f"{where}.steps[{i}].state.request")
-            number = state["request"].get("number") if isinstance(state["request"], dict) else None
-            if isinstance(number, int):
-                if number != last_request + 1:
-                    report.error(path, f"{where}.steps[{i}].state.request.number should be {last_request + 1}")
-                last_request = number
-        if state.get("target") not in places:
-            report.error(path, f"{where}.steps[{i}].state.target must be one of {sorted(places)}")
-        if not isinstance(state.get("title"), str):
-            report.error(path, f"{where}.steps[{i}].state.title is required")
-        unknown = set(state.get("via", [])) - places
-        if unknown:
-            report.error(path, f"{where}.steps[{i}].state.via names unknown places {sorted(unknown)}")
+    # The only straight lines the picture has: spokes to the model, you to the interface, tools to the world.
+    allowed = lambda a, b: ({a, b} <= HARNESS_COMPONENTS or "model" in {a, b} and {a, b} - {"model"} <= HARNESS_COMPONENTS
+                            or {a, b} == {"you", "interface"} or {a, b} == {"tools", "world"})
+    here = "you"
+    seen = set()
+    for i, event in enumerate(events):
+        check_keys(report, path, event, {"title": str, "carry": str, "caption": str}, f"walk.events[{i}]")
+        if not isinstance(event, dict):
+            continue
+        if event.get("alone"):
+            if i != len(events) - 1:
+                report.error(path, f"walk.events[{i}]: the model-alone event must be the last one")
+            continue
+        route = event.get("path")
+        if not isinstance(route, list) or len(route) < 2 or any(place not in places for place in route):
+            report.error(path, f"walk.events[{i}].path must list at least two of {sorted(places)}")
+            continue
+        if route[0] != here:
+            report.error(path, f"walk.events[{i}].path starts at '{route[0]}' but the request is at '{here}'")
+        for a, b in zip(route, route[1:]):
+            if a == b or not allowed(a, b):
+                report.error(path, f"walk.events[{i}].path: there is no way from '{a}' to '{b}' in the picture")
+        here = route[-1]
+        seen.update(route)
+    if not HARNESS_COMPONENTS <= seen:
+        report.error(path, f"walk.events never reach: {sorted(HARNESS_COMPONENTS - seen)}")
+    if here != "you":
+        report.error(path, "walk.events: the request must end back with you before the model-alone event")
+
 
 
 def check_loop(report: Report, path: pathlib.Path, data: dict) -> None:
