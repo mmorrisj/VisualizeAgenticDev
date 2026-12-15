@@ -5,7 +5,8 @@
   (content/verify-results.json). It runs nothing.
 
   - The narrative puts three verifiers on one wrong report, then shows what
-    a blunt check costs on a right one.
+    a blunt check costs on a right one. It is a stage that plays by itself
+    (verify-stage.js).
   - The sandbox lets a student switch ten checks on and off and shows the
     verdict on each of six reports.
 
@@ -13,8 +14,8 @@
 */
 
 import { initPage, initSection, loadContent, showLoadError } from "./common.js";
-import { el, text, createScene } from "./scene.js";
-import { createScrolly } from "./scrolly.js";
+import { runStagePlayer } from "./stage-player.js";
+import { mountVerifyStage } from "./verify-stage.js";
 import { compareKeys, changes, fill, fmt, outcome, score, textVars, verdicts } from "./verify-model.js";
 
 function node(tag, className, content) {
@@ -72,85 +73,42 @@ function renderRows(list, results, content, report, checks, { queries = false } 
   }
 }
 
-/* Narrative figures -------------------------------------------------------------------- */
-
-/** Two horizontal bars on one scale: the reported number and the number with one row per join key. */
-function drawBars(container, report, content) {
-  const width = 620;
-  const svg = createScene(container, { width, height: 86, label: "" });
-  const rows = [[content.bars.reported, report.value, "verify-bar-reported"],
-    [content.bars.corrected, report.correct_value, "verify-bar-corrected"]];
-  const max = Math.max(...rows.map((r) => r[1]));
-  rows.forEach(([label, value, className], i) => {
-    const y = 10 + i * 38;
-    text(svg, 0, y + 17, label, { class: "label-strong", "font-size": 13 });
-    el("rect", { class: className, x: 130, y, width: Math.max(2, (value / max) * 360), height: 26, rx: 3 }, svg);
-    text(svg, 130 + (value / max) * 360 + 8, y + 18, fmt(value), { class: "mono", "font-size": 13 });
-  });
-  svg.setAttribute("aria-label",
-    `${content.bars.label} ${rows.map(([label, value]) => `${label}: ${fmt(value)}.`).join(" ")}`);
-}
-
-/** Correct verdicts for three named verifiers, as rows of six squares. A filled square is a correct verdict. */
-function drawSummary(container, results, content) {
-  const rows = content.summary.rows;
-  const svg = createScene(container, { width: 620, height: 16 + rows.length * 34, label: "" });
-  const said = [];
-  rows.forEach((row, i) => {
-    const verifier = results.verifiers[row.verifier];
-    const y = 8 + i * 34;
-    text(svg, 0, y + 17, row.label, { class: "label-strong", "font-size": 13 });
-    for (let k = 0; k < verifier.reports; k += 1) {
-      el("rect", { class: k < verifier.correct ? "verify-square is-correct" : "verify-square",
-        x: 270 + k * 28, y, width: 22, height: 22, rx: 3 }, svg);
-    }
-    const count = fill(content.summary.of, { correct: verifier.correct, reports: verifier.reports });
-    text(svg, 270 + verifier.reports * 28 + 8, y + 17, count, { class: "mono", "font-size": 13 });
-    said.push(`${row.label}: ${count}.`);
-  });
-  svg.setAttribute("aria-label", `${fill(content.summary.label, { reports: results.reports.length })} ${said.join(" ")}`);
-}
+/* Narrative: one report, three verifiers, as a stage ------------------------------------ */
 
 function initNarrative(results, content) {
   const reports = Object.fromEntries(results.reports.map((r) => [r.id, r]));
-  const stepsBox = document.getElementById("narrative-steps");
-  stepsBox.replaceChildren();
-  for (const step of content.steps) {
-    const wrap = node("div", "step");
-    const card = node("div", "step-card");
-    card.append(node("p", "", fill(step.text, textVars(results, step.state.report))));
-    wrap.append(card);
-    stepsBox.append(wrap);
-  }
-  const figure = document.getElementById("narrative-figure");
-  const prev = document.getElementById("narrative-prev");
-  const next = document.getElementById("narrative-next");
-  createScrolly({
-    steps: [...stepsBox.children],
-    prev,
-    next,
-    status: document.getElementById("narrative-status"),
-    onStep: (i) => {
-      // Everything is rebuilt from the step alone, so Back restores it exactly.
-      const state = content.steps[i].state;
-      const report = reports[state.report];
-      renderReport(document.getElementById("narrative-report"), report, content);
-      document.getElementById("narrative-truth").textContent = state.truth ? truthText(report, content) : "";
-      renderRows(document.getElementById("narrative-rows"), results, content, report, state.rows);
-      if (state.bars) drawBars(figure, report, content);
-      else if (state.summary) drawSummary(figure, results, content);
-      else figure.replaceChildren();
-    },
-  });
-  stepKeys(figure.closest("section"), prev, next);
-}
+  const byId = (id) => document.getElementById(id);
+  const first = textVars(results, content.steps[0].state.report);
 
-/** Desktop shortcut: the arrow keys step while focus is inside `section`. */
-function stepKeys(section, prev, next) {
-  section.addEventListener("keydown", (event) => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === "ArrowRight" && !next.disabled) { event.preventDefault(); next.click(); }
-    if (event.key === "ArrowLeft" && !prev.disabled) { event.preventDefault(); prev.click(); }
+  byId("scenario-heading").textContent = content.scenario.heading;
+  byId("scenario-text").textContent = fill(content.scenario.text, first);
+  byId("scenario-facts").replaceChildren(...content.scenario.facts.flatMap((fact) => [
+    node("dt", "", fact.label), node("dd", "", fill(fact.value, first))]));
+  byId("full-heading").textContent = content.stage.full_heading;
+
+  let shown = -1;
+  runStagePlayer({
+    section: byId("narrative-scene").closest(".stage"),
+    els: {
+      caption: byId("narrative-caption"), status: byId("narrative-status"), play: byId("narrative-play"),
+      prev: byId("narrative-prev"), next: byId("narrative-next"), seek: byId("narrative-seek"),
+      motionNote: byId("narrative-motion"),
+    },
+    mount: (callbacks) => mountVerifyStage(byId("narrative-scene"), results, content, callbacks),
+    caption: (k) => fill(content.steps[k].text, textVars(results, content.steps[k].state.report)),
+    status: (k) => {
+      // The panel under the stage follows the step: the whole report and each verifier's words.
+      if (k !== shown) {
+        shown = k;
+        const state = content.steps[k].state;
+        const report = reports[state.report];
+        renderReport(byId("narrative-report"), report, content);
+        byId("narrative-truth").textContent = state.truth ? truthText(report, content) : "";
+        renderRows(byId("narrative-rows"), results, content, report, state.rows);
+      }
+      return `Step ${k + 1} of ${content.steps.length}`;
+    },
+    rate: () => 0.3,
   });
 }
 

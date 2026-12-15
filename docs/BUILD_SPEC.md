@@ -84,6 +84,7 @@ harness-site/
 │       ├── extensions-stage.js # the chooser's one-session walkthrough, drawn as a stage
 │       ├── storage-stage.js   # what the harness keeps: one file's content followed through its stores
 │       ├── discovery-stage.js # finding the right data: three tool designs as three budgets
+│       ├── verify-stage.js    # checking the answer: one report, three verifiers
 │       ├── cache-stage.js     # token growth: what each request reuses from the cache, and the one miss
 │       ├── anatomy-stage.js   # harness anatomy: one request followed through the six parts
 │       ├── storage.js
@@ -453,9 +454,9 @@ Placed after "Finding the right data" and before the final review: section 10 of
 - "Synthetic data; six practice reports; not a benchmark: the same author wrote the faults and the checks" appears beside the figures.
 - No leaderboard, team names, ranks or scores between people.
 
-**Visual:** not a token scene. The report is shown as it was handed in (question, datasets, SQL, number, write-up), with one line per verifier beneath it: its name, its verdict, and what it did in words. Verdicts are distinguishable without color.
+**Visual:** not a token scene. In the sandbox, and in the panel under the stage, the report is shown as it was handed in (question, datasets, SQL, number, write-up), with one line per verifier beneath it: its name, its verdict, and what it did in words. Verdicts are distinguishable without color.
 
-**Guided narrative.** Six steps on a pinned report, with Back and Next mirroring the scroll steps: the report; a model reads it; its query is re-run; the join check and the two bars; a right report that a flag-every-join check flags and the join check passes; and correct verdicts out of six for three verifiers. Figures are filled in from the results file.
+**Guided narrative (v2.15: a self-playing stage, `verify-stage.js`, in place of the scroll steps).** A scenario block states the question and the number, then six steps play by themselves with the caption above the picture. A report card holds the question and the number; each verifier is a lane whose probe travels to the report (it only reads) or to a box standing for the data (it runs a query) and returns with a verdict chip; the join check brings back the corrected number, the two bars grow, and the reported number is struck through. A panel under the stage shows the whole report and each verifier's words for the step on screen. The steps: the report; a model reads it; its query is re-run; the join check and the two bars; a right report that a flag-every-join check flags and the join check passes; and correct verdicts out of six for three verifiers. Figures are filled in from the results file.
 
 **Predict, then reveal:** one unscored question: a verifier flags all six reports; how many verdicts are correct? Half.
 
@@ -620,6 +621,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.15**
+- Checking the answer (section 6.10): the scroll-driven narrative is replaced by a self-playing stage with a scenario block above it and the full report with each verifier's words below it. Steps 3, 5 and 6 are shortened to captions. `verify.json` gains `scenario` and `stage`, both required by `check.py`. No page uses `scrolly.js` any more; the file stays for the design-language page.
+
 **v2.14**
 - Every stage: the step label and caption now sit above the picture, with the legend, Play/Back/Next and scrub bar in one row beneath it. "Inside an extension" does the same with its lens caption. The agent loop's label reads "Step k of n" like the others.
 
