@@ -43,18 +43,42 @@
       <h2 id="compare-title"></h2>
       <div class="stat-row" id="compare-stats"></div>
       <p class="note" id="compare-intro"></p>
-      <div class="stepper">
-        <div class="choices" id="compare-mode" role="group" aria-label="Session"></div>
-        <button type="button" class="button button-primary" id="compare-play">Play</button>
+    </section>
+
+    <!-- The two sessions as a full-width stage that plays when it comes into view. -->
+    <section class="stage" aria-label="Two sessions, request by request">
+      <div class="stage-pin">
+        <div class="stage-inner">
+          <div class="stage-scene" id="compare-scene"></div>
+          <div class="stage-foot">
+            <div class="stage-text">
+              <p class="stage-step" id="compare-status"></p>
+              <p class="stage-caption-text" id="compare-caption" aria-live="polite"></p>
+              <p class="stage-motion" id="compare-motion" hidden>Your device asks for reduced motion, so this stays still. <button type="button" class="button">Turn on motion</button></p>
+            </div>
+            <div class="stage-controls">
+              <ul class="legend">
+                <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" rx="2" class="tk-bar"/></svg>Input in one request</li>
+                <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" rx="2" class="tk-bar is-latest"/></svg>Newest request</li>
+                <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" class="tk-block"/></svg>Total input: every request added up</li>
+                <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 3 L11 3 L6 10 Z" class="tk-mark"/></svg>Compacted before this request</li>
+              </ul>
+              <div class="stepper">
+                <button type="button" class="button button-primary" id="compare-play" aria-pressed="false">Play</button>
+                <button type="button" class="button" id="compare-prev">Back</button>
+                <button type="button" class="button" id="compare-next">Next</button>
+              </div>
+              <label class="stage-seek"><span class="visually-hidden">Position in the two sessions</span>
+                <input type="range" id="compare-seek" min="0" max="15" step="0.01" value="0">
+              </label>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="visual-frame section-gap" id="compare-scene"></div>
-      <ul class="legend">
-        <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" rx="2" class="token-bar"/></svg>Input tokens in one request</li>
-        <li id="legend-pile"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" class="pile-block"/></svg>Total input: every request added up</li>
-        <li id="legend-line" hidden><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true" focusable="false"><path d="M1 10 L15 2" class="running-line"/></svg>Running total of input</li>
-        <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 3 L11 3 L6 10 Z" class="compaction-mark"/></svg>Compacted before this request</li>
-      </ul>
-      <div class="readout-row" id="compare-readouts" aria-live="polite"></div>
+    </section>
+
+    <section class="section-block section-after-stage" aria-label="The two sessions in figures">
+      <div class="readout-row" id="compare-readouts"></div>
       <div class="panel finding section-gap">
         <p><strong>What this shows.</strong> <span id="compare-finding"></span></p>
         <p class="note" id="compare-compaction"></p>
