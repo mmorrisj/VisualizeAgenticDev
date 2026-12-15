@@ -538,6 +538,8 @@ function createLenses(data) {
     back: document.getElementById("lens-back"),
     next: document.getElementById("lens-next"),
     restart: document.getElementById("lens-restart"),
+    seek: document.getElementById("lens-seek"),
+    motion: document.getElementById("lens-motion"),
     wire: document.getElementById("lens-wire"),
     wireTitle: document.getElementById("wire-title"),
     always: document.getElementById("meter-always"),
@@ -564,6 +566,9 @@ function createLenses(data) {
   let playing = false;
   let runId = 0;
   let timer = 0;
+  // True while the tour may start or resume by itself; any reader action ends that.
+  let auto = !prefersReducedMotion();
+  let inView = false;
 
   const tabs = lenses.map((l) => {
     const b = document.createElement("button");
@@ -573,12 +578,13 @@ function createLenses(data) {
     b.setAttribute("role", "tab");
     b.setAttribute("aria-controls", "lens-panel");
     b.textContent = l.label;
-    b.addEventListener("click", () => select(l.id));
+    b.addEventListener("click", () => { auto = false; select(l.id); });
     b.addEventListener("keydown", (event) => {
       const d = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
       if (!d) return;
       event.preventDefault();
       const next = lenses[(lenses.indexOf(l) + d + lenses.length) % lenses.length];
+      auto = false;
       select(next.id);
       document.getElementById(`lens-tab-${next.id}`).focus();
     });
@@ -621,6 +627,9 @@ function createLenses(data) {
     els.progress.style.width = `${((index + 1) / lens.steps.length) * 100}%`;
     els.back.disabled = index === 0;
     els.next.disabled = index === lens.steps.length - 1;
+    els.seek.max = String(lens.steps.length - 1);
+    els.seek.value = String(index);
+    els.seek.setAttribute("aria-valuetext", `Step ${index + 1} of ${lens.steps.length}`);
     renderWire(els.wire, els.wireTitle, step, data, eventById.get(step.state.focus));
 
     // The opened package is part of that step's resting state, so Back shows it too.
@@ -630,28 +639,33 @@ function createLenses(data) {
       await runEffect(step.state.effect, h, step, { full }, data);
     }
     if (myRun !== runId || !playing) return;
-    if (index < lens.steps.length - 1) {
-      timer = setTimeout(() => { if (playing) goTo(index + 1, { animated: true }); }, prefersReducedMotion() ? 4200 : 3000);
-    } else {
-      setPlaying(false);
-    }
+    // Time to read the caption, then on to the next step, or to the next lens after the last one.
+    const words = els.text.textContent.split(/\s+/).length;
+    const last = index === lens.steps.length - 1;
+    timer = setTimeout(() => {
+      if (!playing) return;
+      if (!last) goTo(index + 1, { animated: true });
+      else select(lenses[(lenses.indexOf(lens) + 1) % lenses.length].id, { keepPlaying: true });
+    }, Math.max(3000, words * 200) + (last ? 1500 : 0));
   }
 
-  function setPlaying(value) {
+  function setPlaying(value, { stay = false } = {}) {
     playing = value;
     els.play.textContent = playing ? "Pause" : "Play";
     els.play.setAttribute("aria-pressed", String(playing));
     if (playing) {
-      if (index >= lens.steps.length - 1) goTo(0, { animated: true });
+      // Starting by itself: give the step on screen its reading time before moving on.
+      if (stay) goTo(index);
+      else if (index >= lens.steps.length - 1) goTo(0, { animated: true });
       else goTo(index + 1, { animated: true });
     } else {
       clearTimeout(timer);
     }
   }
 
-  function select(id) {
+  function select(id, { keepPlaying = false } = {}) {
     lens = lenses.find((l) => l.id === id) || lenses[0];
-    setPlaying(false);
+    if (!keepPlaying) setPlaying(false);
     for (const b of tabs) {
       const selected = b.id === `lens-tab-${lens.id}`;
       b.setAttribute("aria-selected", String(selected));
@@ -662,10 +676,22 @@ function createLenses(data) {
     goTo(0, { animated: true });
   }
 
-  els.play.addEventListener("click", () => setPlaying(!playing));
-  els.next.addEventListener("click", () => { setPlaying(false); goTo(index + 1, { animated: true }); });
-  els.back.addEventListener("click", () => { setPlaying(false); goTo(index - 1); });
-  els.restart.addEventListener("click", () => { setPlaying(false); goTo(0, { animated: true }); });
+  els.play.addEventListener("click", () => { auto = false; setPlaying(!playing); });
+  els.next.addEventListener("click", () => { auto = false; setPlaying(false); goTo(index + 1, { animated: true }); });
+  els.back.addEventListener("click", () => { auto = false; setPlaying(false); goTo(index - 1); });
+  els.restart.addEventListener("click", () => { auto = false; setPlaying(false); goTo(0, { animated: true }); });
+  els.seek.addEventListener("input", () => { auto = false; setPlaying(false); goTo(Number(els.seek.value)); });
+
+  // Like the other stages: play when the picture is on screen, stop when it is not.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= 0.55;
+      if (!auto) return;
+      if (inView && !playing) setPlaying(true, { stay: true });
+      else if (!inView && playing) setPlaying(false);
+    }, { threshold: [0, 0.55, 1] }).observe(els.scene);
+  }
+  if (prefersReducedMotion()) els.motion.hidden = false;
 
   els.panel.closest("section").addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -673,13 +699,16 @@ function createLenses(data) {
     const onButton = event.target.tagName === "BUTTON";
     if (event.key === " " && !onButton) {
       event.preventDefault();
+      auto = false;
       setPlaying(!playing);
     } else if (event.key === "ArrowRight" && !onTab && index < lens.steps.length - 1) {
       event.preventDefault();
+      auto = false;
       setPlaying(false);
       goTo(index + 1, { animated: true });
     } else if (event.key === "ArrowLeft" && !onTab && index > 0) {
       event.preventDefault();
+      auto = false;
       setPlaying(false);
       goTo(index - 1);
     }

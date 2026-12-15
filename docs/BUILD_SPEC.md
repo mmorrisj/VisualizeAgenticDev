@@ -313,6 +313,7 @@ Placed after the extension chooser (section 6.5) in page order: section 6 of 8, 
 **Out of scope here:** prompt-injection payloads (section 3). The MCP lens notes that tool descriptions are text written by the server's author and go into the model's context, and links to Module 5's security review instead of showing an attack.
 
 **Acceptance:**
+- The tour starts by itself in view, runs through all four lenses, and never restarts by itself after a reader action.
 - All four lenses play end to end with the mouse and with the keyboard alone; Back restores a previous step exactly.
 - In every step, the request bar's blocks sum to the meter's numbers; `check.py` validates the sums, that every step's state references known blocks, and that the ledger's totals match its parts.
 - Every wire payload shown is copied from a recorded run of the course examples, not retyped.
@@ -600,6 +601,7 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+- Inside an extension (section 6.7): the lens tour starts by itself when its picture is at least 55% on screen and stops when it leaves; after a lens's last step it carries on into the next lens and loops. Each step waits for its caption to be read (at least 3 seconds, 200 ms per word). A scrub bar moves between the steps of the current lens. Any reader action (Play, Back, Next, Restart, a tab, a key, the scrub bar) stops the automatic play for good. With reduced motion nothing starts by itself and a note says so. The lens pictures are still redrawn per step with the Web Animations API; they are not a stage in the sense of section 5.
 
 **v2.6**
 - Token growth (section 6.4): the two-session comparison is now a self-playing stage in place of the chart with its session buttons and Play button. Each request's bar is added to its session's pile as it is sent. The numbers are unchanged. The caching chart is unchanged.
