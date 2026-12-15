@@ -85,6 +85,7 @@ harness-site/
       storage-stage.js       the "what the harness keeps" animation
       anatomy-stage.js       the harness anatomy animation
       cache-stage.js         the caching animation on the token growth page
+      discovery-stage.js     the three-designs animation on finding the right data
       markdown.js  doc.js    the reader page
       <section>.js           one controller per section page
       flow-model.js  discovery-model.js  verify-model.js
@@ -361,7 +362,7 @@ Picture: the window is a container exactly as tall as the limit. Fixed overhead 
 
 ## 8. Other interaction patterns
 
-- **Pinned scene with scrolling steps.** The visual stays sticky; short text steps scroll past; each step sets a scene state. Back and Next mirror the scroll. Used by finding the right data and checking the answer.
+- **Pinned scene with scrolling steps.** The visual stays sticky; short text steps scroll past; each step sets a scene state. Back and Next mirror the scroll. Used by checking the answer.
 - **Predict, then reveal.** One unscored question before a key result; choosing an answer reveals the measured answer and the reason. At most one or two per page.
 - **Sandbox with compare.** Controls change settings; the page shows the result and says in words what changed against the previous setting. When nothing changed it says so and gives the reason. Used by flows, finding the right data, and checking the answer.
 - **Lenses.** Tabs following the ARIA tabs pattern (Left and Right move between tabs), each with its own play tour. Used by inside an extension and flow simulations.
@@ -453,7 +454,7 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 
 - **Idea:** an agent cannot read 200 datasets. What its tools return decides whether it finds the right one and what the search costs.
 - **Moment:** one question, three tool designs, drawn as three session budgets against the same limit. The first search returns every dataset; the result is cut at the size limit and re-sent on every later request until the budget is gone, with no answer. The second returns at most five matches, finishes cheaply and confidently, and is wrong, because the dataset it chose repeats rows. The third searches a catalogue with notes written by someone who knows the data, and is right.
-- **Page:** seven narrative steps on a pinned scene; one predict question; a sandbox with four groups of buttons (question; how much a search returns; whether results show notes; whether notes were written) showing the recorded session for that choice, with a stepper over its requests and a panel of outcome, requests, tokens and tool calls. A session that stopped at a limit shows its stop reason where an answer would be.
+- **Page:** a scenario block, then a self-playing stage of seven steps (three vessels as tall as the session limit; each request drops its input onto its design's pile; the answer appears when the session ends), with a panel beneath showing what the agent received at that step; one predict question; a sandbox with four groups of buttons (question; how much a search returns; whether results show notes; whether notes were written) showing the recorded session for that choice, with a stepper over its requests and a panel of outcome, requests, tokens and tool calls. A session that stopped at a limit shows its stop reason where an answer would be.
 - **Drawn as:** a session budget, each request's input stacked onto the total so far, with the limit as a line. It is not a context window.
 - **Data:** 24 recorded sessions (eight designs on three practice questions) from the course's own engine on a synthetic catalogue. The agent is a scripted stand-in and a banner says so.
 

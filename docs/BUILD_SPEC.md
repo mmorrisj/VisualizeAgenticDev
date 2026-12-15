@@ -83,6 +83,7 @@ harness-site/
 │       ├── tokens-stage.js    # token growth's two sessions, drawn as a stage
 │       ├── extensions-stage.js # the chooser's one-session walkthrough, drawn as a stage
 │       ├── storage-stage.js   # what the harness keeps: one file's content followed through its stores
+│       ├── discovery-stage.js # finding the right data: three tool designs as three budgets
 │       ├── cache-stage.js     # token growth: what each request reuses from the cache, and the one miss
 │       ├── anatomy-stage.js   # harness anatomy: one request followed through the six parts
 │       ├── storage.js
@@ -398,7 +399,7 @@ Placed after "Prompts across model generations" and before the final review: sec
 
 **Visual:** a session budget, not a context window. The engine's limit is on the total input a session sends across all its requests (60,000 tokens in its defaults), so the scene shows each request's input stacked onto the total so far, with the limit as a line, as section 6.4 draws total input paid. It uses the token blocks and content roles already defined (section 5.1): fixed overhead, conversation and tool results in the same roles and colors as the agent loop. One block stands for a fixed number of tokens, stated on the page. The largest single request in these sessions is a small fraction of the limit; the page says so, because the point is that a large result is paid for again on every request after it.
 
-**Guided narrative.** One pinned scene with the three session budgets for question `p2` ("How many orders were placed in the second quarter of 2026?"). Under each: requests so far, input tokens so far, and the outcome once reached. Seven steps, with Back and Next mirroring the scroll steps:
+**Guided narrative (v2.13: a self-playing stage, `discovery-stage.js`, in place of the scroll steps).** A scenario block states the question, then seven steps play by themselves: each request drops its whole input onto its design's pile, in a vessel as tall as the session limit, and each design's answer appears when its session ends. A panel under the stage shows what the agent received at the current step. The description that follows is of the picture's content, which is unchanged. One pinned scene with the three session budgets for question `p2` ("How many orders were placed in the second quarter of 2026?"). Under each: requests so far, input tokens so far, and the outcome once reached. Seven steps, with Back and Next mirroring the scroll steps:
 
 1. The question, three empty budgets. In these sessions the agent has three tools (`search_catalog`, `describe_dataset`, `run_query`) and no other way to see the data. The engine's fourth tool, `sample_rows`, is off by default and is off here.
 2. First design, after its first search: the result tries to list every dataset and is cut at the tool-result size limit. State its size, how many of the 200 datasets it reached, and how many characters were removed.
@@ -619,6 +620,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.13**
+- Finding the right data (section 6.9): the scroll-driven narrative is replaced by a self-playing stage with a scenario block above it and the "what the agent received" panel below it. The seven step texts are shortened to captions; the figures they dropped are still in the panel. `discovery.json` gains `scenario`, `outcome_short`, and two short labels in `scene`.
+
 **v2.12**
 - Consistency pass over all twelve pages. Every lesson page closes with a "What to take away" panel (added to the agent loop, choosing an extension, prompts across models, finding the right data and checking the answer; `takeaways` is now required in their content files, and `extensions.json` loses `takeaway`). Every stage counts in "Step k of n", or "Request k of n" where a step is one request. Pages 1, 2, 5, 7 and 8 state where their numbers come from in the same badge line as pages 3, 4 and 6. Page 9 is titled "Prompts across models", matching the menu. Flow simulations uses the common opening-statement size and stacks its setup panel above the player below 900 pixels; the prompt lab's tables scroll inside their own box.
 
