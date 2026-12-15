@@ -1,0 +1,343 @@
+{
+ "id": "storage",
+ "concept": "The model remembers nothing. Everything that lasts is something the harness, or a system behind it, wrote down.",
+ "module_link": "../course/modules/06-air-gapped-operation/README.md",
+ "source_note": "Illustrative: a typical harness, not a recording. What yours keeps depends on the product and its settings. The course's mini-harness keeps only a usage log (file paths and full commands) and reads AGENTS.md; products such as Claude Code also keep session transcripts on disk and clean them up after a configurable number of days. Module 6 lists the questions to ask about each store.",
+ "scenario": {
+  "heading": "The session you are about to watch",
+  "text": "You ask an assistant which customers have overdue invoices. It reads one file to find out. Later it turns out that file held something this system is not approved for. Watch how many places a copy ends up in before anyone notices.",
+  "facts": [
+   {
+    "label": "You ask",
+    "value": "Which customers have overdue invoices?"
+   },
+   {
+    "label": "The file",
+    "value": "customers.csv, in the folder the agent was started in"
+   },
+   {
+    "label": "Red squares",
+    "value": "Copies of that file's content"
+   },
+   {
+    "label": "What to watch",
+    "value": "Which stores get a copy, and which ones ever lose it"
+   }
+  ]
+ },
+ "zones": [
+  {
+   "id": "disk",
+   "label": "On this machine",
+   "note": "stays until someone deletes it"
+  },
+  {
+   "id": "memory",
+   "label": "In this session",
+   "note": "gone when the session ends"
+  },
+  {
+   "id": "network",
+   "label": "Elsewhere on the network",
+   "note": "kept by other teams' systems"
+  }
+ ],
+ "stores": [
+  {
+   "id": "files",
+   "zone": "disk",
+   "label": "Project files",
+   "short": "Project files",
+   "kept": "the working folder",
+   "holds": "Everything under the folder the agent was started in. The agent can read all of it.",
+   "how_long": "Until you delete it.",
+   "cleared_by": "You.",
+   "initial": [
+    true
+   ]
+  },
+  {
+   "id": "instructions",
+   "zone": "disk",
+   "label": "Instructions file",
+   "short": "Instructions",
+   "kept": "loaded every session",
+   "holds": "Standing guidance you wrote for the project. The harness puts the whole file in every request.",
+   "how_long": "Until you edit it. Usually committed with the code, so it is in version history too.",
+   "cleared_by": "You, and anyone with the repository.",
+   "initial": [
+    false
+   ]
+  },
+  {
+   "id": "memory",
+   "zone": "disk",
+   "label": "Memory file",
+   "short": "Memory file",
+   "kept": "loaded every session",
+   "holds": "Notes the harness saved because you or the model asked it to remember something. Loaded at the start of later sessions.",
+   "how_long": "Until someone edits or deletes the note.",
+   "cleared_by": "You. Check it after any spill: it puts its contents back into every new session.",
+   "initial": [
+    false
+   ]
+  },
+  {
+   "id": "transcript",
+   "zone": "disk",
+   "label": "Transcript",
+   "short": "Transcript",
+   "kept": "for resume and history",
+   "holds": "The full conversation: your messages, the model's replies, and every tool result, including whole files that were read.",
+   "how_long": "Days to forever, depending on the product's clean-up setting.",
+   "cleared_by": "You or an administrator, by deleting the session files."
+  },
+  {
+   "id": "usage",
+   "zone": "disk",
+   "label": "Usage log",
+   "short": "Usage log",
+   "kept": "paths and commands",
+   "holds": "Token counts, timings, tool names. In the course's mini-harness, also file paths and full commands.",
+   "how_long": "Until deleted or rotated.",
+   "cleared_by": "You or an administrator."
+  },
+  {
+   "id": "gateway",
+   "zone": "network",
+   "label": "Gateway log",
+   "short": "Gateway log",
+   "kept": "often request bodies",
+   "holds": "Every request passes through it. Metadata always; often the full request body.",
+   "how_long": "Set by the gateway's logging policy.",
+   "cleared_by": "The team that runs the gateway."
+  },
+  {
+   "id": "endpoint",
+   "zone": "network",
+   "label": "Model endpoint log",
+   "short": "Endpoint log",
+   "kept": "may log requests",
+   "holds": "The whole request: system prompt, files read, command output. Whether it is logged depends on the endpoint.",
+   "how_long": "Set by the endpoint's logging policy.",
+   "cleared_by": "The team that runs the model endpoint."
+  },
+  {
+   "id": "cache",
+   "zone": "network",
+   "label": "Prompt cache",
+   "short": "Prompt cache",
+   "kept": "minutes, then expires",
+   "holds": "The start of a recent request, kept by the endpoint so the next request is cheaper and faster.",
+   "how_long": "Minutes. It expires by itself.",
+   "cleared_by": "Nobody needs to: it expires. It is not a place to recover data from, either."
+  },
+  {
+   "id": "telemetry",
+   "zone": "network",
+   "label": "Telemetry",
+   "short": "Telemetry",
+   "kept": "counts; content if enabled",
+   "holds": "Token counts and tool names. Prompts, commands and raw request bodies only if those options are switched on.",
+   "how_long": "Set by the collector's retention.",
+   "cleared_by": "The team that runs the collector."
+  }
+ ],
+ "context": {
+  "label": "Context window",
+  "note": "what the model can see right now"
+ },
+ "counter": "Places holding the file's content",
+ "events": [
+  {
+   "caption": "A session starts. The model remembers nothing from last time. The harness reads the instructions file and the memory file from disk and puts both in the context. That is all \"memory\" is: files, loaded again.",
+   "moves": [
+    {
+     "from": "instructions",
+     "to": "context"
+    },
+    {
+     "from": "memory",
+     "to": "context"
+    }
+   ]
+  },
+  {
+   "caption": "You ask your question. It goes into the context, and the harness appends it to the transcript on disk so the session can be resumed later.",
+   "moves": [
+    {
+     "from": "you",
+     "to": "context"
+    },
+    {
+     "from": "context",
+     "to": "transcript"
+    }
+   ]
+  },
+  {
+   "caption": "The model asks to read customers.csv. The harness reads it and the whole file goes into the context. One column holds something this system is not approved for. Nobody has noticed.",
+   "moves": [
+    {
+     "from": "files",
+     "to": "context",
+     "sensitive": true
+    }
+   ]
+  },
+  {
+   "caption": "The harness saves the tool result to the transcript, word for word, and writes the file's path and the command to its usage log.",
+   "moves": [
+    {
+     "from": "context",
+     "to": "transcript",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "usage"
+    }
+   ]
+  },
+  {
+   "caption": "To get an answer the harness sends the whole context to the model. The request passes the gateway, which often logs request bodies, and reaches the endpoint, which may log them too.",
+   "moves": [
+    {
+     "from": "context",
+     "to": "gateway",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "endpoint",
+     "sensitive": true
+    }
+   ]
+  },
+  {
+   "caption": "With prompt caching on, the endpoint keeps the start of the request for a few minutes so the next one is cheaper. Telemetry records token counts and tool names, and content only if that option is on.",
+   "moves": [
+    {
+     "from": "context",
+     "to": "cache",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "telemetry"
+    }
+   ]
+  },
+  {
+   "caption": "The model answers. You say: remember that for next time. The harness writes a note to the memory file, and the note quotes a line from the file.",
+   "moves": [
+    {
+     "from": "context",
+     "to": "memory",
+     "sensitive": true
+    }
+   ]
+  },
+  {
+   "caption": "The conversation gets long, so the harness compacts it: old messages are replaced by a short summary. The context shrinks. Nothing on disk or on the network changed.",
+   "compact": true
+  },
+  {
+   "caption": "You close the session. The context is gone, and so is everything the model \"knew\". Every other store still has what it was given.",
+   "close": true
+  },
+  {
+   "caption": "A few minutes later the cache entry expires. It is the only store here that cleans itself up quickly.",
+   "clears": [
+    "cache"
+   ]
+  },
+  {
+   "caption": "Next day, a new session. The harness loads the memory file again, so the quoted line is back in the context, and it goes out again with the next request.",
+   "open": true,
+   "moves": [
+    {
+     "from": "instructions",
+     "to": "context"
+    },
+    {
+     "from": "memory",
+     "to": "context",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "gateway",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "endpoint",
+     "sensitive": true
+    }
+   ]
+  },
+  {
+   "caption": "Now someone notices the file should never have been read. Clearing the conversation would remove one copy. The content is in {places} places, and you control only some of them.",
+   "highlight": true
+  }
+ ],
+ "table": {
+  "title": "Where things are kept",
+  "intro": "The same stores as the picture. For your own harness, fill in the last two columns before you need them.",
+  "columns": [
+   "Store",
+   "What it holds",
+   "How long",
+   "Who can clear it"
+  ]
+ },
+ "spill": {
+  "title": "If something spills",
+  "intro": "A spill is content landing somewhere it is not approved for. Your organisation's procedure comes first; this is the order of thinking that the picture suggests.",
+  "steps": [
+   {
+    "title": "Stop the session.",
+    "text": "Every further request sends the whole context out again, and makes another copy in the gateway and endpoint logs."
+   },
+   {
+    "title": "Do not ask the agent to clean up.",
+    "text": "A request to \"delete what you read\" is itself a request containing what it read. It also changes the evidence."
+   },
+   {
+    "title": "Report it before deleting anything.",
+    "text": "The people who handle spills may need the transcript and logs to work out what went where. Follow their instructions on what to remove and when."
+   },
+   {
+    "title": "List every store, not only the conversation.",
+    "text": "Transcript, memory file, usage log, any summary or handoff note, gateway log, endpoint log, telemetry, and backups of all of them."
+   },
+   {
+    "title": "Each store is cleared by its owner.",
+    "text": "You can remove local files. The gateway, endpoint and telemetry are cleared by the teams that run them."
+   },
+   {
+    "title": "Check what gets loaded at session start.",
+    "text": "A line in the memory file or the instructions file goes back into every new session until it is removed."
+   }
+  ],
+  "prevent_title": "Making a spill smaller before it happens",
+  "prevent": [
+   "Start the agent in the narrowest folder that contains the task. Everything under it can be read, and everything read is sent and saved.",
+   "Add deny rules for paths the agent must never read (Module 2). A rule in the harness holds; a sentence in the instructions file is a request.",
+   "Know your harness's transcript location and clean-up period, and set the period on purpose.",
+   "Leave content logging off in telemetry unless you have decided where that content may live.",
+   "Ask the gateway and endpoint owners whether request bodies are logged, for how long, and who can read them."
+  ]
+ },
+ "takeaways": {
+  "title": "What to take from this section",
+  "points": [
+   "The model keeps nothing. Memory is files the harness loads again at the start of each session.",
+   "Anything the agent reads is copied: into the context, the transcript, and every request sent to the model.",
+   "Clearing or compacting the conversation changes the context only. Disk and network copies stay.",
+   "A prompt cache lasts minutes and expires by itself. Logs and transcripts last until someone removes them.",
+   "After a spill, the memory and instructions files matter most: they put content back into every new session."
+  ]
+ }
+}

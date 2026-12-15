@@ -46,6 +46,13 @@
       "activity": "Open the wire messages"
     },
     {
+      "id": "storage",
+      "page": "sections/storage.html",
+      "title": "What the harness keeps",
+      "summary": "Where a session's data is saved, logged and cached, how memory comes back, and what a spill leaves behind.",
+      "activity": "Follow one file's content"
+    },
+    {
       "id": "flows",
       "page": "sections/flows.html",
       "title": "Flow simulations",

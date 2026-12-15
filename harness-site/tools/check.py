@@ -77,6 +77,9 @@ CONTENT_SCHEMAS = {
     "extensions.json": {**SECTION_KEYS, "mechanisms": list, "attributes": list, "flow": dict, "scenarios": list,
                         "rules_of_thumb": list, "takeaway": str, "source_note": str},
     "quizzes.json": {"review": dict, "questions": list},
+    "storage.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "scenario": dict,
+                     "zones": list, "stores": list, "context": dict, "counter": str, "events": list,
+                     "table": dict, "spill": dict, "takeaways": dict},
     "flows.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "flows": list, "ui": dict,
                    "takeaways": dict},
     "inside-extensions.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "task": str,
@@ -216,6 +219,58 @@ def check_takeaways(report: Report, path: pathlib.Path, data: dict, where: str =
         report.error(path, f"{prefix}findings must map each name to a sentence")
 
 
+def check_storage(report: Report, path: pathlib.Path, data: dict) -> None:
+    """What the harness keeps: stores sit in known zones, and every event moves between known places."""
+    zones = {z.get("id") for z in data.get("zones", []) if isinstance(z, dict)}
+    if zones != {"disk", "memory", "network"}:
+        report.error(path, "zones must be exactly disk, memory and network (the stage lays them out by id)")
+    stores = set()
+    for i, store in enumerate(data.get("stores", [])):
+        check_keys(report, path, store, {key: str for key in (
+            "id", "zone", "label", "short", "kept", "holds", "how_long", "cleared_by")}, f"stores[{i}]")
+        if not isinstance(store, dict):
+            continue
+        if store.get("zone") not in {"disk", "network"}:
+            report.error(path, f"stores[{i}].zone must be disk or network")
+        if store.get("id") in stores or store.get("id") in {"context", "you"}:
+            report.error(path, f"stores[{i}].id '{store.get('id')}' is repeated or reserved")
+        stores.add(store.get("id"))
+    if "files" not in stores:
+        report.error(path, "stores must include 'files', where the content starts")
+    places = stores | {"context"}
+    events = data.get("events", [])
+    if len(events) < 6:
+        report.error(path, "events: the walkthrough needs at least six events")
+    sensitive_written = False
+    for i, event in enumerate(events):
+        check_keys(report, path, event, {"caption": str}, f"events[{i}]")
+        if not isinstance(event, dict):
+            continue
+        for name in re.findall(r"\{(\w+)\}", event.get("caption", "")):
+            if name != "places":
+                report.error(path, f"events[{i}].caption uses unknown placeholder {{{name}}}")
+        for j, move in enumerate(event.get("moves", [])):
+            source, target = move.get("from"), move.get("to")
+            if source not in places | {"you"} or target not in places:
+                report.error(path, f"events[{i}].moves[{j}] must go between known stores, the context, or from you")
+            elif (source == "context") == (target == "context"):
+                report.error(path, f"events[{i}].moves[{j}]: every move has the context at exactly one end")
+            sensitive_written = sensitive_written or bool(move.get("sensitive"))
+        for store in event.get("clears", []):
+            if store not in stores:
+                report.error(path, f"events[{i}].clears names unknown store '{store}'")
+    if not sensitive_written:
+        report.error(path, "events: no move carries the sensitive content, so there is nothing to follow")
+    check_keys(report, path, data.get("scenario"), {"heading": str, "text": str, "facts": list}, "scenario")
+    check_keys(report, path, data.get("table"), {"title": str, "intro": str, "columns": list}, "table")
+    if len(data.get("table", {}).get("columns", [])) != 4:
+        report.error(path, "table.columns must name the four columns the page fills")
+    spill = data.get("spill")
+    check_keys(report, path, spill, {"title": str, "intro": str, "steps": list, "prevent_title": str, "prevent": list}, "spill")
+    for i, step in enumerate(spill.get("steps", []) if isinstance(spill, dict) else []):
+        check_keys(report, path, step, {"title": str, "text": str}, f"spill.steps[{i}]")
+
+
 def check_finding_slots(report: Report) -> None:
     """Every data-finding slot in a section page needs text in that page's content file."""
     for page in sorted((SITE_ROOT / "sections").glob("*.html")):
@@ -281,6 +336,8 @@ def check_content(report: Report) -> None:
             check_keys(report, path, step, STEP_KEYS, f"steps[{i}]")
         if path.name == "extensions.json" and isinstance(data, dict):
             check_extensions(report, path, data)
+        if path.name == "storage.json" and isinstance(data, dict):
+            check_storage(report, path, data)
         if path.name == "tokens.json" and isinstance(data, dict):
             check_tokens(report, path, data)
         if path.name == "context.json" and isinstance(data, dict):
