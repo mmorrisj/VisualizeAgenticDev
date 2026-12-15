@@ -10,6 +10,7 @@
       "tokens-total-vs-final",
       "ext-formatter",
       "inside-subagent-return",
+      "storage-clear-not-enough",
       "review-rm-build",
       "lab-private-gap",
       "disc-cheap-wrong",
@@ -414,6 +415,58 @@
       ],
       "answer": 3,
       "explanation": "Hooks are run by the harness at a lifecycle event, not chosen by the model. An allowed edit adds nothing; a blocked one sends the hook's message back to the model as the reason."
+    },
+    {
+      "id": "storage-memory-is-files",
+      "section": "storage",
+      "prompt": "A new session starts and the assistant \"remembers\" a preference from last week. Where did that come from?",
+      "choices": [
+        "The model's weights were updated after last week's session",
+        "The endpoint's prompt cache kept last week's conversation",
+        "The harness loaded a memory file from disk into the context",
+        "The gateway replayed its log of last week's requests"
+      ],
+      "answer": 2,
+      "explanation": "The model keeps nothing between requests. The harness saved a note to a file and loaded that file into the context when the new session started."
+    },
+    {
+      "id": "storage-clear-not-enough",
+      "section": "storage",
+      "prompt": "The agent read a file it should not have. You clear the conversation. What has been removed?",
+      "choices": [
+        "Only the copy in the context window",
+        "The copies in the context and the transcript",
+        "Every copy on this machine, but not on the network",
+        "Every copy, because the harness tracks what it wrote"
+      ],
+      "answer": 0,
+      "explanation": "Clearing changes what the model sees next. The transcript, the memory file, and the gateway and endpoint logs still hold what they were given."
+    },
+    {
+      "id": "storage-cache-lifetime",
+      "section": "storage",
+      "prompt": "Which of these stores removes its copy by itself within minutes?",
+      "choices": [
+        "The session transcript on disk",
+        "The endpoint's prompt cache",
+        "The gateway's request log",
+        "The harness's memory file"
+      ],
+      "answer": 1,
+      "explanation": "A prompt cache holds the start of a recent request for a few minutes and then expires. The others keep their copy until a clean-up setting or a person removes it."
+    },
+    {
+      "id": "storage-spill-first",
+      "section": "storage",
+      "prompt": "You realise mid-session that the agent has read sensitive content. What is the first thing to do?",
+      "choices": [
+        "Ask the agent to delete everything it read",
+        "Delete the transcript so no copy remains",
+        "Compact the conversation to shrink the copy",
+        "Stop the session and report it"
+      ],
+      "answer": 3,
+      "explanation": "Each further request sends the context out again and makes more copies. Stopping ends that. Reporting first matters because the people handling the spill may need the transcript and logs before anything is deleted."
     },
     {
       "id": "flows-deny",

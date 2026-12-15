@@ -41,6 +41,7 @@ Development tooling (linters, a test runner) is allowed only if it's optional, a
 4. Token growth explorer
 5. Extension chooser
 6. Inside an extension (section 6.7)
+6a. What the harness keeps (section 6.11; seventh page in the navigation)
 7. Flow simulations: permissions, verification, network/data
 8. Knowledge checks (one per section, plus a final review)
 9. Finding the right data (section 6.9)
@@ -81,6 +82,8 @@ harness-site/
 │       ├── context-stage.js   # the context window's replay, drawn as a stage
 │       ├── tokens-stage.js    # token growth's two sessions, drawn as a stage
 │       ├── extensions-stage.js # the chooser's one-session walkthrough, drawn as a stage
+│       ├── storage-stage.js   # what the harness keeps: one file's content followed through its stores
+│       ├── storage.js
 │       ├── stage-clock.js     # the clock every stage runs on
 │       ├── stage-player.js    # play, pause, step and scrub controls for a stage
 │       ├── markdown.js        # small Markdown renderer for the reader page
@@ -504,6 +507,18 @@ Manual checks before each phase review:
 
 If Playwright and a browser are available offline in your environment, browser tests are welcome, but `check.py` and the manual checklist are the required minimum.
 
+### 6.11 What the harness keeps
+
+**Concept:** the model remembers nothing; everything that lasts is something the harness, or a system behind it, wrote down. Pairs with Module 6, section 4.
+
+**Signature moment:** A stage (section 5) that follows one file's content through a session. Three zones: stores on this machine's disk (project files, instructions file, memory file, transcript, usage log), the context window (this session only), and stores elsewhere on the network (gateway log, model endpoint log, prompt cache, telemetry). Each thing written or sent is a small square that travels from its source to the store that now holds it; squares carrying the content of one sensitive file are red, a store holding one gets a red outline, and a counter shows how many places hold it. Twelve events: session start loads the instructions and memory files; your message goes to the context and transcript; the file is read; transcript and usage log are written; the request passes the gateway and endpoint; prompt cache and telemetry; a note quoting the file is saved to memory; compaction shrinks the context only; the session closes and the context empties; the cache entry expires; a new session reloads the memory file and sends the content out again; the spill is noticed.
+
+**Below the stage:** the same stores as a table (what each holds, how long, who can clear it), an ordered list for when something spills (stop the session; do not ask the agent to clean up; report before deleting; list every store; each store is cleared by its owner; check what loads at session start), and five ways to make a spill smaller beforehand. The page states that the reader's own organisation's procedure comes first.
+
+**Content (`storage.json`):** `scenario`, `zones` (disk, memory, network), `stores` (each with `zone`, `label`, `short`, `kept`, `holds`, `how_long`, `cleared_by`, optional `initial` squares), `context`, `counter`, `events` (each a `caption` and any of `moves` `{from, to, sensitive?}`, `compact`, `close`, `open`, `clears`, `highlight`), `table`, `spill`, `takeaways`. `{places}` in a caption is filled with the number of places holding the content after that event. The session is illustrative and the source note says so; the only product-specific statements are the ones Module 6 makes.
+
+**Acceptance:** every move has the context at exactly one end (the validator checks it); the counter equals the number of red-outlined places other than the source file; clearing, compacting and closing change the context only.
+
 ---
 
 ## 9. Build phases
@@ -601,6 +616,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.9**
+- New page, "What the harness keeps" (section 6.11), seventh of twelve, between "Inside an extension" and "Flow simulations": where a session's data is saved, logged and cached, how memory comes back, and what to do about a spill. Every page's badge now reads "of 12". Four quiz questions; one joins the final review.
+
 **v2.8**
 - Inside an extension (section 6.7): the lens pictures are rebuilt on the stage clock. All four lenses are one 28-step timeline; every motion is a function of time, so the scrub bar moves smoothly through it. The Restart button and progress line are gone (the scrub bar does both). `stage-player.js` gains an optional `watch` element and `jumpTo(k)`. This replaces the v2.7 note below about this page.
 
