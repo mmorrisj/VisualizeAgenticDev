@@ -1676,3 +1676,14 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .stage-svg .world.is-visited .world-shape { stroke: var(--accent-2); stroke-dasharray: none; }
 .stage-svg .an-rest .link { stroke: var(--stage-line); stroke-width: 1.5; }
 .stage-svg .bubble-text { font-size: 17px; }
+
+/* Caching stage (token growth page) */
+.ca-cached { fill: var(--accent-2); fill-opacity: 0.2; stroke: var(--accent-2); stroke-width: 1; stroke-dasharray: 3 2; }
+.ca-fresh { fill: var(--accent-2); transform-box: fill-box; transform-origin: 50% 100%; }
+.ca-fresh.is-miss, .ca-block.is-miss, .ca-swatch.is-miss { fill: var(--danger); }
+.ca-swatch, .ca-block { fill: var(--accent-2); }
+.ca-ghost { fill: var(--accent-2); fill-opacity: 0.28; stroke: var(--accent-2); stroke-width: 1; stroke-dasharray: 3 2; opacity: 0; }
+.ca-ghost.is-expired { fill: var(--danger); stroke: var(--danger); }
+.ca-gap { opacity: 0; }
+.ca-gap-line { stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.stage-svg .ca-gap-text { fill: var(--danger); font-size: 13px; font-weight: 600; }
