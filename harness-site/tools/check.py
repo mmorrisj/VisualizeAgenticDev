@@ -118,7 +118,8 @@ CONTENT_SCHEMAS["verify-results.json"] = {
 CONTENT_SCHEMAS["verify.json"] = {
     "id": str, "concept": str, "module_link": str, "source_note": str, "banner": str, "scope_note": str,
     "faults": dict, "truth": dict, "report": dict, "checks": dict, "groups": dict, "verdict": dict, "results": dict,
-    "bars": dict, "summary": dict, "steps": list, "predict": dict, "sandbox": dict}
+    "bars": dict, "summary": dict, "steps": list, "predict": dict, "sandbox": dict,
+    "scenario": dict, "stage": dict, "takeaways": dict}
 VERIFY_SYNTHETIC = SITE_ROOT.parent / "prompt-lab" / "verify" / "synthetic"
 VERIFY_PLACEHOLDER_RE = re.compile(r"\{([a-z0-9_.-]+)\}")
 VERIFY_GROUPS = {"runs", "reads", "blunt"}
@@ -880,7 +881,8 @@ CONTENT_SCHEMAS["verify-results.json"] = {
 CONTENT_SCHEMAS["verify.json"] = {
     "id": str, "concept": str, "module_link": str, "source_note": str, "banner": str, "scope_note": str,
     "faults": dict, "truth": dict, "report": dict, "checks": dict, "groups": dict, "verdict": dict, "results": dict,
-    "bars": dict, "summary": dict, "steps": list, "predict": dict, "sandbox": dict}
+    "bars": dict, "summary": dict, "steps": list, "predict": dict, "sandbox": dict,
+    "scenario": dict, "stage": dict, "takeaways": dict}
 VERIFY_SYNTHETIC = SITE_ROOT.parent / "prompt-lab" / "verify" / "synthetic"
 VERIFY_PLACEHOLDER_RE = re.compile(r"\{([a-z0-9_.-]+)\}")
 VERIFY_GROUPS = {"runs", "reads", "blunt"}

@@ -86,6 +86,7 @@ harness-site/
       anatomy-stage.js       the harness anatomy animation
       cache-stage.js         the caching animation on the token growth page
       discovery-stage.js     the three-designs animation on finding the right data
+      verify-stage.js        the three-verifiers animation on checking the answer
       markdown.js  doc.js    the reader page
       <section>.js           one controller per section page
       flow-model.js  discovery-model.js  verify-model.js
@@ -362,7 +363,7 @@ Picture: the window is a container exactly as tall as the limit. Fixed overhead 
 
 ## 8. Other interaction patterns
 
-- **Pinned scene with scrolling steps.** The visual stays sticky; short text steps scroll past; each step sets a scene state. Back and Next mirror the scroll. Used by checking the answer.
+- **Pinned scene with scrolling steps.** The visual stays sticky; short text steps scroll past; each step sets a scene state. Back and Next mirror the scroll. No lesson uses it now; every narrative is a self-playing stage.
 - **Predict, then reveal.** One unscored question before a key result; choosing an answer reveals the measured answer and the reason. At most one or two per page.
 - **Sandbox with compare.** Controls change settings; the page shows the result and says in words what changed against the previous setting. When nothing changed it says so and gives the reason. Used by flows, finding the right data, and checking the answer.
 - **Lenses.** Tabs following the ARIA tabs pattern (Left and Right move between tabs), each with its own play tour. Used by inside an extension and flow simulations.
@@ -462,7 +463,7 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 
 - **Idea:** a report with a wrong number reads exactly like one with a right number. Reading cannot tell them apart; a check that queries the data can.
 - **Moment:** one report, three verifiers. A model reads it and approves. Re-running its query returns the same number, so that passes too. Re-running with the joined table reduced to one row per key makes the number drop, drawn as two bars on one scale.
-- **Page:** six narrative steps on a pinned report; one predict question (a verifier that flags all six reports gets half right); a sandbox of ten checkboxes in three groups with four presets. A report is flagged if any enabled check found something. A table shows each report's verdict, the truth, and the result (caught, missed, false alarm, correctly passed). A panel shows correct verdicts, catches, false alarms and cost.
+- **Page:** a scenario block, then a six-step stage that plays by itself (`verify-stage.js`): a report card, one lane per verifier whose probe goes to the report or to the data and comes back with a verdict, then the two bars; the full report and each verifier's words sit in a panel below; one predict question (a verifier that flags all six reports gets half right); a sandbox of ten checkboxes in three groups with four presets. A report is flagged if any enabled check found something. A table shows each report's verdict, the truth, and the result (caught, missed, false alarm, correctly passed). A panel shows correct verdicts, catches, false alarms and cost.
 - **Drawn as:** not a token scene. The report is shown as handed in, with one line per verifier beneath it.
 - **Logic:** checks are independent, so a verifier's verdicts are the union of its checks' and its cost is their sum. `verify-model.js` computes this in the browser from recorded outcomes.
 

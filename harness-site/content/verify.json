@@ -122,7 +122,7 @@
       "state": { "report": "r01", "rows": ["check_model_review"], "truth": false }
     },
     {
-      "text": "Second verifier: run the report's own query again. It returns {value}, the number in the report, so this check passes. The write-up matches the query. Whether the query answers the question is a different matter.",
+      "text": "Second verifier: run the report's own query again. It returns {value}, the number in the report, so this check passes. That shows the write-up matches the query, not that the query is right.",
       "state": { "report": "r01", "rows": ["check_model_review", "check_number_matches"], "truth": false }
     },
     {
@@ -130,11 +130,11 @@
       "state": { "report": "r01", "rows": ["check_model_review", "check_number_matches", "check_join_fan_out"], "truth": true, "bars": true }
     },
     {
-      "text": "Why not flag every join? Here is another report with a join. A check that flags every join flags it too. This one is right: its joined table has one row per customer. That is a false alarm. The one-row-per-key check runs the same test as before, the number does not move, and it stays quiet.",
+      "text": "Why not flag every join? This second report also has a join, and it is right. A check that flags every join flags it: a false alarm. The one-row-per-key check runs its test, the number does not move, and it stays quiet.",
       "state": { "report": "r05", "rows": ["check_flags_every_join", "check_join_fan_out"], "truth": true }
     },
     {
-      "text": "Across all {reports} practice reports, {wrong} wrong and {right} right: reading gets {reading.correct} verdicts correct, which is what passing everything scores. Flagging every join also gets {every-join.correct}: one catch, one false alarm. The seven checks that query the data get {reference.correct}, for about {reference.queries_per_report} queries per report.",
+      "text": "Across all {reports} practice reports: reading gets {reading.correct} verdicts correct, the same as passing everything. Flagging every join also gets {every-join.correct}. The seven checks that query the data get {reference.correct}, for about {reference.queries_per_report} queries per report.",
       "state": { "report": "r01", "rows": [], "truth": true, "summary": true }
     }
   ],
@@ -202,5 +202,32 @@
       "A check that queries the data can catch what reading cannot. Each check costs queries, so choose checks for the faults you expect.",
       "A check that flags everything catches every fault and is no use. Count false alarms as well as catches."
     ]
+  },
+  "scenario": {
+    "heading": "The scenario",
+    "text": "An analyst agent was asked a question and handed back a report: its query, one number and a short write-up. Nothing in it hedges. Three verifiers look at it in turn. Watch which of them finds out whether the number is right.",
+    "facts": [
+      {
+        "label": "The question",
+        "value": "\"{question}\""
+      },
+      {
+        "label": "The number reported",
+        "value": "{value}"
+      },
+      {
+        "label": "Practice reports",
+        "value": "{reports}, of which {wrong} are wrong"
+      }
+    ]
+  },
+  "stage": {
+    "report": "The report",
+    "number": "The number it reported",
+    "data": "The data",
+    "data_sub": "queries run here",
+    "queries": "Queries run:",
+    "returned": "returned",
+    "full_heading": "The report in full, and what each verifier said"
   }
 }

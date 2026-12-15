@@ -1718,3 +1718,30 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
   .stage-text .stage-caption-text, .ix-caption .stage-caption-text { min-height: 6.5em; }
   .stage-controls { grid-template-columns: 1fr; gap: 10px; }
 }
+
+/* Checking the answer: one report, three verifiers, as a stage */
+.vf-card, .vf-lane-box { fill: var(--surface); stroke: var(--border); stroke-width: 1.2; }
+.vf-data-box { fill: var(--stage-frame); stroke: var(--stage-line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.stage-svg .vf-question { fill: var(--text); }
+.stage-svg .vf-number { font-family: var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.stage-svg .vf-number.is-wrong { fill: var(--danger); text-decoration: line-through; }
+.stage-svg .vf-lane-title { font-family: var(--font-display); }
+.stage-svg .vf-sub { font-family: var(--font-mono); font-size: 12px; fill: var(--muted); }
+.stage-svg .vf-bar-label, .stage-svg .vf-bar-value { fill: var(--text); }
+.stage-svg .vf-bar-value { font-family: var(--font-mono); }
+.vf-bar-reported { fill: var(--warning); }
+.vf-bar-corrected { fill: var(--success); }
+.vf-bars rect { transform-box: fill-box; transform-origin: 0 50%; }
+.stage-svg .vf-truth text { font-weight: 650; }
+.stage-svg .vf-truth.is-wrong text { fill: var(--danger); }
+.stage-svg .vf-truth.is-right text { fill: var(--success); }
+.vf-chip rect { fill: none; stroke: var(--stage-line); stroke-width: 1.5; }
+.stage-svg .vf-chip text { font-size: 13px; font-weight: 650; }
+.vf-chip.is-flag rect { fill: var(--warning); stroke: var(--warning); }
+.stage-svg .vf-chip.is-flag text { fill: var(--stage-on-role); }
+.vf-wire { stroke: var(--accent-2); stroke-width: 1.5; stroke-dasharray: 2 5; opacity: 0; }
+.vf-dot { fill: var(--accent-2); }
+.stage-svg .vf-carried { font-family: var(--font-mono); font-size: 13px; font-weight: 600; fill: var(--accent-2); }
+.vf-square { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.vf-square.is-correct { fill: var(--success); stroke: var(--success); }
+.verify-full-heading { font-size: 1.25rem; margin-bottom: 12px; }
