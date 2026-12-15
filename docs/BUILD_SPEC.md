@@ -83,6 +83,7 @@ harness-site/
 │       ├── tokens-stage.js    # token growth's two sessions, drawn as a stage
 │       ├── extensions-stage.js # the chooser's one-session walkthrough, drawn as a stage
 │       ├── storage-stage.js   # what the harness keeps: one file's content followed through its stores
+│       ├── cache-stage.js     # token growth: what each request reuses from the cache, and the one miss
 │       ├── anatomy-stage.js   # harness anatomy: one request followed through the six parts
 │       ├── storage.js
 │       ├── stage-clock.js     # the clock every stage runs on
@@ -221,7 +222,7 @@ Every section also names one **signature moment**: the single visual the student
 **Two sessions (v2.6):** a stage (section 5) that plays by itself. The focused session (5 requests) and the broad one (15) run side by side on shared scales, one request at a time. Each request's bar rises, then a copy of it travels to that session's pile and becomes its top block, while the pile's total counts up. The focused session stops after request 5; the broad one carries on, with a mark over each request that followed a compaction. One caption per request (`compare.captions` in `tokens.json`, with figures filled in from the sessions); Pause, Back, Next, arrow keys and a scrub bar. The measured sessions: focused ends at 1,273 tokens of context with 4,512 total input; broad ends at 2,086 with 20,882.
 
 **Caching chart:** a bar chart, one bar per request, hand-drawn SVG with labeled axes.
-- **Caching** toggle: splits each bar into "processed fresh" and "read from cache." Cached blocks are drawn dimmed. When on, show a single cache-miss bar partway through, where the blocks visibly re-solidify, with a tooltip explaining that an idle gap broke the cache.
+- **Caching** stage (`cache-stage.js`, twelve events, one per request): the previous request slides across and becomes the pale base of the next (read from cache); only the new part on top is solid (processed at the full rate). On the one request after an idle gap, the copy fades on the way and the whole bar is drawn in the danger colour. Two piles keep the running total of full-rate work with caching and without it. Captions come from the templates in `caching.stage`, with figures filled in from the data.
 
 **Readouts:** final context size, total input, and the ratio between them.
 
@@ -618,6 +619,10 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.11**
+- Token growth (section 6.4): the caching chart and its toggle are replaced by a second self-playing stage. The numbers are unchanged; `tokens.json` gains `caching.stage` (labels and caption templates).
+- Landing page: Module 6's entry in the curriculum explorer now points to "What the harness keeps".
+
 **v2.10**
 - Harness anatomy (section 6.1): the two tabbed tours ("How it works", "Example: fix a bug") are replaced by one self-playing stage that follows a single request, in the email scenario, through all six parts in twelve events and ends on the model alone. `anatomy.json` has `walk` in place of `tours`. "Explore the parts" is unchanged.
 

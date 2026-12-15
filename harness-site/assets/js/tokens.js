@@ -6,50 +6,25 @@
      once sent, it is added to that session's pile, the total input. The
      broad pile towers over the focused one while their final requests
      are close in size.
-  2. Caching (the course's illustrative log): each request split into the
-     part read from cache and the part processed fresh, with the one
-     request where an idle gap broke the cache.
+  2. Caching (the course's illustrative log): a second stage
+     (cache-stage.js). The previous request slides across and becomes the
+     cached base of the next; only the new part is processed at the full
+     rate, except on the one request where an idle gap broke the cache.
 */
 
 import { initPage, initSection } from "./common.js";
-import { el, text, createScene, setSceneLabel } from "./scene.js";
 import { mountTokensStage } from "./tokens-stage.js";
+import { mountCacheStage } from "./cache-stage.js";
 import { runStagePlayer } from "./stage-player.js";
 
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
-
-/** Round up to 1, 2, 2.5, or 5 times a power of ten, for readable axes. */
-function niceMax(value) {
-  const power = 10 ** Math.floor(Math.log10(value));
-  for (const step of [1, 2, 2.5, 5, 10]) if (step * power >= value) return step * power;
-  return 10 * power;
-}
 
 function stats(session) {
   const sizes = session.requests.map((r) => r.tokens);
   const total = sum(sizes);
   const final = sizes[sizes.length - 1];
   return { total, final, ratio: total / final, count: sizes.length };
-}
-
-/* Shared chart pieces --------------------------------------------------------- */
-
-function yAxis(g, { x, y, h, max, label, side = "left" }) {
-  const anchor = side === "left" ? "end" : "start";
-  const dx = side === "left" ? -8 : 8;
-  for (const t of [0, 0.5, 1]) {
-    const yy = y + h - t * h;
-    text(g, x + dx, yy + 4, fmt(max * t), { "text-anchor": anchor, class: "label-muted mono" });
-  }
-  text(g, x, y - 14, label, { "text-anchor": side === "left" ? "start" : "end", class: "label-muted" });
-}
-
-function gridlines(g, { x, y, w, h }) {
-  for (const t of [0, 0.5, 1]) {
-    const yy = y + h - t * h;
-    el("line", { class: t === 0 ? "axis" : "gridline", x1: x, y1: yy, x2: x + w, y2: yy }, g);
-  }
 }
 
 /* 1. Two sessions ------------------------------------------------------------------ */
@@ -112,69 +87,48 @@ function createCompare(compare, ratios) {
 
 /* 2. Caching ------------------------------------------------------------------------ */
 
+/** The cached session as a stage: what is reused, what is new, and the one miss. */
 function createCaching(caching) {
-  const box = document.getElementById("cache-scene");
-  const toggle = document.getElementById("cache-toggle");
-  const note = document.getElementById("cache-note");
-  const share = document.getElementById("cache-share");
-  const reqs = caching.requests;
-  const miss = reqs.find((r, i) => i > 0 && r.cached === 0);
-  let showCache = true;
+  let stage = null;
+  const labels = caching.stage;
+  const caption = (k) => {
+    const { requests, freshTotal, allTotal } = stage.plan;
+    const r = requests[k];
+    const missed = requests.find((q) => q.miss);
+    const values = {
+      n: r.n, prev: r.n - 1, tokens: fmt(r.tokens), cached: fmt(r.cached), fresh: fmt(r.fresh), minutes: r.minutes,
+      fresh_total: fmt(freshTotal), total: fmt(allTotal), miss_tokens: missed ? fmt(missed.tokens) : "0",
+    };
+    const kind = k === 0 ? "first" : r.miss ? "miss" : requests[k - 1].miss ? "rewarm" : "hit";
+    const tail = k === requests.length - 1 ? ` ${labels.last}` : "";
+    return fill(labels[kind] + tail, values);
+  };
+  stage = runStagePlayer({
+    section: document.getElementById("cache-scene").closest(".stage"),
+    els: {
+      caption: document.getElementById("cache-caption"),
+      status: document.getElementById("cache-status"),
+      play: document.getElementById("cache-play"),
+      prev: document.getElementById("cache-prev"),
+      next: document.getElementById("cache-next"),
+      seek: document.getElementById("cache-seek"),
+      motionNote: document.getElementById("cache-motion"),
+    },
+    mount: (callbacks) => {
+      stage = mountCacheStage(document.getElementById("cache-scene"), caching, callbacks);
+      return stage;
+    },
+    caption,
+    status: (k) => `Request ${k + 1} of ${caching.requests.length}`,
+    rate: () => 0.5,
+  });
 
-  function render() {
-    toggle.setAttribute("aria-pressed", String(showCache));
-    toggle.textContent = showCache ? "Hide caching" : "Show caching";
-    const svg = createScene(box, { width: 1200, height: 380, label: "" });
-    const area = { x: 80, y: 50, w: 1060, h: 270 };
-    const max = niceMax(Math.max(...reqs.map((r) => r.tokens)));
-    const g = el("g", {}, svg);
-    gridlines(g, area);
-    yAxis(g, { ...area, max, label: "Input per request" });
-    const slot = area.w / reqs.length;
-    const barW = Math.min(46, slot * 0.6);
-
-    reqs.forEach((r, i) => {
-      const cx = area.x + slot * i + slot / 2;
-      const fresh = r.tokens - r.cached;
-      const yTop = area.y + area.h - (r.tokens / max) * area.h;
-      text(g, cx, area.y + area.h + 16, String(r.n), { "text-anchor": "middle", class: "label-muted mono" });
-      const label = `Request ${r.n}: ${fmt(r.tokens)} tokens, ${fmt(r.cached)} read from cache, ${fmt(fresh)} processed fresh`;
-      const grp = el("g", { "aria-label": label }, g);
-      const tip = el("title", {}, grp);
-      tip.textContent = r === miss
-        ? `${label}. Cache miss: ${caching.miss_note.replace("{n}", r.n).replace("{tokens}", fmt(r.tokens))}`
-        : label;
-      if (showCache) {
-        // Cached part below (dimmed, dashed edge), fresh part on top (solid).
-        const ch = (r.cached / max) * area.h;
-        const fh = (fresh / max) * area.h;
-        if (ch > 0) el("rect", { class: "token-bar is-cached", x: cx - barW / 2, y: area.y + area.h - ch, width: barW, height: ch }, grp);
-        el("rect", { class: `token-bar${r === miss ? " is-miss" : ""}`, x: cx - barW / 2, y: yTop, width: barW, height: Math.max(1, fh) }, grp);
-      } else {
-        el("rect", { class: "token-bar", x: cx - barW / 2, y: yTop, width: barW, height: (r.tokens / max) * area.h }, grp);
-      }
-    });
-    text(g, area.x + area.w / 2, area.y + area.h + 34, "Request", { "text-anchor": "middle", class: "label-muted" });
-
-    // Call out the cache miss.
-    if (showCache && miss) {
-      const i = reqs.indexOf(miss);
-      const cx = area.x + slot * i + slot / 2;
-      const yTop = area.y + area.h - (miss.tokens / max) * area.h;
-      el("line", { class: "callout-line", x1: cx, y1: yTop - 4, x2: cx, y2: area.y - 18 }, g);
-      text(g, cx + 8, area.y - 22, `Request ${miss.n}: idle ${Math.round(miss.gap_seconds / 60)} minutes, cache expired, all ${fmt(miss.tokens)} tokens processed fresh`, { class: "callout-text" });
-    }
-
-    const totalIn = sum(reqs.map((r) => r.tokens));
-    const totalCached = sum(reqs.map((r) => r.cached));
-    share.textContent = `${Math.round((100 * totalCached) / totalIn)}% of this session's ${fmt(totalIn)} input tokens were read from cache.`;
-    note.textContent = miss ? caching.miss_note.replace("{n}", miss.n).replace("{tokens}", fmt(miss.tokens)) : "";
-    setSceneLabel(svg, `Cached session, ${reqs.length} requests. ${share.textContent} `
-      + (miss ? `Cache miss at request ${miss.n}: ${fmt(miss.tokens)} tokens processed fresh after a ${Math.round(miss.gap_seconds / 60)}-minute idle gap.` : ""));
-  }
-
-  toggle.addEventListener("click", () => { showCache = !showCache; render(); });
-  render();
+  const { requests, freshTotal, allTotal } = stage.plan;
+  const missed = requests.find((r) => r.miss);
+  document.getElementById("cache-share").textContent =
+    `${Math.round((100 * (allTotal - freshTotal)) / allTotal)}% of this session's ${fmt(allTotal)} input tokens were read from cache.`;
+  document.getElementById("cache-note").textContent =
+    missed ? fill(caching.miss_note, { n: missed.n, tokens: fmt(missed.tokens) }) : "";
 }
 
 /* Page ---------------------------------------------------------------------------------- */

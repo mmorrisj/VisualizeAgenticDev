@@ -1059,6 +1059,10 @@ def check_extensions(report: Report, path: pathlib.Path, data: dict) -> None:
             report.error(path, f"scenarios[{i}].answer names unknown mechanisms {sorted(unknown)}")
 
 
+CACHE_STAGE_KEYS = ("chart_label", "pile_label", "with", "without", "gap_note", "gap_note_short",
+                    "first", "hit", "miss", "rewarm", "last")
+
+
 def check_tokens(report: Report, path: pathlib.Path, data: dict) -> None:
     """Sessions need numbered requests with positive sizes; cached tokens can
     never exceed a request's size."""
@@ -1087,7 +1091,14 @@ def check_tokens(report: Report, path: pathlib.Path, data: dict) -> None:
             if name not in ("n", "f_tokens", "b_tokens", "f_total", "b_total", "final", "total", "broad_n", "focused_n"):
                 report.error(path, f"compare.captions[{i}] uses an unknown value '{{{name}}}'")
     caching = data.get("caching", {})
-    check_keys(report, path, caching, {"title": str, "intro": str, "finding": str, "explain": list, "requests": list, "miss_note": str}, "caching")
+    check_keys(report, path, caching, {"title": str, "intro": str, "finding": str, "explain": list, "requests": list, "miss_note": str, "stage": dict}, "caching")
+    stage = caching.get("stage", {}) if isinstance(caching, dict) else {}
+    check_keys(report, path, stage, {key: str for key in CACHE_STAGE_KEYS}, "caching.stage")
+    allowed = {"n", "prev", "tokens", "cached", "fresh", "minutes", "fresh_total", "total", "miss_tokens"}
+    for key in CACHE_STAGE_KEYS:
+        for name in re.findall(r"\{(\w+)\}", str(stage.get(key, ""))):
+            if name not in allowed:
+                report.error(path, f"caching.stage.{key} uses an unknown placeholder {{{name}}}")
     explain = caching.get("explain", []) if isinstance(caching, dict) else []
     if not explain:
         report.error(path, "caching.explain must say what caching is before the chart shows it")

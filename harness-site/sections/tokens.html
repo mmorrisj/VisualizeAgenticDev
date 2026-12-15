@@ -91,17 +91,42 @@
       <h2 id="cache-title"></h2>
       <dl class="panel explain" id="cache-explain"></dl>
       <p class="note" id="cache-intro"></p>
-      <div class="stepper">
-        <button type="button" class="button" id="cache-toggle" aria-pressed="true">Hide caching</button>
-        <span class="badge">Illustrative numbers</span>
+      <p class="note"><span class="badge">Illustrative numbers</span></p>
+    </section>
+
+    <!-- The cached session as a full-width stage that plays when it comes into view. -->
+    <section class="stage" aria-label="Caching, request by request">
+      <div class="stage-pin">
+        <div class="stage-inner">
+          <div class="stage-scene" id="cache-scene"></div>
+          <div class="stage-foot">
+            <div class="stage-text">
+              <p class="stage-step" id="cache-status"></p>
+              <p class="stage-caption-text" id="cache-caption" aria-live="polite"></p>
+              <p class="stage-motion" id="cache-motion" hidden>Your device asks for reduced motion, so this stays still. <button type="button" class="button">Turn on motion</button></p>
+            </div>
+            <div class="stage-controls">
+              <ul class="legend">
+                <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" class="ca-cached"/></svg>Read from cache</li>
+                <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" rx="2" class="ca-swatch"/></svg>Processed at the full rate</li>
+                <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" rx="2" class="ca-swatch is-miss"/></svg>Cache miss: the whole request at the full rate</li>
+              </ul>
+              <div class="stepper">
+                <button type="button" class="button button-primary" id="cache-play" aria-pressed="false">Play</button>
+                <button type="button" class="button" id="cache-prev">Back</button>
+                <button type="button" class="button" id="cache-next">Next</button>
+              </div>
+              <label class="stage-seek"><span class="visually-hidden">Position in the cached session</span>
+                <input type="range" id="cache-seek" min="0" max="12" step="0.01" value="0">
+              </label>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="visual-frame section-gap" id="cache-scene"></div>
-      <ul class="legend">
-        <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" rx="2" class="token-bar"/></svg>Processed fresh</li>
-        <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" class="token-bar is-cached"/></svg>Read from cache</li>
-        <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" rx="2" class="token-bar is-miss"/></svg>Cache miss: everything processed fresh</li>
-      </ul>
-      <div class="panel" aria-live="polite">
+    </section>
+
+    <section class="section-block section-after-stage" aria-label="What caching saved">
+      <div class="panel finding">
         <p id="cache-share"></p>
         <p id="cache-note"></p>
         <p><strong>What this shows.</strong> <span id="cache-finding"></span></p>

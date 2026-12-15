@@ -84,6 +84,7 @@ harness-site/
       extensions-stage.js    the extension chooser animation
       storage-stage.js       the "what the harness keeps" animation
       anatomy-stage.js       the harness anatomy animation
+      cache-stage.js         the caching animation on the token growth page
       markdown.js  doc.js    the reader page
       <section>.js           one controller per section page
       flow-model.js  discovery-model.js  verify-model.js
@@ -400,7 +401,7 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 
 - **Idea:** total input over a session grows much faster than the final context size, because each request carries everything before it.
 - **Moment:** a focused and a broad session side by side; the broad session's total towers over the focused one while their final context sizes look similar.
-- **Page:** a stage (section 7) that plays both sessions side by side on shared scales, one request at a time: each request's bar rises, then a copy of it travels to that session's pile and becomes its top block while the total counts up. The focused session has 5 requests (425, 739, 986, 1,089, 1,273; total 4,512). The broad one has 15, the same session as the context window lesson (total 20,882), with a mark over each request that followed a compaction. One caption per request, with figures filled in from the data. Below it, a hand-drawn SVG bar chart for caching: a toggle splits each bar into processed fresh and read from cache, with one cache-miss bar where an idle gap broke the cache. Readouts: final context, total input, and their ratio. "Request" on this page means one call made inside the loop; say so, and explain what caching is before showing it.
+- **Page:** a stage (section 7) that plays both sessions side by side on shared scales, one request at a time: each request's bar rises, then a copy of it travels to that session's pile and becomes its top block while the total counts up. The focused session has 5 requests (425, 739, 986, 1,089, 1,273; total 4,512). The broad one has 15, the same session as the context window lesson (total 20,882), with a mark over each request that followed a compaction. One caption per request, with figures filled in from the data. Below it, a second stage for caching, one event per request: the previous request slides across and becomes the pale, dashed base of the next (read from cache), the new part grows solid on top, and two piles add up the full-rate work with caching (26,240) and without it (142,130). On request 7, after a ten-minute idle gap, the copy fades on the way and the whole 12,000-token bar is drawn in the danger colour. Readouts: final context, total input, and their ratio. "Request" on this page means one call made inside the loop; say so, and explain what caching is before showing it.
 - **Pairs with:** Module 7, Token observability.
 
 ### 5. Choosing an extension (`extensions`)
