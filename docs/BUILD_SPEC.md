@@ -620,6 +620,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.14**
+- Every stage: the step label and caption now sit above the picture, with the legend, Play/Back/Next and scrub bar in one row beneath it. "Inside an extension" does the same with its lens caption. The agent loop's label reads "Step k of n" like the others.
+
 **v2.13**
 - Finding the right data (section 6.9): the scroll-driven narrative is replaced by a self-playing stage with a scenario block above it and the "what the agent received" panel below it. The seven step texts are shortened to captions; the figures they dropped are still in the panel. `discovery.json` gains `scenario`, `outcome_short`, and two short labels in `scene`.
 

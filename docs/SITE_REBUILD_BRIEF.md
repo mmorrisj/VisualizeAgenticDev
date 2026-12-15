@@ -295,15 +295,15 @@ Nothing is created or destroyed per frame. Every element is built once and then 
 ```html
 <section class="stage" aria-labelledby="...">
   <div class="stage-pin">            <!-- height: calc(100svh - var(--header-h)) -->
-    <div class="stage-inner">        <!-- column: scene grows, foot is fixed -->
+    <div class="stage-inner">        <!-- column: text on top, scene grows, controls beneath -->
+      <div class="stage-text">                       <!-- above the picture, so it is read first -->
+        <p class="stage-step"></p>                   <!-- "Step 3 of 14" -->
+        <p class="stage-caption-text" aria-live="polite"></p>
+        <p class="stage-motion" hidden>... <button>Turn on motion</button></p>
+      </div>
       <div class="stage-scene" id="..."></div>      <!-- the SVG goes here -->
       <div class="stage-foot">
-        <div class="stage-text">
-          <p class="stage-step"></p>                 <!-- "Event 3 of 14" -->
-          <p class="stage-caption-text" aria-live="polite"></p>
-          <p class="stage-motion" hidden>... <button>Turn on motion</button></p>
-        </div>
-        <div class="stage-controls">
+        <div class="stage-controls">                 <!-- one row: legend, buttons, scrub bar -->
           <ul class="legend"></ul>
           <div class="stepper"> Play, Back, Next buttons </div>
           <label class="stage-seek"><input type="range" step="0.01"></label>

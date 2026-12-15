@@ -1704,3 +1704,17 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .stage-svg .dv-outcome.is-correct { fill: var(--success); }
 .stage-svg .dv-outcome.is-trap, .stage-svg .dv-outcome.is-wrong, .stage-svg .dv-outcome.is-limit { fill: var(--danger); }
 .stage-svg .dv-limit-label { fill: var(--danger); font-size: 12px; font-weight: 600; }
+
+/* The step text sits above every animation, so it is read before the picture and is not lost below it. */
+.stage-text { border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+.stage-text .stage-caption-text { max-width: 46em; min-height: 2.6em; }
+.stage-foot { grid-template-columns: 1fr; padding-top: 12px; }
+.stage-controls { grid-template-columns: minmax(0, 1fr) auto minmax(180px, 320px); align-items: center; gap: 12px 28px; }
+.stage-controls .legend { margin: 0; }
+.ix-caption { margin: 8px 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.ix-caption .stage-caption-text { min-height: 2.6em; max-width: 46em; }
+@media (max-width: 760px) {
+  .stage-text { padding-bottom: 8px; }
+  .stage-text .stage-caption-text, .ix-caption .stage-caption-text { min-height: 6.5em; }
+  .stage-controls { grid-template-columns: 1fr; gap: 10px; }
+}
