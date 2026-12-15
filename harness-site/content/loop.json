@@ -205,5 +205,13 @@
     ],
     "reveal": "Request 5 is {last_request} tokens, about {growth} times request 1, because it carries everything from requests 1 to 4. Across all five requests the harness sent {total_input} tokens of input. The token growth section looks at that total."
   },
-  "world_label": "Outlook, files"
+  "world_label": "Outlook, files",
+  "takeaways": {
+    "title": "What to take away",
+    "points": [
+      "The model keeps nothing between requests. The harness holds the conversation and sends all of it again every time.",
+      "The model never acts. It writes a request; the harness carries it out and adds the result to the conversation.",
+      "Every step makes the next request bigger, because everything before it is sent again."
+    ]
+  }
 }

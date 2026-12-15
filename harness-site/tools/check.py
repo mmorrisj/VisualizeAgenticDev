@@ -60,7 +60,7 @@ BANNED_WORD_RE = re.compile(r"beginner", re.IGNORECASE)
 
 # Required keys per content file. Extend as phases add content.
 SECTION_KEYS = {"id": str, "concept": str, "module_link": str, "steps": list}
-LOOP_KEYS = {**SECTION_KEYS, "tokens_per_block": int, "fixed": list, "session": list, "predict": dict, "scenario": dict}
+LOOP_KEYS = {**SECTION_KEYS, "tokens_per_block": int, "fixed": list, "session": list, "predict": dict, "scenario": dict, "takeaways": dict}
 ANATOMY_KEYS = {"takeaways": dict, "id": str, "concept": str, "module_link": str, "walk": dict,
                 "components": list, "model": dict, "model_only": str, "intro": str, "bubble": dict}
 # Must match COMPONENTS in assets/js/scene.js, which draws them.
@@ -74,7 +74,7 @@ CONTENT_SCHEMAS = {
                      "findings": dict, "takeaways": dict},
     "tokens.json": {**SECTION_KEYS, "source_note": str, "compare": dict, "caching": dict, "takeaways": dict},
     "extensions.json": {**SECTION_KEYS, "mechanisms": list, "attributes": list, "flow": dict, "scenarios": list,
-                        "rules_of_thumb": list, "takeaway": str, "source_note": str},
+                        "rules_of_thumb": list, "takeaways": dict, "source_note": str},
     "quizzes.json": {"review": dict, "questions": list},
     "storage.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "scenario": dict,
                      "zones": list, "stores": list, "context": dict, "counter": str, "events": list,
@@ -85,7 +85,7 @@ CONTENT_SCHEMAS = {
                                "lenses": list, "measured": dict, "session": dict, "ledger": dict, "takeaways": dict},
     "prompt-lab.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "scope": str,
                         "synthetic": str, "variants": dict, "charts": dict, "predictions_text": dict,
-                        "outcomes": dict, "harness_codes": dict, "generations": list},
+                        "outcomes": dict, "harness_codes": dict, "generations": list, "takeaways": dict},
     # Written by tools/import_prompt_lab.py from a Prompt Lab results file.
     "prompt-lab-results.json": {"source": str, "created": str, "synthetic": bool, "tasks": list, "models": list,
                                 "one_shot": dict, "harness": dict, "per_correct": list, "judge": dict,
@@ -98,7 +98,7 @@ CONTENT_SCHEMAS = {
 CONTENT_SCHEMAS["discovery.json"] = {
     "id": str, "concept": str, "module_link": str, "source_note": str, "tokens_per_block": int, "block_scale": str,
     "banner": str, "scope_note": str, "legend": dict, "scene": dict, "outcomes": dict, "received": dict,
-    "narrative": dict, "steps": list, "predict": dict, "sandbox": dict}
+    "narrative": dict, "steps": list, "predict": dict, "sandbox": dict, "takeaways": dict}
 # Every kind of change a student can make in the sandbox (compareKey in assets/js/discovery-model.js).
 DISCOVERY_COMPARE = {"now-correct", "now-trap", "now-wrong", "now-limit", "unchanged-notes-hidden", "unchanged-no-notes",
                      "unchanged-limit", "unchanged-nothing-to-fix", "unchanged"}

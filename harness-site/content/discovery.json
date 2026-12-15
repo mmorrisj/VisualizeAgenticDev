@@ -259,5 +259,13 @@
       "unchanged-nothing-to-fix": "The outcome did not change. This question has no misleading dataset: the first match is the right one, with or without notes.",
       "unchanged": "The outcome did not change."
     }
+  },
+  "takeaways": {
+    "title": "What to take away",
+    "points": [
+      "An agent sees only what its tools return. Those results stay in the conversation and are sent again on every later request.",
+      "A search that returns everything can spend the session's whole budget before the question is answered.",
+      "A short note on a dataset, saying what it is for and what it is not, is what steers the agent past a plausible wrong table."
+    ]
   }
 }

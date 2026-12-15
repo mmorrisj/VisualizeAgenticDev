@@ -62,7 +62,7 @@
     {
       "id": "prompt-lab",
       "page": "sections/prompt-lab.html",
-      "title": "Prompts across model generations",
+      "title": "Prompts across models",
       "summary": "Prompt technique, missing information, and token cost, measured on old and new models.",
       "activity": "Compare models and prompts"
     },

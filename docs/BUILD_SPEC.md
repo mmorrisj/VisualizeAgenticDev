@@ -619,6 +619,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.12**
+- Consistency pass over all twelve pages. Every lesson page closes with a "What to take away" panel (added to the agent loop, choosing an extension, prompts across models, finding the right data and checking the answer; `takeaways` is now required in their content files, and `extensions.json` loses `takeaway`). Every stage counts in "Step k of n", or "Request k of n" where a step is one request. Pages 1, 2, 5, 7 and 8 state where their numbers come from in the same badge line as pages 3, 4 and 6. Page 9 is titled "Prompts across models", matching the menu. Flow simulations uses the common opening-statement size and stacks its setup panel above the player below 900 pixels; the prompt lab's tables scroll inside their own box.
+
 **v2.11**
 - Token growth (section 6.4): the caching chart and its toggle are replaced by a second self-playing stage. The numbers are unchanged; `tokens.json` gains `caching.stage` (labels and caption templates).
 - Landing page: Module 6's entry in the curriculum explorer now points to "What the harness keeps".

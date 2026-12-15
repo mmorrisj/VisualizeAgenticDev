@@ -443,7 +443,7 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 - **Code split:** `flow-model.js` is pure (`permissionTrace`, `verificationTrace`, `networkTrace`, `buildTrace`, `flowOutcome`); `flow-scene.js` is the renderer; `flows.js` is the controller.
 - **Pairs with:** Modules 2, 4 and 6.
 
-### 9. Prompts across model generations (`prompt-lab`)
+### 9. Prompts across models (`prompt-lab`)
 
 - **Idea:** how much the wording of a prompt matters depends on the model; information beats technique; a harness finds things by itself at a cost.
 - **Page:** charts drawn from one study results file: how much the prompt matters on each model, technique against information, what a harness finds unaided and what that costs, where harness tokens go, cost per correct result, an AI judge against deterministic checks, and predictions with their outcomes. A task filter redraws every chart.
