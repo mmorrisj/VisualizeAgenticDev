@@ -44,6 +44,12 @@
       <div class="tabs" role="tablist" aria-labelledby="lens-heading" id="lens-tabs"></div>
       <div id="lens-panel" role="tabpanel">
         <p class="note" id="lens-intro"></p>
+        <div class="ix-caption">
+          <p class="stage-step" id="lens-status"></p>
+          <div aria-live="polite">
+            <p class="stage-caption-text" id="lens-text"></p>
+          </div>
+        </div>
         <div class="sandbox tour-player ix-player">
           <div>
             <div class="visual-frame" id="lens-scene"></div>
@@ -51,10 +57,6 @@
           </div>
 
           <div class="panel tour-caption">
-            <p class="stage-label" id="lens-status"></p>
-            <div aria-live="polite">
-              <p id="lens-text"></p>
-            </div>
             <dl class="readouts ix-meter" id="lens-meter">
               <dt>On every request</dt><dd class="mono" id="meter-always"></dd>
               <dt>Conversation so far</dt><dd class="mono" id="meter-conv"></dd>

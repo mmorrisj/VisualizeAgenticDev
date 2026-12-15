@@ -257,7 +257,7 @@ async function main() {
 
   /** Event caption: one of the fourteen events, used when stepping by hand. */
   function showEvent(k) {
-    status.textContent = `Event ${k + 1} of ${events.length}: ${STAGE_TEXT[events[k].stage]}`;
+    status.textContent = `Step ${k + 1} of ${events.length}: ${STAGE_TEXT[events[k].stage]}`;
     setCaption(events[k].explain);
   }
 
