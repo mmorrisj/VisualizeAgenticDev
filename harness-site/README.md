@@ -21,7 +21,7 @@ Any internal static web server works too. The site has no build step, no depende
 
 | Site section | What students see | Pairs with |
 |---|---|---|
-| 1. Harness anatomy | The six harness parts around the model. "How it works" traces one request through them; "Example: fix a bug" replays a recorded edit, payload by payload. "Show model only" removes the harness. | Course README, sections 2 to 4 |
+| 1. Harness anatomy | The six harness parts around the model. A self-playing animation follows one request ("summarise yesterday's emails") through all of them and back, then shows the model alone. "Explore the parts" explains each part; "Show model only" removes the harness. | Course README, sections 2 to 4 |
 | 2. The agent loop | An illustrative session (you ask an assistant to summarise yesterday's emails; it loads an Outlook skill, lists the mailbox, reads the two emails that need attention, and answers): every request re-sends the whole conversation, drawn as one full-screen animation that plays by itself when it comes into view: the harness keeps a growing list and a copy of all of it streams into the model on each request. Back, Next, the arrow keys and a scrub bar step through all fourteen events, and "What does the model see?" lists every item in the current request. | Module 1, Build a harness |
 | 3. The context window | Lab B replayed as an animation that plays by itself (the window fills, crosses the 80% line, and compacts four times) and Lab A's three runs compared. | Module 3, Context engineering |
 | 4. Token growth | Focused and broad sessions side by side as an animation that plays by itself: each request's bar is added to that session's pile, so the final contexts end close together while the totals do not. Then prompt caching, as a chart. | Module 7, Token observability |
@@ -47,7 +47,7 @@ Each section ends with a short knowledge check adapted from the matching module'
 
 | Where | Keys |
 |---|---|
-| Harness anatomy walkthrough | <kbd>Space</kbd> play or pause, <kbd>Left</kbd> <kbd>Right</kbd> step |
+| Harness anatomy animation | <kbd>Left</kbd> <kbd>Right</kbd> step |
 | Agent loop, context replay, token growth, cost ledger, finding the right data, checking the answer | <kbd>Left</kbd> <kbd>Right</kbd> step |
 | Inside an extension lenses | <kbd>Space</kbd> play or pause, <kbd>Left</kbd> <kbd>Right</kbd> step; scrub bar across all four lenses |
 | Diagram parts and tabs | <kbd>Tab</kbd> to reach, <kbd>Enter</kbd> or <kbd>Space</kbd> to select, <kbd>Left</kbd> <kbd>Right</kbd> between tabs |
@@ -174,7 +174,7 @@ Edit module prompts, links, coverage labels, and card activities in `content/sit
 | 1. Build a harness | Direct: agent loop and request history | More predict-before-step prompts |
 | 2. Hard controls | Direct: permission flow, anatomy, and plugin hooks | Compare controls on compound commands without demonstrating attack payloads |
 | 3. Context engineering | Direct: replay, overhead comparison | Compare a handoff with the information lost during compaction |
-| 4. Verification workflow | Direct: verification flow and recorded fix-a-bug tour | Extend the comparison to fixtures and misleading test doubles |
+| 4. Verification workflow | Direct: verification flow | Extend the comparison to fixtures and misleading test doubles |
 | 5. Extensibility | Direct: chooser, scenarios, four lenses, cost ledger | Predict which blocks each mechanism adds before revealing |
 | 6. Air-gapped operation | Direct: network/data flow and external-process lens | Compare the schematic route with a real lab egress audit |
 | 7. Token observability | Direct: session comparison and caching | Predict the cache miss and explain fresh versus total input |

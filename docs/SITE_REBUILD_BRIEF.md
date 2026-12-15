@@ -83,6 +83,7 @@ harness-site/
       tokens-stage.js        the token growth animation
       extensions-stage.js    the extension chooser animation
       storage-stage.js       the "what the harness keeps" animation
+      anatomy-stage.js       the harness anatomy animation
       markdown.js  doc.js    the reader page
       <section>.js           one controller per section page
       flow-model.js  discovery-model.js  verify-model.js
@@ -359,7 +360,7 @@ Picture: the window is a container exactly as tall as the limit. Fixed overhead 
 
 ## 8. Other interaction patterns
 
-- **Pinned scene with scrolling steps.** The visual stays sticky; short text steps scroll past; each step sets a scene state. Back and Next mirror the scroll. Used by anatomy, finding the right data, and checking the answer.
+- **Pinned scene with scrolling steps.** The visual stays sticky; short text steps scroll past; each step sets a scene state. Back and Next mirror the scroll. Used by finding the right data and checking the answer.
 - **Predict, then reveal.** One unscored question before a key result; choosing an answer reveals the measured answer and the reason. At most one or two per page.
 - **Sandbox with compare.** Controls change settings; the page shows the result and says in words what changed against the previous setting. When nothing changed it says so and gives the reason. Used by flows, finding the right data, and checking the answer.
 - **Lenses.** Tabs following the ARIA tabs pattern (Left and Right move between tabs), each with its own play tour. Used by inside an extension and flow simulations.
@@ -374,8 +375,8 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 ### 1. Harness anatomy (`anatomy`)
 
 - **Idea:** the model predicts text; the harness turns text into work.
-- **Moment:** the six components fall away until the model is alone, producing text that goes nowhere; then they return.
-- **Page:** the shared world with the six components. Selecting a part fills a side panel (what it does, why it matters, which module covers it). "How it works" traces one request through the parts. "Example: fix a bug" replays a recorded edit payload by payload. "Show model only" removes the harness. Space plays or pauses; Left and Right step.
+- **Moment:** one request travels through all six parts and back; then the harness fades and the model is alone, writing a request nobody carries out.
+- **Page:** a scenario block ("summarise yesterday's emails"), then a self-playing stage of twelve events. The request moves as a travelling dot from you through Interface, Memory, Instructions, Context, the model, Tools, Permissions and your mailbox, then back through Context and the model to you, leaving a trail; the part that has it is filled, and a card names what it is carrying. The last event fades the harness and shows the model's text going nowhere. Below, "Explore the parts": selecting a part fills a side panel (what it does, why it matters, which module covers it), and "Show model only" removes the harness.
 - **Pairs with:** course README sections 2 to 4.
 
 ### 2. The agent loop (`loop`)

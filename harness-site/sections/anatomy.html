@@ -37,41 +37,44 @@
     <h1>Harness anatomy</h1>
     <p class="concept" data-content="concept"></p>
 
-    <!-- Tour: press Play and a line follows one request through the harness. -->
-    <section class="section-block" aria-labelledby="tour-heading">
-      <h2 id="tour-heading">Follow a request</h2>
-      <div class="tabs" role="tablist" aria-labelledby="tour-heading" id="tour-tabs"></div>
-      <div id="tour-panel" role="tabpanel">
-      <p class="note" id="tour-intro"></p>
-      <div class="sandbox tour-player">
-        <div class="visual-frame" id="tour-scene"></div>
+    <section class="scenario" aria-labelledby="walk-scenario-heading">
+      <div>
+        <h2 id="walk-scenario-heading" class="scenario-kicker"></h2>
+        <p id="walk-scenario-text"></p>
+      </div>
+      <dl class="scenario-facts" id="walk-scenario-facts"></dl>
+    </section>
 
-        <div class="panel tour-caption">
-          <p class="stage-label" id="tour-status"></p>
-          <div aria-live="polite">
-            <h3 id="tour-title"></h3>
-            <p id="tour-text"></p>
-            <pre class="wire" id="tour-wire" tabindex="0" aria-label="Request payload" hidden></pre>
+    <!-- One request, followed through the six parts and back. -->
+    <section class="stage" aria-label="One request through the harness">
+      <div class="stage-pin">
+        <div class="stage-inner">
+          <div class="stage-scene" id="walk-scene"></div>
+          <div class="stage-foot">
+            <div class="stage-text">
+              <p class="stage-step" id="walk-status"></p>
+              <p class="stage-caption-text" id="walk-caption" aria-live="polite"></p>
+              <p class="stage-motion" id="walk-motion" hidden>Your device asks for reduced motion, so this stays still. <button type="button" class="button">Turn on motion</button></p>
+            </div>
+            <div class="stage-controls">
+              <ul class="legend">
+                <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5" class="an-dot"/></svg>The request, on its way</li>
+                <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" rx="5" class="an-swatch-part"/></svg>The part that has it now</li>
+              </ul>
+              <div class="stepper">
+                <button type="button" class="button button-primary" id="walk-play" aria-pressed="false">Play</button>
+                <button type="button" class="button" id="walk-prev">Back</button>
+                <button type="button" class="button" id="walk-next">Next</button>
+              </div>
+              <label class="stage-seek"><span class="visually-hidden">Position in the walkthrough</span>
+                <input type="range" id="walk-seek" min="0" max="12" step="0.01" value="0">
+              </label>
+            </div>
           </div>
-          <div class="meter" id="tour-meter" hidden>
-            <div class="meter-row"><span id="tour-meter-label"></span><span class="mono" id="tour-meter-value"></span></div>
-            <div class="meter-track" aria-hidden="true"><div id="tour-meter-bar"></div></div>
-          </div>
-          <div class="tour-progress" aria-hidden="true"><div id="tour-progress"></div></div>
-          <div class="stepper">
-            <button type="button" class="button button-primary" id="tour-play">Play</button>
-            <button type="button" class="button" id="tour-back">Back</button>
-            <button type="button" class="button" id="tour-next">Next</button>
-            <button type="button" class="button" id="tour-restart">Restart</button>
-          </div>
-          <p class="note keys">Keys: <kbd>Space</kbd> play or pause, <kbd>Left</kbd> <kbd>Right</kbd> step</p>
-          <nav aria-label="Phases of the request">
-            <ol class="chapters" id="tour-chapters"></ol>
-          </nav>
         </div>
       </div>
-      </div>
     </section>
+    <p class="note section-after-stage" id="walk-note"></p>
 
     <!-- Sandbox: select any part to read what it does. -->
     <section class="section-block" aria-labelledby="sandbox-heading">

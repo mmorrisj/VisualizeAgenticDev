@@ -15,7 +15,7 @@ The course owner's direction, in order of how strongly it was stated:
 1. **Visually compelling, not a game.** An early "borderline video game" idea was explicitly dropped: "let's not force the game." No points, levels, avatars, or win states. Knowledge checks are self-checks.
 2. **Explain real functionality, not analogies.** A narrative that ended each step with a "take away" moral was rejected. Each step says what the software actually does: which bytes go where, which component decides, what the number is.
 3. **Show the mechanism moving.** The owner asked for an anatomy walkthrough where "the user hits play and you see an interactive line travel through the workflow as the text explains each component." That pattern (Play, a visible path, synchronized explanation) is the house style.
-4. **Generic and concrete, together.** When a worked example ("fix a bug": grep, read, edit, test) replaced the generic walkthrough, the owner asked for both back. The anatomy page now has two tabs: "How it works" and "Example: fix a bug." Default to keeping the general explanation and adding the concrete case beside it.
+4. **Generic and concrete, together.** When a worked example ("fix a bug": grep, read, edit, test) replaced the generic walkthrough, the owner asked for both back. The anatomy page first had two tabs for this; it now has one animation in which every step names both the part (general) and what the request is carrying in the email scenario (concrete). Default to keeping the general explanation and adding the concrete case beside it.
 5. **Desktop only.** "No one will utilize the class on a phone; maximize optimizations for desktop." Test at 1280, 1440, and 1920px. Do not spend effort on narrow layouts.
 6. **Instructor material is never prominent.** Instructor notes, build notes, source notes, and the design-language page stay in the README, the repository, or a quiet footnote. Course files named `*INSTRUCTOR*` are not published.
 
@@ -50,7 +50,7 @@ Every section follows the same order. Copy an existing page (`sections/loop.html
 |---|---|---|
 | Concept line | One sentence stating the mechanism | From `content/<section>.json` → `concept` |
 | **Signature moment** | The one visual a student should remember | Decide it before building anything. Write it in the spec. |
-| Guided narrative | The mechanism explained step by step, with the scene in sync | Either scroll-linked steps (`scrolly.js`) or a Play tour with Back/Next (anatomy) |
+| Guided narrative | The mechanism explained step by step, with the scene in sync | Either scroll-linked steps (`scrolly.js`) or a self-playing stage with Pause/Back/Next (anatomy) |
 | Predict (optional) | Ask before revealing | Unscored; reveal explains the answer |
 | Sandbox | The student operates the mechanism | Stepper, simulator, or chooser. Side panel explains the current state in an `aria-live` region |
 | Knowledge check | 3 to 4 questions | `quiz.js`, driven by `content/quizzes.json` |
