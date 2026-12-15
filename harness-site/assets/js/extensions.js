@@ -11,7 +11,9 @@
 */
 
 import { initPage, initSection } from "./common.js";
-import { el, text, createScene, setSceneLabel } from "./scene.js";
+import { el, text, createScene, setSceneLabel, legendSwatch } from "./scene.js";
+import { mountExtensionsStage } from "./extensions-stage.js";
+import { runStagePlayer } from "./stage-player.js";
 
 /* A. Decision flow --------------------------------------------------------------- */
 
@@ -345,6 +347,55 @@ function createScenarios(content) {
 
 /* Page ------------------------------------------------------------------------------------ */
 
+/* 0. One session, played ---------------------------------------------------------- */
+
+const LEGEND = [["instructions", "Instructions file"], ["tools", "Tool definitions"], ["skill", "Skill"],
+  ["subagent", "Subagent"], ["result", "Tool result"]];
+
+function createTimeline(timeline) {
+  document.getElementById("timeline-title").textContent = timeline.title;
+  document.getElementById("timeline-intro").textContent = timeline.intro;
+  document.getElementById("timeline-note").textContent = timeline.source_note;
+  document.getElementById("timeline-scenario-heading").textContent = timeline.scenario.heading;
+  document.getElementById("timeline-scenario-text").textContent = timeline.scenario.text;
+  document.getElementById("timeline-scenario-facts").replaceChildren(...timeline.scenario.facts.map((fact) => {
+    const row = document.createElement("div");
+    const term = document.createElement("dt");
+    term.textContent = fact.label;
+    const value = document.createElement("dd");
+    value.textContent = fact.value;
+    row.append(term, value);
+    return row;
+  }));
+  document.getElementById("timeline-legend").replaceChildren(...LEGEND.map(([role, label]) => {
+    const li = document.createElement("li");
+    li.append(legendSwatch(role), label);
+    return li;
+  }));
+
+  const events = timeline.events;
+  const values = (k) => ({
+    tokens: (events[k].adds || []).reduce((n, add) => n + add.tokens, 0).toLocaleString("en-US"),
+    own: (events[k].own || 0).toLocaleString("en-US"),
+  });
+  runStagePlayer({
+    section: document.getElementById("timeline-scene").closest(".stage"),
+    els: {
+      caption: document.getElementById("timeline-caption"),
+      status: document.getElementById("timeline-status"),
+      play: document.getElementById("timeline-play"),
+      prev: document.getElementById("timeline-prev"),
+      next: document.getElementById("timeline-next"),
+      seek: document.getElementById("timeline-seek"),
+      motionNote: document.getElementById("timeline-motion"),
+    },
+    mount: (callbacks) => mountExtensionsStage(document.getElementById("timeline-scene"), timeline, callbacks),
+    caption: (k) => events[k].caption.replace(/\{(\w+)\}/g, (whole, key) => values(k)[key] ?? whole),
+    status: (k) => `Event ${k + 1} of ${events.length}`,
+    rate: () => 0.5,
+  });
+}
+
 async function main() {
   initPage();
   const content = await initSection("extensions");
@@ -357,6 +408,7 @@ async function main() {
     li.textContent = r;
     rules.append(li);
   }
+  createTimeline(content.timeline);
   const grid = createGrid(content);
   createFlow(content, (id) => grid.showColumn(id));
   createScenarios(content);

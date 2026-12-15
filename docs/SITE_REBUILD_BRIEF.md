@@ -81,6 +81,7 @@ harness-site/
       loop-stage.js          the agent loop animation
       context-stage.js       the context window animation
       tokens-stage.js        the token growth animation
+      extensions-stage.js    the extension chooser animation
       markdown.js  doc.js    the reader page
       <section>.js           one controller per section page
       flow-model.js  discovery-model.js  verify-model.js
@@ -403,7 +404,8 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 ### 5. Choosing an extension (`extensions`)
 
 - **Idea:** instructions files, skills, subagents, hooks, MCP servers and plugins differ in when they load, what they cost, who triggers them, and whether they are guaranteed to run.
-- **Page, three parts:**
+- **Page, four parts:**
+  - A stage (section 6) that plays one session in ten events. Left: two trigger nodes, "Model, chooses when" and "Harness, runs it regardless". Middle: rows for skill, MCP server, subagent and hook inside a dashed "plugin" outline, and the instructions file below it, each wired to its trigger. Right: a ledger, "what reached the context", in two groups with running totals: on every request (instructions file 193, skill description 50, MCP tool definitions 145, subagent description 28; 416 tokens) and only when used (skill body 171, script summary 55, query results 109, subagent summary 72; 407 tokens). Each event has two phases: dots travel from the trigger to the row, then the block it adds flies to its ledger slot. The hook runs twice and adds nothing. The subagent fills a small bar of its own (740 tokens, never sent on) and its summary flies from that bar. On a phone the rows show "×3" in place of "ran 3 times" and the totals drop the word "tokens".
   - A decision flow, one yes-or-no question at a time, with the path taken left visible and a restart at any point. Questions in order: must it happen every time whatever the model decides (yes: hook or permission rule); is it access to an external system or data; does a good command-line tool already exist for it (yes: use that tool, documented in the instructions file or a skill; no: MCP server); is it a fact needed by nearly every task (yes: instructions file); does it produce a lot of output or need an unbiased view (yes: subagent; no: skill). After any result: sharing with a team means packaging as a plugin.
   - A comparison grid of the mechanisms against five attributes. Selecting a column or row highlights it.
   - Seven scenario cards; the reader picks a mechanism and gets feedback in words.
