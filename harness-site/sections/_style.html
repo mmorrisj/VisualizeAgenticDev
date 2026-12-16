@@ -61,40 +61,6 @@
       <ul class="legend" id="window-legend"></ul>
     </section>
 
-    <section class="section-block" aria-labelledby="narrative-heading">
-      <h2 id="narrative-heading">Narrative pattern</h2>
-      <p>Each section opens like this: the visual stays pinned while short steps scroll past. Scroll, or use Next and Back. One block stands for 100 tokens; the numbers are illustrative.</p>
-
-      <div class="scrolly">
-        <div class="scrolly-visual">
-          <div id="demo"></div>
-          <ul class="legend" id="demo-legend"></ul>
-          <div class="stepper">
-            <button type="button" class="button" id="demo-prev">Back</button>
-            <button type="button" class="button button-primary" id="demo-next">Next</button>
-            <span class="stepper-status" id="demo-status" aria-live="polite"></span>
-          </div>
-        </div>
-        <div class="scrolly-steps">
-          <div class="step"><div class="step-card">
-            <p>This is a request. The harness builds it from its system prompt, its tool definitions, and your message.</p>
-          </div></div>
-          <div class="step"><div class="step-card">
-            <p>The harness sends the whole request to the model. The model reads it and decides what to do next.</p>
-          </div></div>
-          <div class="step"><div class="step-card">
-            <p>The model asked for a tool. The harness ran it, and appended the model's message and the tool result to the conversation.</p>
-          </div></div>
-          <div class="step"><div class="step-card">
-            <p>The next request carries everything before it. The model remembers nothing between requests, so all of it is sent again.</p>
-          </div></div>
-          <div class="step"><div class="step-card">
-            <p>A few tool calls later, each request is several times the size of the first. This is the pattern the agent loop section explores.</p>
-          </div></div>
-        </div>
-      </div>
-    </section>
-
     <section class="section-block" aria-labelledby="ui-heading">
       <h2 id="ui-heading">Interface elements</h2>
       <div class="stepper">
@@ -127,10 +93,9 @@
   <script type="module">
     import { initPage } from "../assets/js/common.js";
     import {
-      ROLES, el, text, createScene, setSceneLabel, mountWorld, drawModel, drawBlocks,
-      drawWindow, drawSegment, drawArrow, renderLegend, animate, BLOCK,
+      ROLES, createScene, setSceneLabel, mountWorld, drawBlocks,
+      drawWindow, drawSegment, renderLegend,
     } from "../assets/js/scene.js";
-    import { createScrolly } from "../assets/js/scrolly.js";
 
     initPage();
 
@@ -213,80 +178,6 @@
       }
       renderLegend(document.getElementById("window-legend"), parts.map(([r]) => r));
     }
-
-    /* Narrative demo: a request travelling into the model. --------------------- */
-
-    // Each step's request, in blocks (1 block = 100 tokens, illustrative).
-    const DEMO_STEPS = [
-      { segments: [["system", 6], ["tools", 8], ["user", 2]], sent: false, request: 1 },
-      { segments: [["system", 6], ["tools", 8], ["user", 2]], sent: true, request: 1 },
-      { segments: [["system", 6], ["tools", 8], ["user", 2], ["model", 1], ["result", 9]], sent: false, request: 2 },
-      { segments: [["system", 6], ["tools", 8], ["user", 2], ["model", 1], ["result", 9]], sent: true, request: 2 },
-      { segments: [["system", 6], ["tools", 8], ["user", 2], ["model", 1], ["result", 9], ["model", 1], ["result", 14], ["model", 1], ["result", 11], ["model", 1], ["result", 16]], sent: true, request: 5 },
-    ];
-    const TOKENS_PER_BLOCK = 100;
-    const demoBox = document.getElementById("demo");
-    const legend = document.getElementById("demo-legend");
-    let previous = -1;
-
-    function renderDemo(index) {
-      const step = DEMO_STEPS[index];
-      const segments = step.segments.map(([role, blocks]) => ({ role, blocks }));
-      const blocks = segments.reduce((sum, s) => sum + s.blocks, 0);
-      const tokens = (blocks * TOKENS_PER_BLOCK).toLocaleString("en-US");
-
-      const svg = createScene(demoBox, {
-        width: 720, height: 240,
-        label: `Request ${step.request}, ${tokens} tokens, ${step.sent ? "sent to the model" : "being built by the harness"}.`,
-      });
-
-            // Centre the train vertically on the model so the arrow reads as one flow.
-      const rows = Math.ceil(blocks / 28);
-      const trainY = 120 - (rows * (BLOCK.size + BLOCK.gap)) / 2;
-      const train = drawBlocks(svg, { x: 24, y: trainY, segments, perRow: 28, svg });
-
-      const model = drawModel(svg, { cx: 610, cy: 120, w: 160, h: 100 });
-      model.classList.toggle("is-active", step.sent);
-      drawArrow(svg, { x1: 380, y1: 120, x2: 526, y2: 120, active: step.sent });
-      text(svg, 453, 108, step.sent ? "sent" : "waiting", { "text-anchor": "middle", class: "label-muted" });
-
-      text(svg, 24, 40, `Request ${step.request}`, { class: "label-strong" });
-      text(svg, 24, 220, `${tokens} tokens`, { class: "mono label-strong" });
-      text(svg, 140, 220, "illustrative", { class: "label-muted" });
-
-      // Moving forward: new blocks fade in, then a copy flies into the model.
-      // Moving back: draw the end state with no motion, so Back is exact.
-      if (index === previous + 1) {
-        const before = previous >= 0 ? DEMO_STEPS[previous].segments.reduce((s, [, b]) => s + b, 0) : 0;
-        [...train.group.children].slice(before).forEach((node, i) => {
-          node.style.opacity = "0";
-          animate(node, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: Math.min(i * 25, 600) });
-        });
-        if (step.sent) {
-          const ghost = el("g", { "aria-hidden": "true" }, svg);
-          ghost.append(train.group.cloneNode(true));
-          ghost.style.transformBox = "fill-box";
-          ghost.style.transformOrigin = "center";
-          animate(ghost, [
-            { transform: "translate(0px, 0px) scale(1)", opacity: 0.85 },
-            { transform: `translate(${610 - 24 - train.width / 2}px, ${120 - trainY - train.height / 2}px) scale(0.2)`, opacity: 0 },
-          ], { duration: 1100, delay: 150 }).then(() => ghost.remove());
-        }
-      }
-      previous = index;
-
-      const counts = {};
-      for (const s of segments) counts[s.role] = (counts[s.role] || 0) + s.blocks * TOKENS_PER_BLOCK;
-      renderLegend(legend, Object.keys(counts), Object.fromEntries(Object.entries(counts).map(([k, v]) => [k, v.toLocaleString("en-US")])));
-    }
-
-    createScrolly({
-      steps: [...document.querySelectorAll(".scrolly-steps .step")],
-      onStep: renderDemo,
-      prev: document.getElementById("demo-prev"),
-      next: document.getElementById("demo-next"),
-      status: document.getElementById("demo-status"),
-    });
   </script>
 </body>
 </html>

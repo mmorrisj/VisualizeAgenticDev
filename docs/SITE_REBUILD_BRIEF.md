@@ -74,7 +74,6 @@ harness-site/
     js/
       common.js              theme, content loading, progress, links, landing page
       scene.js               SVG helpers and the shared drawing primitives
-      scrolly.js             ties scrolling text steps to scene states
       quiz.js                knowledge checks
       stage-clock.js         the clock every stage animation runs on
       stage-player.js        autoplay, Pause, Back, Next, scrub bar for a stage
@@ -243,10 +242,6 @@ Every page draws the same cast the same way:
 - `prefersReducedMotion()`.
 - `animate(node, keyframes, options)` wraps the Web Animations API. With reduced motion it applies the final keyframe at once. It returns a promise either way, so callers can sequence steps.
 
-### scrolly.js
-
-`createScrolly({ steps, onStep, prev, next, status })`. `steps` are text elements in order. As one scrolls into the active band, `onStep(index)` fires. Optional Back and Next buttons move the same index and scroll the matching text into view, so scroll and buttons never disagree. `status` receives "Step 2 of 5".
-
 ### quiz.js
 
 Finds every `[data-quiz]` element, picks that section's questions from `quizzes.json`, and renders one question at a time: choices as buttons, then "Correct" or "Not quite" in words plus colour, then the explanation, then Next. Finishing the last question calls `markCompleted`. The review page uses a mixed set listed by id.
@@ -363,7 +358,6 @@ Picture: the window is a container exactly as tall as the limit. Fixed overhead 
 
 ## 8. Other interaction patterns
 
-- **Pinned scene with scrolling steps.** The visual stays sticky; short text steps scroll past; each step sets a scene state. Back and Next mirror the scroll. No lesson uses it now; every narrative is a self-playing stage.
 - **Predict, then reveal.** One unscored question before a key result; choosing an answer reveals the measured answer and the reason. At most one or two per page.
 - **Sandbox with compare.** Controls change settings; the page shows the result and says in words what changed against the previous setting. When nothing changed it says so and gives the reason. Used by flows, finding the right data, and checking the answer.
 - **Lenses.** Tabs following the ARIA tabs pattern (Left and Right move between tabs), each with its own play tour. Used by inside an extension and flow simulations.
