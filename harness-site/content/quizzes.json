@@ -10,6 +10,7 @@
       "tokens-total-vs-final",
       "ext-formatter",
       "inside-subagent-return",
+      "sub-detail-gone",
       "storage-clear-not-enough",
       "review-rm-build",
       "lab-private-gap",
@@ -415,6 +416,58 @@
       ],
       "answer": 3,
       "explanation": "Hooks are run by the harness at a lifecycle event, not chosen by the model. An allowed edit adds nothing; a blocked one sends the hook's message back to the model as the reason."
+    },
+    {
+      "id": "sub-sees-brief",
+      "section": "subagents",
+      "prompt": "A subagent is started halfway through a long conversation. What does it know about that conversation?",
+      "choices": [
+        "Everything, because it shares the main context window",
+        "The last few messages, which the harness copies across",
+        "Only what the brief and its own instructions say",
+        "Nothing at all, not even its task"
+      ],
+      "answer": 2,
+      "explanation": "A subagent has its own context window. It starts with its own system prompt, its tools and the brief. Anything from the conversation that it needs has to be in the brief."
+    },
+    {
+      "id": "sub-detail-gone",
+      "section": "subagents",
+      "prompt": "A subagent read 40 emails and returned a summary. You now ask for one customer's exact words, which the summary left out. What has to happen?",
+      "choices": [
+        "The main model recalls them from the subagent's window",
+        "The emails are read again, by the main conversation or a new subagent",
+        "The harness restores the subagent's window from the prompt cache",
+        "Nothing: summaries always keep exact quotations"
+      ],
+      "answer": 1,
+      "explanation": "Only the summary entered the main conversation, and the subagent's window was discarded when it finished. Detail that was not in the summary has to be read again."
+    },
+    {
+      "id": "sub-small-job",
+      "section": "subagents",
+      "prompt": "Why can delegating a small job cost more than doing it in the main conversation?",
+      "choices": [
+        "Subagents are billed at a higher rate per token",
+        "The subagent brings its own system prompt, tools, brief and summary, which outweigh the little it saves",
+        "The main conversation is paused and billed while it waits",
+        "Subagents cannot use tools, so they need more requests"
+      ],
+      "answer": 1,
+      "explanation": "Every subagent pays its own fixed overhead on each of its requests, and the brief and summary are extra text. That is worth it for a large reading job and not for a small one."
+    },
+    {
+      "id": "sub-summary-claim",
+      "section": "subagents",
+      "prompt": "A subagent reports: \"All tests pass and no other file uses the old function.\" How should that be treated?",
+      "choices": [
+        "As verified, because a second agent checked it",
+        "As a claim: ask for the evidence or check the parts that matter",
+        "As wrong, because subagents cannot run commands",
+        "As the main model's own observation"
+      ],
+      "answer": 1,
+      "explanation": "The main model did not see the test output or the search results, only a report about them. A summary is a claim to check, like any other report."
     },
     {
       "id": "storage-memory-is-files",

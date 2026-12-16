@@ -46,6 +46,13 @@
       "activity": "Open the wire messages"
     },
     {
+      "id": "subagents",
+      "page": "sections/subagents.html",
+      "title": "Subagents",
+      "summary": "A second loop with its own window: what it sees, what comes back, what it costs, and when delegating helps or hurts.",
+      "activity": "Watch one job delegated"
+    },
+    {
       "id": "storage",
       "page": "sections/storage.html",
       "title": "What the harness keeps",
