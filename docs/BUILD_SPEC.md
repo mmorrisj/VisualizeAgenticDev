@@ -77,7 +77,6 @@ harness-site/
 │   └── js/
 │       ├── common.js          # nav, theme, progress, content loading
 │       ├── scene.js           # shared visual world + token-block primitives
-│       ├── scrolly.js         # links narrative scroll steps to scene states
 │       ├── loop-stage.js      # the agent loop's full-screen pinned walkthrough
 │       ├── context-stage.js   # the context window's replay, drawn as a stage
 │       ├── tokens-stage.js    # token growth's two sessions, drawn as a stage
@@ -532,7 +531,7 @@ Stop after each phase and summarize what changed, what's left, and any deviation
 
 | Phase | Deliverable | Done when |
 |---|---|---|
-| 1 | Skeleton: layout, design tokens, theme toggle, navigation, `serve.py`, `check.py`, landing page with placeholder cards, **`scene.js`, `scrolly.js`, and the `_style.html` design-language page** | `check.py` passes; every page loads offline; **design language approved** |
+| 1 | Skeleton: layout, design tokens, theme toggle, navigation, `serve.py`, `check.py`, landing page with placeholder cards, **`scene.js`, `scrolly.js` (removed in v2.15), and the `_style.html` design-language page** | `check.py` passes; every page loads offline; **design language approved** |
 | 2 | **Vertical slice:** agent loop (section 6.2), complete with narrative, sandbox, reduced motion, and keyboard support | Section 6.2 acceptance met; **shown to 3 to 5 target developers**, with their feedback recorded before more sections are built |
 | 2b | Harness anatomy | Section 6.1 acceptance criteria met |
 | 3 | Context window simulator and token growth explorer | Section 6.3 and 6.4 acceptance criteria met |
@@ -622,7 +621,8 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
 **v2.15**
-- Checking the answer (section 6.10): the scroll-driven narrative is replaced by a self-playing stage with a scenario block above it and the full report with each verifier's words below it. Steps 3, 5 and 6 are shortened to captions. `verify.json` gains `scenario` and `stage`, both required by `check.py`. No page uses `scrolly.js` any more; the file stays for the design-language page.
+- Checking the answer (section 6.10): the scroll-driven narrative is replaced by a self-playing stage with a scenario block above it and the full report with each verifier's words below it. Steps 3, 5 and 6 are shortened to captions. `verify.json` gains `scenario` and `stage`, both required by `check.py`. No page uses `scrolly.js` any more.
+- Removed `scrolly.js`, its CSS and the scroll-narrative demo on the design-language page.
 
 **v2.14**
 - Every stage: the step label and caption now sit above the picture, with the legend, Play/Back/Next and scrub bar in one row beneath it. "Inside an extension" does the same with its lens caption. The agent loop's label reads "Step k of n" like the others.

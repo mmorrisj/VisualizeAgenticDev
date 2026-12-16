@@ -5,7 +5,7 @@
     1. Design tokens (light, then dark)
     2. Base elements
     3. Site chrome: header, nav, footer
-    4. Page layouts: landing, section, narrative (scrolly), sandbox
+    4. Page layouts: landing, section, stage, sandbox
     5. Components: buttons, stepper, panel, cards, badges, legend
     6. Scene primitives (SVG drawn by scene.js)
     7. Motion and reduced motion
@@ -315,50 +315,6 @@ code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
 }
 
 .section-block { margin: 48px 0; }
-
-/*
-  Narrative (scrolly) layout: the visual pins while text steps scroll.
-  Wide: visual left, steps right. Narrow: visual pinned on top.
-*/
-.scrolly {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(360px, 1fr);
-  gap: 32px;
-  position: relative;
-}
-
-.scrolly-visual {
-  position: sticky;
-  top: 80px;
-  align-self: start;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 16px;
-}
-
-.scrolly-steps { padding: 20vh 0 30vh; }
-
-.step {
-  min-height: 60vh;
-  display: flex;
-  align-items: center;
-}
-.step-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 18px 20px;
-  /* Dimmed, but inactive step text still meets 4.5:1 contrast. */
-  opacity: 0.7;
-  transition: opacity var(--dur-ui) var(--ease), border-color var(--dur-ui) var(--ease);
-}
-.step[aria-current="step"] .step-card {
-  opacity: 1;
-  border-color: var(--accent);
-}
-.step-card p:last-child { margin-bottom: 0; }
 
 /* Sandbox: visual left (two thirds), explanation panel right. */
 .sandbox {
@@ -1130,7 +1086,6 @@ kbd {
 
 /* Finding the right data (discovery.js) */
 .discovery-question { font-weight: 600; margin: 0 0 8px; }
-.scrolly-visual #narrative-scene svg { display: block; width: 100%; height: auto; }
 .scene .discovery-outcome.is-running { fill: var(--muted); font-weight: 400; }
 .scene .discovery-outcome.is-limit { fill: var(--danger); }
 .discovery-received { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
@@ -1169,7 +1124,6 @@ kbd {
 .verify-row details { margin-top: 4px; }
 .verify-row summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; }
 .verify-row .wire { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.scrolly-visual #narrative-figure svg { display: block; width: 100%; height: auto; margin-top: 6px; }
 .scene .verify-bar-reported { fill: var(--warning); }
 .scene .verify-bar-corrected { fill: var(--success); }
 .scene .verify-square { fill: none; stroke: var(--muted); stroke-width: 1.5; }
@@ -1243,8 +1197,7 @@ h3 { letter-spacing: -0.005em; }
 .page:not(.landing) > section.section-block:not(.panel) > h2 + .note { font-size: 0.98rem; max-width: 80ch; }
 
 /* Surfaces: hairlines and paper, not cards. */
-.panel, .visual-frame, .scrolly-visual, .step-card { border-radius: 8px; }
-.scrolly-visual { box-shadow: var(--shadow); }
+.panel, .visual-frame { border-radius: 8px; }
 .button { border-radius: 999px; padding: 8px 16px; font-size: 0.9rem; }
 .button-primary { background: var(--text); border-color: var(--text); color: var(--bg); }
 .button-primary:hover { filter: none; background: var(--accent); border-color: var(--accent); }
@@ -1526,7 +1479,7 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 }
 /* Phones: side-by-side layouts stack. */
 @media (max-width: 760px) {
-  .sandbox, .scrolly { grid-template-columns: minmax(0, 1fr); }
+  .sandbox { grid-template-columns: minmax(0, 1fr); }
 }
 
 .stage-motion { margin: 10px 0 0; font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }

@@ -50,7 +50,7 @@ Every section follows the same order. Copy an existing page (`sections/loop.html
 |---|---|---|
 | Concept line | One sentence stating the mechanism | From `content/<section>.json` → `concept` |
 | **Signature moment** | The one visual a student should remember | Decide it before building anything. Write it in the spec. |
-| Guided narrative | The mechanism explained step by step, with the scene in sync | Either scroll-linked steps (`scrolly.js`) or a self-playing stage with Pause/Back/Next (anatomy) |
+| Guided narrative | The mechanism explained step by step, with the scene in sync | A self-playing stage with Pause/Back/Next (`stage-player.js`) |
 | Predict (optional) | Ask before revealing | Unscored; reveal explains the answer |
 | Sandbox | The student operates the mechanism | Stepper, simulator, or chooser. Side panel explains the current state in an `aria-live` region |
 | Knowledge check | 3 to 4 questions | `quiz.js`, driven by `content/quizzes.json` |

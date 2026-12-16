@@ -151,7 +151,6 @@ assets/css/site.css    design tokens and layout
 assets/fonts/          bundled fonts and their licences (no network needed)
 assets/js/common.js    theme, content loading, progress
 assets/js/scene.js     the shared visual world and token-block primitives
-assets/js/scrolly.js   links narrative scroll steps to scene states
 assets/js/quiz.js      knowledge checks; finishing one marks the section complete
 assets/js/<section>.js one module per section page
 content/               all editable text and defaults
