@@ -130,7 +130,7 @@
       "state": { "report": "r01", "rows": ["check_model_review", "check_number_matches", "check_join_fan_out"], "truth": true, "bars": true }
     },
     {
-      "text": "Why not flag every join? This second report also has a join, and it is right. A check that flags every join flags it: a false alarm. The one-row-per-key check runs its test, the number does not move, and it stays quiet.",
+      "text": "Why not flag every join? This second report has a join too, and it is right. Flagging every join raises a false alarm here. The one-row-per-key check runs its test, the number does not move, and it stays quiet.",
       "state": { "report": "r05", "rows": ["check_flags_every_join", "check_join_fan_out"], "truth": true }
     },
     {

@@ -6,7 +6,7 @@
   2. Lab A: what an instructions file costs across a session (measured).
 */
 
-import { initPage, initSection } from "./common.js";
+import { fillScenario, initPage, initSection } from "./common.js";
 import { el, text, createScene, renderLegend } from "./scene.js";
 import { mountContextStage } from "./context-stage.js";
 import { runStagePlayer } from "./stage-player.js";
@@ -83,6 +83,7 @@ async function main() {
     document.getElementById(`${id}-title`).textContent = part.title;
     document.getElementById(`${id}-intro`).textContent = part.intro;
   }
+  fillScenario(content.scenario);
   document.getElementById("source-note").textContent = content.source_note;
   const legendRoles = ["system", "tools", "instructions", "model", "result", "summary"];
   document.querySelectorAll(".context-legend").forEach((list) => {

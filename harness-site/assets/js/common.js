@@ -204,6 +204,21 @@ function addPager(links, at) {
   if (nav.children.length) main.append(nav);
 }
 
+/** Fill the scenario block that introduces a page's animation: heading, text and fact rows. */
+export function fillScenario(scenario) {
+  document.getElementById("scenario-heading").textContent = scenario.heading;
+  document.getElementById("scenario-text").textContent = scenario.text;
+  document.getElementById("scenario-facts").replaceChildren(...scenario.facts.map((fact) => {
+    const row = document.createElement("div");
+    const term = document.createElement("dt");
+    const value = document.createElement("dd");
+    term.textContent = fact.label;
+    value.textContent = fact.value;
+    row.append(term, value);
+    return row;
+  }));
+}
+
 /**
  * Fill a page's stated findings and closing takeaways from its content.
  * Both stay hidden when the content has no text for them.
