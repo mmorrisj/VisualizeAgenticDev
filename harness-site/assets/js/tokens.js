@@ -12,7 +12,7 @@
      rate, except on the one request where an idle gap broke the cache.
 */
 
-import { initPage, initSection } from "./common.js";
+import { fillScenario, initPage, initSection } from "./common.js";
 import { mountTokensStage } from "./tokens-stage.js";
 import { mountCacheStage } from "./cache-stage.js";
 import { runStagePlayer } from "./stage-player.js";
@@ -100,8 +100,7 @@ function createCaching(caching) {
       fresh_total: fmt(freshTotal), total: fmt(allTotal), miss_tokens: missed ? fmt(missed.tokens) : "0",
     };
     const kind = k === 0 ? "first" : r.miss ? "miss" : requests[k - 1].miss ? "rewarm" : "hit";
-    const tail = k === requests.length - 1 ? ` ${labels.last}` : "";
-    return fill(labels[kind] + tail, values);
+    return fill(k === requests.length - 1 ? labels.last : labels[kind], values);
   };
   stage = runStagePlayer({
     section: document.getElementById("cache-scene").closest(".stage"),
@@ -141,6 +140,7 @@ async function main() {
     document.getElementById(`${id}-title`).textContent = part.title;
     document.getElementById(`${id}-intro`).textContent = part.intro;
   }
+  fillScenario(content.scenario);
   document.getElementById("source-note").textContent = content.source_note;
 
   // The stated finding, with its numbers worked out from the sessions shown.

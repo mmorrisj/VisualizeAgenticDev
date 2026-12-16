@@ -70,9 +70,9 @@ CONTENT_SCHEMAS = {
     "site.json": {"title": str, "description": str, "written_course_link": str, "sections": list},
     "anatomy.json": ANATOMY_KEYS,
     "loop.json": LOOP_KEYS,
-    "context.json": {**SECTION_KEYS, "source_note": str, "replay": dict, "lab_a": dict,
+    "context.json": {**SECTION_KEYS, "source_note": str, "scenario": dict, "replay": dict, "lab_a": dict,
                      "findings": dict, "takeaways": dict},
-    "tokens.json": {**SECTION_KEYS, "source_note": str, "compare": dict, "caching": dict, "takeaways": dict},
+    "tokens.json": {**SECTION_KEYS, "source_note": str, "scenario": dict, "compare": dict, "caching": dict, "takeaways": dict},
     "extensions.json": {**SECTION_KEYS, "mechanisms": list, "attributes": list, "flow": dict, "scenarios": list,
                         "rules_of_thumb": list, "takeaways": dict, "source_note": str},
     "quizzes.json": {"review": dict, "questions": list},
@@ -1086,6 +1086,7 @@ CACHE_STAGE_KEYS = ("chart_label", "pile_label", "with", "without", "gap_note", 
 def check_tokens(report: Report, path: pathlib.Path, data: dict) -> None:
     """Sessions need numbered requests with positive sizes; cached tokens can
     never exceed a request's size."""
+    check_keys(report, path, data.get("scenario"), {"heading": str, "text": str, "facts": list}, "scenario")
     compare = data.get("compare", {})
     check_keys(report, path, compare, {"title": str, "intro": str, "finding": str, "compaction_note": str}, "compare")
     # The page fills these from the two sessions; an unknown name would show as raw braces.
@@ -1132,6 +1133,7 @@ def check_tokens(report: Report, path: pathlib.Path, data: dict) -> None:
 
 def check_context(report: Report, path: pathlib.Path, data: dict) -> None:
     """Replay parts must add up to each request's measured size."""
+    check_keys(report, path, data.get("scenario"), {"heading": str, "text": str, "facts": list}, "scenario")
     replay = data.get("replay", {})
     check_keys(report, path, replay, {"title": str, "intro": str, "limit": int, "threshold": float, "requests": list}, "replay")
     for i, req in enumerate(replay.get("requests", [])):

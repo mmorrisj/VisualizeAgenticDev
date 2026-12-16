@@ -257,7 +257,9 @@ async function main() {
 
   /** Event caption: one of the fourteen events, used when stepping by hand. */
   function showEvent(k) {
-    status.textContent = `Step ${k + 1} of ${events.length}: ${STAGE_TEXT[events[k].stage]}`;
+    // Count in the same six steps the tour uses, so the label never changes scale.
+    const tour = Math.max(0, anchors.findIndex((anchor) => anchor >= k + 1));
+    status.textContent = `Step ${tour + 1} of ${anchors.length}: ${STAGE_TEXT[events[k].stage]}`;
     setCaption(events[k].explain);
   }
 

@@ -168,7 +168,7 @@
       "one_shot": "One message",
       "harness": "In a harness"
     },
-    "score": "{model} scored {score}",
+    "score": "{model} {score}",
     "no_score": "no runs",
     "legend": {
       "one_shot": "Score with everything pasted into one message",
@@ -219,7 +219,7 @@
           true,
           true
         ],
-        "text": "Now put the model in a harness: it works in a folder with tools instead of pasted files, and the prompt still says everything. {scores}"
+        "text": "Now put the model in a harness: a folder and tools instead of pasted files. The prompt still says everything. {scores}"
       },
       {
         "mode": "harness",
@@ -229,7 +229,7 @@
           false,
           true
         ],
-        "text": "Leave out the facts that are in the files. A model can go and find them with its tools. {scores} On {newest}, the sessions used {cost} times the tokens of the full prompt."
+        "text": "Leave out the facts that are in the files; tools can find them. {scores} On {newest}, that took {cost} times the tokens of the full prompt."
       },
       {
         "mode": "harness",

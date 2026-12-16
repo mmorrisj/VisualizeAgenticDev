@@ -514,7 +514,7 @@
    {
     "trigger": "harness",
     "rows": [],
-    "caption": "The model chose the skill, the MCP tool and the subagent. The harness sent the instructions file and ran the hook without being asked. A plugin is one package that installs the skill, the MCP server, the subagent and the hook together."
+    "caption": "The model chose the skill, the MCP tool and the subagent. The harness sent the instructions file and ran the hook without being asked. A plugin packages the skill, the MCP server, the subagent and the hook as one install."
    }
   ],
   "source_note": "Sizes in the animation are measured: the plugin's parts come from Module 5's example plugin, and the instructions file is Module 3's short AGENTS.md. The order of events is scripted."

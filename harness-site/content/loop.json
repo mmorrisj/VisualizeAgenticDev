@@ -24,7 +24,7 @@
     ]
   },
   "module_link": "../course/modules/01-build-a-harness/README.md",
-  "source_note": "An illustrative session written for this page, not a recording. Sizes use the course's estimate of about 4 characters per token. Module 1 builds the same loop in code.",
+  "source_note": "Sizes use the course's estimate of about 4 characters per token. Module 1 builds the same loop in code.",
   "tokens_per_block": 10,
   "fixed": [
     {

@@ -4,9 +4,31 @@
  "module_link": "../course/modules/03-context-engineering/README.md",
  "steps": [],
  "source_note": "Replay and Lab A numbers were measured by running the course's mini-harness with its mock model; sizes use its estimate of about 4 characters per token.",
+ "scenario": {
+  "heading": "The scenario",
+  "text": "You ask a coding assistant to review a whole practice project. It reads file after file, and everything it reads stays in the conversation it sends back to the model. The window here is deliberately small, so it fills quickly and the harness has to make room.",
+  "facts": [
+   {
+    "label": "Your request",
+    "value": "\"Review the whole project.\""
+   },
+   {
+    "label": "The window",
+    "value": "2,500 tokens, far smaller than a real one, so compaction happens"
+   },
+   {
+    "label": "Compaction",
+    "value": "Starts when the window is 80% full"
+   },
+   {
+    "label": "What to watch",
+    "value": "Which part of the bar grows, and what is lost each time the harness compacts"
+   }
+  ]
+ },
  "replay": {
   "title": "Tool results fill the window until the harness compacts",
-  "intro": "The course's long-session scenario, run with a deliberately small 2,500-token window so compaction happens. The animation plays its 15 requests; pause or step through them at any point.",
+  "intro": "The animation plays the session's 15 requests; pause or step through them at any point.",
   "limit": 2500,
   "threshold": 0.8,
   "requests": [
@@ -325,7 +347,7 @@
      "after": 1213
     },
     "call": "run_command python3 run_tests.py",
-    "caption": "Before sending request 9 the harness compacts: the bodies of every tool result except the latest ones are replaced with \"[removed during compaction]\". The file contents the model read first are gone. Only its own short comments about them remain."
+    "caption": "Before sending request 9 the harness compacts: every tool result except the latest is replaced with \"[removed during compaction]\". The files the model read first are gone. Only its own short comments about them remain."
    },
    {
     "n": 10,
@@ -769,7 +791,7 @@
      "after": 2086
     },
     "call": null,
-    "caption": "Fourth compaction, then the model's summary: \"the first file I read, src/auth.py, has the empty-hash bug on line 18.\" It has no copy of that file's first read; the claim comes from its own earlier notes. Have it re-read the file, or start a fresh session with a handoff note."
+    "caption": "Fourth compaction, then the model's summary: \"the first file I read, src/auth.py, has the empty-hash bug on line 18.\" It no longer holds that file; the claim rests on its own notes. Re-read it or start a fresh session."
    }
   ]
  },

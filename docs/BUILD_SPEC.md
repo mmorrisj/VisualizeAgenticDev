@@ -618,6 +618,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.18**
+- Consistency pass. The agent loop counts in its six tour steps when stepped by hand too. The context window and Token growth gain a scenario block (`scenario` in `context.json` and `tokens.json`, required by `check.py`; filled by `fillScenario` in `common.js`). The lower source notes on anatomy, the loop and storage no longer repeat the badge line. No stage caption is longer than about 40 words; the last caching caption stands alone. Flow simulations' take-aways are shortened.
+
 **v2.17**
 - Prompts across models: a scenario block and a self-playing stage (`prompt-lab-stage.js`) now open the page, above the task filter and the seven charts, which are unchanged. The stage sends seven prompts in turn (four pasted into one message, three in a harness) to the oldest and newest model of the family with the most generations; a bar per model rises to its mean check score over all tasks and stays for comparison. Every number is read from `prompt-lab-results.json`, a step whose prompt the results lack is skipped, and captions state scores without drawing a conclusion, so the stage stays correct when the real study replaces the synthetic sample. `prompt-lab.json` gains `scenario` and `stage`, validated by `check.py`.
 
