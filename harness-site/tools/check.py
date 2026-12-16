@@ -84,6 +84,7 @@ CONTENT_SCHEMAS = {
     "inside-extensions.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "task": str,
                                "lenses": list, "measured": dict, "session": dict, "ledger": dict, "takeaways": dict},
     "prompt-lab.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "scope": str,
+                        "scenario": dict, "stage": dict,
                         "synthetic": str, "variants": dict, "charts": dict, "predictions_text": dict,
                         "outcomes": dict, "harness_codes": dict, "generations": list, "takeaways": dict},
     # Written by tools/import_prompt_lab.py from a Prompt Lab results file.
@@ -462,6 +463,16 @@ def check_prompt_lab(report: Report, path: pathlib.Path, data: dict) -> None:
                 report.error(where, f"{mode} cell {cell.get('task')}/{cell.get('model')}/{cell.get('variant')} "
                              "has a score outside 0 to 1")
     labels = data.get("variants") if isinstance(data.get("variants"), dict) else {}
+    stage = data.get("stage") if isinstance(data.get("stage"), dict) else {}
+    check_keys(report, path, stage, {"kicker": str, "modes": dict, "marks": dict, "included": str, "left_out": str,
+               "groups": dict, "score": str, "no_score": str, "legend": dict, "steps": list}, "stage")
+    for step in stage.get("steps", []):
+        check_keys(report, path, step, {"mode": str, "variant": str, "marks": list, "text": str}, "stage step")
+        if step.get("mode") not in ("one_shot", "harness"):
+            report.error(path, f"stage step has unknown mode '{step.get('mode')}'")
+        for key in ("variant", "baseline"):
+            if key in step and step[key] not in labels:
+                report.error(path, f"stage step names '{step[key]}', which has no label in variants")
     for variant in sorted(variants - set(labels)):
         report.error(path, f"variants has no label for '{variant}', which the results contain")
     codes = data.get("harness_codes") if isinstance(data.get("harness_codes"), dict) else {}

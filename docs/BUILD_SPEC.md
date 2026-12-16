@@ -100,6 +100,7 @@ harness-site/
 │       ├── flows.js
 │       ├── flow-model.js
 │       ├── flow-stage.js      # flow simulations: one trace as a self-playing diagram
+│       ├── prompt-lab-stage.js # prompts across models: one task, prompt by prompt
 │       └── quiz.js            # shared quiz component
 ├── content/
 │   ├── site.json              # landing copy, section order, card summaries
@@ -617,6 +618,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.17**
+- Prompts across models: a scenario block and a self-playing stage (`prompt-lab-stage.js`) now open the page, above the task filter and the seven charts, which are unchanged. The stage sends seven prompts in turn (four pasted into one message, three in a harness) to the oldest and newest model of the family with the most generations; a bar per model rises to its mean check score over all tasks and stays for comparison. Every number is read from `prompt-lab-results.json`, a step whose prompt the results lack is skipped, and captions state scores without drawing a conclusion, so the stage stays correct when the real study replaces the synthetic sample. `prompt-lab.json` gains `scenario` and `stage`, validated by `check.py`.
+
 **v2.16**
 - Flow simulations (section 6.8): each lens is now a self-playing stage (`flow-stage.js`) with a scenario block above it and the setup panel below it, in place of the player with Replay, Live view, speed and an inspection drawer. `flow-scene.js` is removed. Each flow in `flows.json` gains `scenario`; `ui` gains `stage` and `status.stopped`. Three network nodes moved so no line crosses a node.
 - `stage-player.js` gains `startAt` and `destroy()`; `stage-clock.js` gains `dispose()`, so a stage can be replaced by another on the same controls.

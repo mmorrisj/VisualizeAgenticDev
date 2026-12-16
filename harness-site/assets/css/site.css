@@ -1684,3 +1684,26 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 @media (max-width: 760px) {
   .flow-evidence-line { display: none; }
 }
+
+/* Prompts across models: the walkthrough stage (prompt-lab-stage.js) */
+.pl-card { fill: var(--surface); stroke: var(--border); stroke-width: 1.2; }
+.stage-svg .pl-title { font-family: var(--font-display); letter-spacing: -0.02em; }
+.stage-svg .pl-mode, .stage-svg .pl-step, .stage-svg .pl-group-label { fill: var(--muted); }
+.pl-mark rect { fill: none; stroke: var(--stage-line); stroke-width: 1.5; }
+.pl-mark.is-on rect { fill: var(--accent); stroke: var(--accent); }
+.pl-tick { fill: none; stroke: var(--stage-on-role); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.stage-svg .pl-mark-label { font-weight: 600; }
+.stage-svg .pl-mark-status { fill: var(--accent); font-weight: 600; }
+.stage-svg .pl-mark-status.is-off { fill: var(--muted); font-weight: 400; }
+.stage-svg .pl-model { font-family: var(--font-display); }
+.stage-svg .pl-value { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.stage-svg .pl-step { font-family: var(--font-mono); }
+.pl-base { stroke: var(--stage-line); stroke-width: 1; }
+.pl-bar { transform-box: fill-box; transform-origin: 50% 100%; }
+.pl-bar.is-one_shot { fill: var(--accent-2); }
+.pl-bar.is-harness { fill: var(--accent); }
+.pl-group { stroke-width: 3; stroke-linecap: round; }
+.pl-group.is-one_shot { stroke: var(--accent-2); }
+.pl-group.is-harness { stroke: var(--accent); stroke-dasharray: 2 6; }
+.pl-trail { fill: none; stroke: var(--text); stroke-width: 1.2; }
+.pl-dot { fill: var(--text); }
