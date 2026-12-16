@@ -1,7 +1,9 @@
-/* Shared player for the three scripted flows. The trace is rebuilt from
-   settings; stepping backward never relies on undoing an animation. */
+/* Controller for the three scripted flows. The trace is rebuilt from the
+   settings (flow-model.js) and handed to a stage that plays it by itself
+   (flow-stage.js). Changing a setting builds a new stage on the new trace. */
 import { fillTakeaways, initPage, loadContent, resolveSiteLink, showLoadError } from "./common.js";
-import { createFlowScene } from "./flow-scene.js";
+import { runStagePlayer } from "./stage-player.js";
+import { mountFlowStage } from "./flow-stage.js";
 import { buildTrace, flowOutcome } from "./flow-model.js";
 
 const get = (id) => document.getElementById(id);
@@ -17,79 +19,63 @@ async function main() {
   const data = await loadContent("flows");
   get("flow-concept").textContent = data.concept;
   get("flow-disclaimer").textContent = data.source_note;
+  get("setup-heading").textContent = data.ui.settings;
+  get("flow-situations-heading").textContent = data.ui.stage.situations;
+  get("flow-controls-heading").textContent = data.ui.stage.controls;
+  get("flow-legend-moving").textContent = data.ui.stage.legend_moving;
+  get("flow-legend-stopped").textContent = data.ui.stage.legend_stopped;
+  get("flow-legend-click").textContent = data.ui.stage.legend_click;
   fillTakeaways(data);
+
   let flow;
   let settings;
   let trace = [];
-  let index = 0;
-  let scene = null;
-  let overview = true;
+  let player = null;
   let experimentIndex = 0;
   let previous = null;
-  let playing = false;
   const tabs = [];
+  const section = get("flow-scene").closest(".stage");
 
-  function playLabel() {
-    get("trace-play").textContent = playing ? "Pause animation" : scene && !scene.finished ? "Resume animation" : "Replay animation";
-    get("trace-play").setAttribute("aria-pressed", String(playing));
+  /** What a setting is currently set to, in the page's words. */
+  function valueLabel(id) {
+    const control = flow.defaults.find((c) => c.id === id);
+    return flow.control_states[id]?.[String(settings[id])]
+      || control.options?.find((o) => o.value === settings[id]).label
+      || data.ui.live[settings[id] ? "on" : "off"];
   }
 
-  function pause() {
-    playing = false;
-    scene?.pause();
-    if (flow?.messages[trace[index]?.key]) evidence();
-    playLabel();
+  function scenario() {
+    get("scenario-heading").textContent = flow.scenario.heading;
+    get("scenario-text").textContent = flow.scenario.text;
+    get("scenario-question").textContent = `${data.ui.prediction}: ${flow.predict}`;
+    get("scenario-facts").replaceChildren(...flow.scenario.facts.map((fact) => {
+      const row = make("div");
+      row.append(make("dt", "", fact.label), make("dd", "", valueLabel(fact.setting)));
+      return row;
+    }));
   }
 
-  function go(next) {
-    pause();
-    overview = false;
-    const target = Math.max(0, Math.min(trace.length - 1, next));
-    scene.show(trace, settings, { animate: false, limit: target });
-    index = target;
-    evidence();
-  }
-
-  function play() {
-    if (playing) { pause(); return; }
-    playing = true;
-    overview = false;
-    scene.play(scene.finished);
-    evidence();
-    playLabel();
-  }
-
-  function ensureScene() {
-    if (scene?.id === flow.id) return;
-    scene?.dispose();
-    scene = createFlowScene(get("trace-scene"), flow, data.ui, changeSetting, (step, progress, done) => {
-      index = step;
-      if (done) { playing = false; overview = true; }
-      evidence();
-      playLabel();
-    });
-    scene.setSpeed(Number(get("flow-speed").value));
-  }
-
-  function rebuild(motion = false) {
-    pause();
+  /** Build the stage for the current settings and open it on event `startAt`. */
+  function rebuild(startAt = 0) {
     trace = buildTrace(flow.id, settings);
-    get("trace-chapters").replaceChildren();
-    trace.forEach((event, i) => {
-      const item = make("li");
-      const button = make("button", "chapter", `${i + 1}. ${flow.nodes.find((n) => n.id === event.node).label}`);
-      button.type = "button";
-      button.addEventListener("click", () => { pause(); overview = false; go(i, true); });
-      item.append(button);
-      get("trace-chapters").append(item);
+    player?.destroy();
+    const message = (k) => flow.messages[trace[k].key];
+    player = runStagePlayer({
+      section,
+      els: {
+        caption: get("flow-caption"), status: get("flow-status"), play: get("flow-play"),
+        prev: get("flow-prev"), next: get("flow-next"), seek: get("flow-seek"), motionNote: get("flow-motion"),
+      },
+      mount: (callbacks) => mountFlowStage(get("flow-scene"), flow, data.ui, trace, settings, { ...callbacks, onToggle: changeSetting }),
+      caption: (k) => `${message(k).title} ${message(k).text}`,
+      status: (k) => {
+        get("flow-evidence").textContent = message(k).evidence.replace(/\n/g, "  ·  ");
+        return `Step ${k + 1} of ${trace.length}`;
+      },
+      rate: () => 0.55,
+      startAt,
     });
-    overview = true;
-    ensureScene();
-    index = flowOutcome(flow.id, trace).event;
-    playing = motion;
-    playing = scene.show(trace, settings, { animate: motion });
-    evidence();
-    playLabel();
+    scenario();
     comparison();
   }
 
@@ -149,14 +135,26 @@ async function main() {
     root.append(make("p", "flow-delta", note));
   }
 
+  /** The first event at which two traces part ways. */
+  function firstChange(before, after) {
+    const same = (a, b) => a && b && a.node === b.node && a.key === b.key;
+    let i = 0;
+    while (i < after.length && same(before[i], after[i])) i += 1;
+    return Math.min(i, after.length - 1);
+  }
+
   function changeSetting(id, value) {
+    const before = trace;
+    // A gate pressed in the diagram is redrawn; keep the keyboard on it.
+    const gate = document.activeElement?.closest?.("#flow-scene [data-control]")?.dataset.control;
     previous = flowOutcome(flow.id, trace);
     settings[id] = value;
-    // Keep the sidebar and the diagram as two views of the same state.
+    // The panel and the diagram are two views of the same state.
     const input = get("flow-settings").querySelector(`[data-setting="${id}"]`);
     if (input.type === "checkbox") input.checked = value;
     else input.value = value;
-    rebuild(true);
+    rebuild(firstChange(before, buildTrace(flow.id, settings)));
+    if (gate) get("flow-scene").querySelector(`[data-control="${gate}"]`)?.focus();
   }
 
   function experiments() {
@@ -173,7 +171,7 @@ async function main() {
         for (const [j, node] of [...root.children].entries()) node.setAttribute("aria-pressed", String(j === i));
         get("flow-brief").textContent = experiment.prompt;
         controls();
-        rebuild(true);
+        rebuild();
       });
       root.append(button);
     });
@@ -181,10 +179,8 @@ async function main() {
   }
 
   function selectFlow(id, updateHash = true) {
-    pause();
     flow = data.flows.find((f) => f.id === id) || data.flows[0];
     experimentIndex = 0;
-    get("flow-inspection").open = false;
     settings = { ...flow.experiments[0].settings };
     previous = null;
     tabs.forEach((tab) => {
@@ -193,39 +189,16 @@ async function main() {
       tab.tabIndex = selected ? 0 : -1;
     });
     get("flow-panel").setAttribute("aria-labelledby", `tab-${flow.id}`);
+    section.setAttribute("aria-label", flow.label);
     get("flow-intro").textContent = flow.intro;
     get("flow-principle").textContent = flow.concept;
-    get("flow-prediction").textContent = flow.predict;
     get("flow-source").textContent = flow.source_note;
     get("flow-module").href = resolveSiteLink(flow.module_link);
     get("flow-module").textContent = `Go deeper: ${flow.label}`;
-    get("flow-retention").hidden = flow.id !== "network";
     experiments();
     controls();
-    rebuild(true);
+    rebuild();
     if (updateHash) history.replaceState(null, "", `#${flow.id}`);
-  }
-
-  function evidence() {
-    const event = trace[index];
-    const message = flow.messages[event.key];
-    get("trace-status").textContent = playing ? "Flow in motion" : overview ? data.ui.live.state : `${data.ui.step} ${index + 1} / ${trace.length}`;
-    get("trace-title").textContent = message.title;
-    get("trace-copy").textContent = message.text;
-    get("trace-evidence").textContent = message.evidence;
-    get("trace-evidence").hidden = !message.evidence;
-    get("trace-back").disabled = index === 0;
-    get("trace-next").disabled = index === trace.length - 1;
-    get("trace-progress").style.width = `${(overview ? 1 : (index + 1) / trace.length) * 100}%`;
-    [...get("trace-chapters").querySelectorAll("button")].forEach((b, i) => {
-      if (i === index) b.setAttribute("aria-current", "step");
-      else b.removeAttribute("aria-current");
-    });
-    const retained = trace.slice(0, overview ? trace.length : index + 1).filter((e) => e.retain).map((e) => flow.nodes.find((n) => n.id === e.node).label);
-    get("flow-copies").textContent = retained.length ? retained.join(" · ") : data.ui.none;
-    get("flow-request").hidden = flow.id !== "permissions";
-    get("flow-request").textContent = data.ui.request_labels[settings.request] || "";
-
   }
 
   data.flows.forEach((item, i) => {
@@ -248,26 +221,13 @@ async function main() {
     get("flow-tabs").append(tab);
   });
 
-  get("trace-play").addEventListener("click", play);
-  get("trace-back").addEventListener("click", () => { pause(); overview = false; go(index - 1); });
-  get("trace-next").addEventListener("click", () => { pause(); overview = false; go(index + 1, true); });
-  get("trace-restart").addEventListener("click", () => { pause(); overview = false; go(0); });
-  get("trace-live").addEventListener("click", () => {
-    pause(); overview = true; index = flowOutcome(flow.id, trace).event;
-    scene.show(trace, settings, { animate: false }); evidence(); playLabel();
-  });
-  get("flow-playhead").addEventListener("input", (event) => {
-    pause(); overview = false; scene.seek(Number(event.target.value) / 100);
-  });
-  get("flow-speed").addEventListener("change", (event) => scene.setSpeed(Number(event.target.value)));
   get("flow-reset").addEventListener("click", () => selectFlow(flow.id));
-  get("flow-player").addEventListener("keydown", (event) => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.target.closest("input, select, textarea")) return;
-    if (event.key === " " && !event.target.closest("button, a")) { event.preventDefault(); play(); }
-    const delta = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-    if (delta) { event.preventDefault(); pause(); overview = false; go(index + delta, delta > 0); }
+  // From the panel below the stage: go back up and play the current setup from the start.
+  get("flow-watch").addEventListener("click", () => {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    section.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    rebuild();
   });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
   window.addEventListener("hashchange", () => selectFlow(location.hash.slice(1), false));
   selectFlow(location.hash.slice(1), false);
 }
