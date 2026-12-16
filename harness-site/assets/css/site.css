@@ -1707,3 +1707,41 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .pl-group.is-harness { stroke: var(--accent); stroke-dasharray: 2 6; }
 .pl-trail { fill: none; stroke: var(--text); stroke-width: 1.2; }
 .pl-dot { fill: var(--text); }
+
+/* Subagents ----------------------------------------------------------------- */
+.sa-frame { fill: var(--surface); stroke: var(--stage-line); stroke-width: 1.4; }
+.sa-window.is-main .sa-frame { stroke: var(--text); stroke-width: 1.8; }
+.sa-window.is-waiting .sa-frame, .sa-window.is-discarded .sa-frame { stroke-dasharray: 6 5; }
+.sa-window.is-discarded .sa-block { fill: var(--role-summary); }
+.sa-window.is-discarded .stage-item-label { opacity: 0 !important; }
+.stage-svg .sa-title { font-family: var(--font-display); letter-spacing: -0.01em; }
+.stage-svg .sa-foot { fill: var(--muted); font-variant-numeric: tabular-nums; }
+.stage-svg .sa-note { fill: var(--muted); font-family: var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.sa-block { stroke: var(--surface); stroke-width: 1; }
+.sa-report { fill: var(--accent); }
+.sa-wire { fill: none; stroke: var(--stage-line); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.sa-wire.is-live { stroke: var(--text); }
+.sa-dot { fill: var(--role-model); stroke: var(--surface); stroke-width: 1.5; opacity: 0; }
+.sa-dot.is-report { fill: var(--accent); }
+.sa-ghost { pointer-events: none; }
+.sa-ghost-fill { fill: var(--role-result); opacity: 0.1; }
+.sa-ghost-line { stroke: var(--role-result); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.stage-svg .sa-ghost-label { fill: var(--text); font-weight: 600; }
+.sa-svg.is-followup .sa-window.is-main .sa-report { stroke: var(--text); stroke-width: 2; }
+
+.when-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 48px; align-items: start; }
+.when-grid .rules li { margin: 10px 0; line-height: 1.5; }
+#caveats-list li { margin: 10px 0; line-height: 1.5; max-width: 78ch; }
+.brief-card { margin: 0; border-left: 4px solid var(--warning); }
+.brief-card.is-strong { border-left-color: var(--success); }
+.brief-card figcaption { font: 650 0.78rem var(--font-text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.brief-card blockquote { margin: 10px 0; font-family: var(--font-display); font-size: 1.1rem; line-height: 1.45; }
+.cost-table td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cost-table td.is-lower { font-weight: 700; color: var(--accent); }
+.cost-finding { max-width: 78ch; font-size: 1.05rem; line-height: 1.55; margin: 18px 0 8px; }
+.practice-item .choices { margin: 8px 0; }
+@media (max-width: 760px) {
+  .when-grid { grid-template-columns: minmax(0, 1fr); }
+  #practice-list { grid-template-columns: minmax(0, 1fr); }
+  .cost-table td { white-space: normal; }
+}

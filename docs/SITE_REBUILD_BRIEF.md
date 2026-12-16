@@ -14,7 +14,7 @@ Contents:
 6. Shared code and its interfaces
 7. The stage: the self-playing animation pattern
 8. Other interaction patterns
-9. The twelve lessons
+9. The thirteen lessons
 10. Content files
 11. Where the numbers come from
 12. Checks and tests
@@ -27,7 +27,7 @@ Contents:
 
 ## 1. What the site is
 
-A static website with twelve pages that teach how an AI coding harness works. It accompanies a written course of seven modules. The written course is the source of truth for content; the site makes the mechanisms visible.
+A static website with thirteen pages that teach how an AI coding harness works. It accompanies a written course of seven modules. The written course is the source of truth for content; the site makes the mechanisms visible.
 
 The teaching idea is an explorable explanation: the picture carries the explanation and the reader can step through it and change it. It is not a game. It has no points, levels, timers, accounts or leaderboards.
 
@@ -81,6 +81,7 @@ harness-site/
       context-stage.js       the context window animation
       tokens-stage.js        the token growth animation
       extensions-stage.js    the extension chooser animation
+      subagents-stage.js     the subagents animation
       storage-stage.js       the "what the harness keeps" animation
       anatomy-stage.js       the harness anatomy animation
       cache-stage.js         the caching animation on the token growth page
@@ -119,9 +120,9 @@ Every section page has the same parts, in this order:
 1. A tiny inline script in `<head>` that reads the saved theme from `localStorage` inside `try/catch` and sets `data-theme` on `<html>` before first paint. Without it the page flashes the wrong theme.
 2. One stylesheet link: `../assets/css/site.css`.
 3. A skip link to `#main`.
-4. A sticky header: site name with a small inline SVG mark, a `<nav aria-label="Sections">` listing all twelve pages, and a theme toggle button.
+4. A sticky header: site name with a small inline SVG mark, a `<nav aria-label="Sections">` listing all thirteen pages, and a theme toggle button.
 5. `<main id="main" class="page">`:
-   - a badge "Section N of 12", an `<h1>`, and a one-sentence concept line filled from content (`data-content="concept"`);
+   - a badge "Section N of 13", an `<h1>`, and a one-sentence concept line filled from content (`data-content="concept"`);
    - the lesson's main visual (a stage, or a pinned scene with scrolling steps);
    - optionally a "Predict" panel with an unscored question;
    - optionally a sandbox;
@@ -366,7 +367,7 @@ Picture: the window is a container exactly as tall as the limit. Fixed overhead 
 
 ---
 
-## 9. The twelve lessons
+## 9. The thirteen lessons
 
 For each: the idea to teach, the moment the reader should remember, and how the page works.
 
@@ -420,7 +421,17 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 - **Rule:** in every step the request bar's blocks sum to the meter's numbers, and the validator checks it.
 - **Pairs with:** Module 5, Labs A to D.
 
-### 7. What the harness keeps (`storage`)
+### 7. Subagents (`subagents`)
+
+- **Idea:** a subagent is a second loop with its own context window; it sees a brief and returns a summary, and nothing else crosses.
+- **Page:**
+  - A scenario block (why did customers complain last quarter: 40 emails and a month of delivery records), then a stage (section 5) of eight events. Three context windows drawn to one scale: the main conversation in the middle, a subagent on each side. Briefs travel out as squares, each subagent's window fills with what it reads, summaries travel back, the subagents' windows grey out as discarded. A counter at the top adds up all input sent to the model. At the answer a dashed line in the main window shows where it would have reached with no subagents. The last event is a follow-up question the summaries cannot answer.
+  - "What delegating cost": a three-row table worked out in the page from the stage's numbers (`costs()` in `subagents-stage.js`): largest main window and input processed for the session, kept in one conversation against delegated, and the same for a small job where delegating costs more. A note says real delegated sessions often process more in total.
+  - "When to delegate, and when not to" (two lists), "Writing the brief" (a weak and a stronger brief, and a checklist), "Caveats" (nine), and a six-item practice: delegate or keep.
+- **Rule:** the sizes are illustrative and labelled so; every number in the text is computed, never typed. Do not state product-specific limits (nesting, concurrency) as general facts.
+- **Pairs with:** Module 5 (Lab C), Module 3 (keeping verbose work out of the context), Module 4 (a reviewer that has not seen the conversation).
+
+### 8. What the harness keeps (`storage`)
 
 - **Idea:** the model remembers nothing; everything that lasts is something the harness, or a system behind it, wrote down.
 - **Page, three parts:**
@@ -430,7 +441,7 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 - **Rule:** the session is illustrative and labelled so. Do not state product-specific storage paths or retention periods the written course does not state.
 - **Pairs with:** Module 6, section 4.
 
-### 8. Flow simulations (`flows`)
+### 9. Flow simulations (`flows`)
 
 - **Idea:** three control flows that the other pages do not show.
   - Permissions: hook, then deny, then ask, then allow; a matching ask skips allow. An approved shell request can still fail at a network sandbox. A blocked request never reaches execution.
@@ -440,7 +451,7 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 - **Code split:** `flow-model.js` is pure (`permissionTrace`, `verificationTrace`, `networkTrace`, `buildTrace`, `flowOutcome`); `flow-stage.js` is the renderer; `flows.js` is the controller.
 - **Pairs with:** Modules 2, 4 and 6.
 
-### 9. Prompts across models (`prompt-lab`)
+### 10. Prompts across models (`prompt-lab`)
 
 - **Opens with:** a scenario block and a seven-step stage that plays by itself (`prompt-lab-stage.js`). A prompt card names the prompt and ticks what it contains; the prompt travels to an older and a newer model; a bar per model rises to the mean check score and stays. Four steps paste everything into one message, three run in a harness. All numbers are read from the results file; captions report scores and do not assert a conclusion.
 
@@ -448,7 +459,7 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 - **Page:** charts drawn from one study results file: how much the prompt matters on each model, technique against information, what a harness finds unaided and what that costs, where harness tokens go, cost per correct result, an AI judge against deterministic checks, and predictions with their outcomes. A task filter redraws every chart.
 - **Honesty:** while the data is a synthetic sample from mock models, a banner says so. Every chart carries the study date, the number of tasks, and "not a benchmark". Costs across model families are shown in characters, because a token is a different size in each family.
 
-### 10. Finding the right data (`discovery`)
+### 11. Finding the right data (`discovery`)
 
 - **Idea:** an agent cannot read 200 datasets. What its tools return decides whether it finds the right one and what the search costs.
 - **Moment:** one question, three tool designs, drawn as three session budgets against the same limit. The first search returns every dataset; the result is cut at the size limit and re-sent on every later request until the budget is gone, with no answer. The second returns at most five matches, finishes cheaply and confidently, and is wrong, because the dataset it chose repeats rows. The third searches a catalogue with notes written by someone who knows the data, and is right.
@@ -456,7 +467,7 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 - **Drawn as:** a session budget, each request's input stacked onto the total so far, with the limit as a line. It is not a context window.
 - **Data:** 24 recorded sessions (eight designs on three practice questions) from the course's own engine on a synthetic catalogue. The agent is a scripted stand-in and a banner says so.
 
-### 11. Checking the answer (`verify`)
+### 12. Checking the answer (`verify`)
 
 - **Idea:** a report with a wrong number reads exactly like one with a right number. Reading cannot tell them apart; a check that queries the data can.
 - **Moment:** one report, three verifiers. A model reads it and approves. Re-running its query returns the same number, so that passes too. Re-running with the joined table reduced to one row per key makes the number drop, drawn as two bars on one scale.
@@ -464,7 +475,7 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 - **Drawn as:** not a token scene. The report is shown as handed in, with one line per verifier beneath it.
 - **Logic:** checks are independent, so a verifier's verdicts are the union of its checks' and its cost is their sum. `verify-model.js` computes this in the browser from recorded outcomes.
 
-### 12. Final review (`review`)
+### 13. Final review (`review`)
 
 A mixed knowledge check drawing at least one question from every section.
 
@@ -607,7 +618,7 @@ Stop for review after each step.
 4. Harness anatomy.
 5. Context window (reusing the stage modules) and token growth.
 6. Choosing an extension.
-7. Inside an extension: data first, then the page. Then "What the harness keeps".
+7. Inside an extension: data first, then the page. Then "Subagents" and "What the harness keeps".
 8. Flow simulations: the pure model and its test first, then the scene.
 9. The three data-driven pages: results file and import script first, then the page.
 10. Final review, progress marking, the reader page.

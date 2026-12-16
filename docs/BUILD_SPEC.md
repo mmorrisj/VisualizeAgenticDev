@@ -41,7 +41,8 @@ Development tooling (linters, a test runner) is allowed only if it's optional, a
 4. Token growth explorer
 5. Extension chooser
 6. Inside an extension (section 6.7)
-6a. What the harness keeps (section 6.11; seventh page in the navigation)
+6a. Subagents (section 6.12; seventh page in the navigation)
+6b. What the harness keeps (section 6.11; eighth page in the navigation)
 7. Flow simulations: permissions, verification, network/data
 8. Knowledge checks (one per section, plus a final review)
 9. Finding the right data (section 6.9)
@@ -81,6 +82,7 @@ harness-site/
 │       ├── context-stage.js   # the context window's replay, drawn as a stage
 │       ├── tokens-stage.js    # token growth's two sessions, drawn as a stage
 │       ├── extensions-stage.js # the chooser's one-session walkthrough, drawn as a stage
+│       ├── subagents-stage.js # subagents: a main window, two subagent windows, briefs out and summaries back
 │       ├── storage-stage.js   # what the harness keeps: one file's content followed through its stores
 │       ├── discovery-stage.js # finding the right data: three tool designs as three budgets
 │       ├── verify-stage.js    # checking the answer: one report, three verifiers
@@ -521,6 +523,18 @@ If Playwright and a browser are available offline in your environment, browser t
 
 **Acceptance:** every move has the context at exactly one end (the validator checks it); the counter equals the number of red-outlined places other than the source file; clearing, compacting and closing change the context only.
 
+### 6.12 Subagents
+
+**Concept:** a subagent is a second loop with its own context window. The main conversation hands it a brief and gets back a summary, and nothing else. Pairs with Module 5 (Lab C).
+
+**Signature moment:** a stage (section 5) of eight events with three context windows drawn to one scale: the main conversation in the middle, one subagent on each side. Briefs travel out, each subagent's window fills with what it reads, summaries travel back, and the subagents' windows grey out as discarded. A counter adds up all input sent to the model. At the answer a dashed line shows where a single window would have reached. The last event is a follow-up the summaries cannot answer.
+
+**Below the stage:** a cost table (largest main window and input processed, kept in one conversation against delegated, plus a small job where delegating costs more); when to delegate and when not to; a weak and a stronger brief with a checklist; nine caveats; a six-item practice (delegate or keep).
+
+**Content (`subagents.json`):** `scenario`, `stage` (`limit`, `main`, exactly two `jobs` each with `fixed`, `brief`, `reads {label, tokens, results}`, `summary`; `small_job`; `labels`; `legend`), `events` (each a `kind` of ask, brief, start, read with a `job`, return, answer, followup, and a `caption`), `cost`, `when`, `brief`, `caveats`, `practice`, `takeaways`.
+
+**Acceptance:** every number in a caption, the table and the finding is computed by `costs()` in `subagents-stage.js` from the stage's sizes (the placeholders are `peak_with`, `peak_without`, `total_with`, `total_without`, `small_with`, `small_without`; the validator rejects any other). The cost model counts one request per result plus one, each sending the whole window, with no caching. The page says the sizes are illustrative and that real delegated sessions often process more in total.
+
 ---
 
 ## 9. Build phases
@@ -618,6 +632,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.19**
+- New page, "Subagents" (section 6.12), seventh of thirteen, between "Inside an extension" and "What the harness keeps". A scenario block and a self-playing stage (`subagents-stage.js`, eight events): three context windows to one scale, briefs out, reading in the subagents' own windows, summaries back, windows discarded, a running total of input, and a line showing where one window would have reached. Below it: a cost table computed from the stage's numbers (including a small job where delegating costs more), when to delegate and when not to, writing the brief, caveats, a six-item practice, take-aways and four quiz questions (one added to the final review). Content is `subagents.json`, validated by `check_subagents` in `check.py`. Every page's badge now reads "of 13".
+
 **v2.18**
 - Consistency pass. The agent loop counts in its six tour steps when stepped by hand too. The context window and Token growth gain a scenario block (`scenario` in `context.json` and `tokens.json`, required by `check.py`; filled by `fillScenario` in `common.js`). The lower source notes on anatomy, the loop and storage no longer repeat the badge line. No stage caption is longer than about 40 words; the last caching caption stands alone. Flow simulations' take-aways are shortened.
 

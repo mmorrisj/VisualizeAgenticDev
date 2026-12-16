@@ -1,0 +1,367 @@
+{
+ "id": "subagents",
+ "concept": "A subagent is a second loop with its own context window. The main conversation hands it a brief and gets back a summary, and nothing else.",
+ "module_link": "../course/modules/05-extensibility/README.md",
+ "source_note": "The token sizes are round numbers chosen for this page, and the totals are worked out from them with no prompt caching. Real sessions vary. Module 5 builds a read-only reviewer subagent in Lab C.",
+ "scenario": {
+  "heading": "The scenario",
+  "text": "You ask an assistant why customers complained last quarter. Answering means reading 40 complaint emails and a month of delivery records: far more text than the answer needs. The model hands each reading job to a subagent and keeps only what they report back.",
+  "facts": [
+   {
+    "label": "Your request",
+    "value": "\"Which complaints were about delivery, and what should we fix first?\""
+   },
+   {
+    "label": "The reading",
+    "value": "40 complaint emails and a month of delivery records"
+   },
+   {
+    "label": "The subagents",
+    "value": "Two, each with its own window and read-only tools"
+   },
+   {
+    "label": "What to watch",
+    "value": "How little reaches the main conversation, and the running total of input"
+   }
+  ]
+ },
+ "stage": {
+  "limit": 20000,
+  "main": {
+   "label": "Main conversation",
+   "fixed": [
+    {
+     "role": "system",
+     "label": "System prompt",
+     "tokens": 600
+    },
+    {
+     "role": "tools",
+     "label": "Tool definitions",
+     "tokens": 900
+    }
+   ],
+   "request": {
+    "label": "Your request",
+    "tokens": 60
+   },
+   "followup": {
+    "label": "Your follow-up",
+    "tokens": 80
+   }
+  },
+  "jobs": [
+   {
+    "id": "reader",
+    "label": "Subagent: complaint reader",
+    "fixed": [
+     {
+      "role": "system",
+      "label": "Its own system prompt",
+      "tokens": 300
+     },
+     {
+      "role": "tools",
+      "label": "Read-only tools",
+      "tokens": 400
+     }
+    ],
+    "brief": 150,
+    "reads": {
+     "label": "40 complaint emails",
+     "tokens": 12000,
+     "results": 8
+    },
+    "summary": 350
+   },
+   {
+    "id": "records",
+    "label": "Subagent: delivery records",
+    "fixed": [
+     {
+      "role": "system",
+      "label": "Its own system prompt",
+      "tokens": 300
+     },
+     {
+      "role": "tools",
+      "label": "Read-only tools",
+      "tokens": 400
+     }
+    ],
+    "brief": 150,
+    "reads": {
+     "label": "Delivery records",
+     "tokens": 6000,
+     "results": 5
+    },
+    "summary": 300
+   }
+  ],
+  "small_job": {
+   "label": "A small job: read one short file",
+   "brief": 150,
+   "fixed": 700,
+   "tokens": 400,
+   "results": 1,
+   "summary": 120
+  },
+  "labels": {
+   "total": "Input processed so far",
+   "tokens": "tokens",
+   "window": "{tokens} in this window",
+   "waiting": "Not started",
+   "discarded": "Discarded",
+   "brief": "Brief",
+   "summary": "Summary",
+   "without": "One window would hold {tokens}",
+   "limit": "limit {tokens}"
+  },
+  "legend": [
+   {
+    "role": "system",
+    "label": "System prompt"
+   },
+   {
+    "role": "tools",
+    "label": "Tool definitions"
+   },
+   {
+    "role": "model",
+    "label": "Your words and the briefs"
+   },
+   {
+    "role": "result",
+    "label": "What was read"
+   },
+   {
+    "role": "report",
+    "label": "A subagent's summary"
+   }
+  ]
+ },
+ "events": [
+  {
+   "kind": "ask",
+   "caption": "You ask a big question. Answering it means reading 40 complaint emails and a month of delivery records. So far the main conversation holds only the system prompt, the tool definitions and your request."
+  },
+  {
+   "kind": "brief",
+   "caption": "The model decides to delegate and writes two briefs, one per subagent. A brief is everything a subagent will know. It does not see your conversation, so the brief must state the goal and what to send back."
+  },
+  {
+   "kind": "start",
+   "caption": "The harness starts two subagents. Each is a separate loop with its own window: its own system prompt, a short list of read-only tools, and the brief. Nothing else."
+  },
+  {
+   "kind": "read",
+   "job": "reader",
+   "caption": "The first subagent reads all 40 emails, one request after another. Its window fills with their text. The main conversation does not grow at all."
+  },
+  {
+   "kind": "read",
+   "job": "records",
+   "caption": "At the same time the second subagent searches the delivery records. The two work in parallel, each in its own window. Every request they send is paid for like any other."
+  },
+  {
+   "kind": "return",
+   "caption": "Each subagent finishes with a short summary. Only that summary enters the main conversation. The subagents' windows, with everything they read, are discarded."
+  },
+  {
+   "kind": "answer",
+   "caption": "The model answers from the two summaries. The main window holds {peak_with} tokens. Had it done all the reading itself, it would hold {peak_without}, close to its limit."
+  },
+  {
+   "kind": "followup",
+   "caption": "You ask which customer mentioned a damaged parcel. The main conversation holds only the summaries, and the windows that held the emails are gone. The assistant must read them again, or say it does not know."
+  }
+ ],
+ "cost": {
+  "title": "What delegating cost",
+  "intro": "The same work, counted two ways: kept in one conversation, or delegated as in the animation. Input processed is every token sent to the model, across every request.",
+  "columns": [
+   "",
+   "Kept in one conversation",
+   "Delegated"
+  ],
+  "rows": {
+   "peak": "The session above: largest main window",
+   "total": "The session above: input processed",
+   "small": "A small job (one short file): input processed"
+  },
+  "finding": "Delegating the two reading jobs kept the main window at {peak_with} tokens instead of {peak_without}, and processed {total_with} tokens instead of {total_without}: the long reading was not sent again with every later request. For the small job it processed {small_with} instead of {small_without}, because the subagent's own overhead outweighed the saving.",
+  "note": "This arithmetic assumes each subagent goes straight to what it needs. In practice subagents explore on their own and can repeat each other's work, so a delegated session often processes more in total. What delegation reliably buys is a small main window."
+ },
+ "when": {
+  "title": "When to delegate, and when not to",
+  "use_title": "A good fit",
+  "use": [
+   {
+    "title": "Reading you will not need again.",
+    "text": "Searching a codebase, reading many documents, combing logs: the detail stays in the subagent's window and only the findings come back."
+   },
+   {
+    "title": "Independent pieces.",
+    "text": "Jobs that do not depend on each other can run at the same time."
+   },
+   {
+    "title": "A second opinion.",
+    "text": "A reviewer that has not seen the conversation that produced the work is not grading its own reasoning."
+   },
+   {
+    "title": "A narrower set of permissions.",
+    "text": "A reviewer needs to read, not edit. Give the subagent only the tools its job needs."
+   },
+   {
+    "title": "A specialised role.",
+    "text": "Its own instructions for one kind of job, and in some products a smaller, cheaper model."
+   }
+  ],
+  "avoid_title": "A poor fit",
+  "avoid": [
+   {
+    "title": "Small, quick jobs.",
+    "text": "The subagent's own system prompt, tools, brief and summary cost more than they save."
+   },
+   {
+    "title": "Work that leans on the conversation.",
+    "text": "If the job needs what you and the assistant have already worked out, a brief will lose it."
+   },
+   {
+    "title": "Tightly linked steps.",
+    "text": "When each step depends on the detail of the one before, splitting them means passing that detail through summaries."
+   },
+   {
+    "title": "Several writers, one set of files.",
+    "text": "Subagents editing the same files at once make conflicting changes. Parallel work suits reading far better than writing."
+   },
+   {
+    "title": "When you need the evidence.",
+    "text": "If you will want the exact line or quotation, a summary is the wrong thing to get back."
+   },
+   {
+    "title": "A rule that must always hold.",
+    "text": "A subagent may or may not be called, and may or may not catch it. A hook runs every time."
+   }
+  ]
+ },
+ "brief": {
+  "title": "Writing the brief",
+  "intro": "The brief is the subagent's whole view of the job. The model usually writes it, but you shape it: say in your own request what a delegated job should cover and what should come back.",
+  "weak_label": "A weak brief",
+  "weak": "Look at the complaints and tell me what's wrong.",
+  "weak_note": "No scope, no definition of done, no shape for the answer. The subagent will guess, and the summary will be hard to check.",
+  "strong_label": "A stronger brief",
+  "strong": "Read the 40 complaint emails in complaints/q3. Count how many are about delivery and group those by cause: late, damaged, wrong address. Do not change any file. Send back the count for each cause, two example file names for each, and a list of any emails you could not classify.",
+  "strong_note": "It names the material, the question, the limit, and what to return, including where the evidence is and what was left uncertain.",
+  "checklist_title": "A brief should say",
+  "checklist": [
+   "The goal, and why it matters to the larger task.",
+   "What done looks like.",
+   "What is already known or ruled out, so it is not repeated.",
+   "The limits: what it may read, and whether it may change anything.",
+   "What to send back and in what shape, with file names or line numbers for each claim.",
+   "To say what it could not find or was unsure of."
+  ]
+ },
+ "caveats": {
+  "title": "Caveats",
+  "intro": "Details differ between products. These hold for subagents in general.",
+  "items": [
+   {
+    "title": "A summary is a claim, not evidence.",
+    "text": "The main model did not read the emails; it read a report about them. Treat it as you would any report: ask for sources and check the ones that matter."
+   },
+   {
+    "title": "What is not in the summary is gone.",
+    "text": "When the subagent ends, its window is discarded. A follow-up question about detail means doing the reading again."
+   },
+   {
+    "title": "It starts cold.",
+    "text": "It does not know your conversation, your preferences, or what you already ruled out, unless the brief or its own instructions say so."
+   },
+   {
+    "title": "You see less of the work.",
+    "text": "A mistake made halfway through a subagent's session can be hidden behind a confident summary."
+   },
+   {
+    "title": "Parallel is not free.",
+    "text": "Every subagent request is counted and rate-limited like any other. Several at once can use a quota quickly."
+   },
+   {
+    "title": "Its permissions are a setting.",
+    "text": "A subagent has whatever tools it is given. Give the fewest that do the job; read-only is the safe default for research and review."
+   },
+   {
+    "title": "Its requests are kept like any others.",
+    "text": "Whatever a subagent reads is sent to the model endpoint and may be logged, as on the page about what the harness keeps."
+   },
+   {
+    "title": "Even unused, it costs a little.",
+    "text": "Each subagent's description is sent on every request so the model knows it exists: about 40 tokens in the course's example plugin."
+   },
+   {
+    "title": "Products set their own limits.",
+    "text": "Some harnesses do not let a subagent start subagents of its own, or cap how many run at once. Check yours."
+   }
+  ]
+ },
+ "practice": {
+  "title": "Practice: delegate or keep?",
+  "intro": "For each job, choose whether you would hand it to a subagent or keep it in the main conversation.",
+  "choices": {
+   "delegate": "Delegate",
+   "keep": "Keep in the conversation"
+  },
+  "right": "Matches the recommendation. ",
+  "wrong": "Not quite. ",
+  "score": "{matched} of {answered} answered match the recommendation. {left} to go.",
+  "items": [
+   {
+    "id": "p1",
+    "text": "Find every place in a large codebase that calls a function you plan to rename.",
+    "answer": "delegate",
+    "explanation": "Lots of reading, and you only need the list of places back."
+   },
+   {
+    "id": "p2",
+    "text": "Fix a typo in the file you have been editing together for the last ten minutes.",
+    "answer": "keep",
+    "explanation": "A small job that the conversation already has everything for. A subagent would cost more and know less."
+   },
+   {
+    "id": "p3",
+    "text": "Review a finished change for mistakes before you accept it.",
+    "answer": "delegate",
+    "explanation": "A reviewer that has not seen how the change was made brings fresh eyes, and can be read-only."
+   },
+   {
+    "id": "p4",
+    "text": "Apply a design you spent an hour refining with the assistant, full of small decisions.",
+    "answer": "keep",
+    "explanation": "The work leans on the conversation. A brief would lose the small decisions."
+   },
+   {
+    "id": "p5",
+    "text": "Summarise three long, unrelated reports so you can decide which to read.",
+    "answer": "delegate",
+    "explanation": "Independent pieces that can run at the same time, and only the summaries are needed."
+   },
+   {
+    "id": "p6",
+    "text": "Make sure no file containing a password is ever committed.",
+    "answer": "keep",
+    "explanation": "Neither, really: a rule that must always hold belongs in a hook, which runs every time."
+   }
+  ]
+ },
+ "takeaways": {
+  "title": "What to take away",
+  "points": [
+   "A subagent is a separate loop with its own context window. It sees its brief, not your conversation.",
+   "Only its summary comes back. That keeps the main window small, and it means the detail is gone.",
+   "Delegate large, independent reading jobs. Keep small jobs, and work that leans on the conversation, where they are.",
+   "Treat a subagent's summary as a claim to check, and give it only the tools its job needs."
+  ]
+ }
+}

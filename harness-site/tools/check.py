@@ -76,6 +76,9 @@ CONTENT_SCHEMAS = {
     "extensions.json": {**SECTION_KEYS, "mechanisms": list, "attributes": list, "flow": dict, "scenarios": list,
                         "rules_of_thumb": list, "takeaways": dict, "source_note": str},
     "quizzes.json": {"review": dict, "questions": list},
+    "subagents.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "scenario": dict,
+                       "stage": dict, "events": list, "cost": dict, "when": dict, "brief": dict,
+                       "caveats": dict, "practice": dict, "takeaways": dict},
     "storage.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "scenario": dict,
                      "zones": list, "stores": list, "context": dict, "counter": str, "events": list,
                      "table": dict, "spill": dict, "takeaways": dict},
@@ -221,6 +224,89 @@ def check_takeaways(report: Report, path: pathlib.Path, data: dict, where: str =
         report.error(path, f"{prefix}findings must map each name to a sentence")
 
 
+SUBAGENT_VARS = {"peak_with", "peak_without", "total_with", "total_without", "small_with", "small_without"}
+
+
+def check_subagents(report: Report, path: pathlib.Path, data: dict) -> None:
+    """Subagents: the stage draws exactly two jobs, every event is a kind it knows, and
+    every number in the text is one the page works out."""
+    check_keys(report, path, data.get("scenario"), {"heading": str, "text": str, "facts": list}, "scenario")
+    stage = data.get("stage") if isinstance(data.get("stage"), dict) else {}
+    check_keys(report, path, stage, {"limit": int, "main": dict, "jobs": list, "small_job": dict,
+                                     "labels": dict, "legend": list}, "stage")
+    check_keys(report, path, stage.get("main"), {"label": str, "fixed": list, "request": dict, "followup": dict}, "stage.main")
+    check_keys(report, path, stage.get("small_job"), {"label": str, "brief": int, "fixed": int, "tokens": int,
+                                                      "results": int, "summary": int}, "stage.small_job")
+    check_keys(report, path, stage.get("labels"), {key: str for key in (
+        "total", "tokens", "window", "waiting", "discarded", "brief", "summary", "without", "limit")}, "stage.labels")
+    jobs = [job for job in stage.get("jobs", []) if isinstance(job, dict)]
+    if len(jobs) != 2:
+        report.error(path, "stage.jobs: the stage draws exactly two subagents, one on each side")
+    held = 0
+    for i, job in enumerate(jobs):
+        check_keys(report, path, job, {"id": str, "label": str, "fixed": list, "brief": int, "reads": dict, "summary": int}, f"stage.jobs[{i}]")
+        reads = job.get("reads") if isinstance(job.get("reads"), dict) else {}
+        check_keys(report, path, reads, {"label": str, "tokens": int, "results": int}, f"stage.jobs[{i}].reads")
+        if not (isinstance(reads.get("results"), int) and reads["results"] >= 1 and isinstance(reads.get("tokens"), int) and reads["tokens"] > 0):
+            report.error(path, f"stage.jobs[{i}].reads needs a positive size and at least one result")
+            continue
+        own = sum(b.get("tokens", 0) for b in job.get("fixed", []) if isinstance(b, dict)) + job.get("brief", 0) + reads["tokens"]
+        held += reads["tokens"]
+        if isinstance(stage.get("limit"), int) and own > stage["limit"]:
+            report.error(path, f"stage.jobs[{i}] fills its window past the limit, so it would not fit the drawing")
+    main = stage.get("main") if isinstance(stage.get("main"), dict) else {}
+    base = sum(b.get("tokens", 0) for b in main.get("fixed", []) if isinstance(b, dict)) + (main.get("request") or {}).get("tokens", 0)
+    if isinstance(stage.get("limit"), int) and base + held > stage["limit"]:
+        report.error(path, "stage: one window holding all the reading passes the limit; the comparison line would leave the drawing")
+    job_ids = {job.get("id") for job in jobs}
+    events = data.get("events", [])
+    kinds = [event.get("kind") for event in events if isinstance(event, dict)]
+    for needed in ("ask", "brief", "start", "return", "answer"):
+        if kinds.count(needed) != 1:
+            report.error(path, f"events: exactly one '{needed}' event is needed")
+    for i, event in enumerate(events):
+        check_keys(report, path, event, {"kind": str, "caption": str}, f"events[{i}]")
+        if not isinstance(event, dict):
+            continue
+        if event.get("kind") not in {"ask", "brief", "start", "read", "return", "answer", "followup"}:
+            report.error(path, f"events[{i}].kind '{event.get('kind')}' is not one the stage draws")
+        if event.get("kind") == "read" and event.get("job") not in job_ids:
+            report.error(path, f"events[{i}] reads for unknown job '{event.get('job')}'")
+        for name in re.findall(r"\{(\w+)\}", event.get("caption", "")):
+            if name not in SUBAGENT_VARS:
+                report.error(path, f"events[{i}].caption uses unknown placeholder {{{name}}}")
+    cost = data.get("cost")
+    check_keys(report, path, cost, {"title": str, "intro": str, "columns": list, "rows": dict, "finding": str, "note": str}, "cost")
+    if isinstance(cost, dict):
+        if len(cost.get("columns", [])) != 3:
+            report.error(path, "cost.columns must name the three columns the page fills")
+        check_keys(report, path, cost.get("rows"), {"peak": str, "total": str, "small": str}, "cost.rows")
+        for name in re.findall(r"\{(\w+)\}", str(cost.get("finding", ""))):
+            if name not in SUBAGENT_VARS:
+                report.error(path, f"cost.finding uses unknown placeholder {{{name}}}")
+    when = data.get("when")
+    check_keys(report, path, when, {"title": str, "use_title": str, "use": list, "avoid_title": str, "avoid": list}, "when")
+    caveats = data.get("caveats")
+    check_keys(report, path, caveats, {"title": str, "intro": str, "items": list}, "caveats")
+    groups = [("when.use", (when or {}).get("use", [])), ("when.avoid", (when or {}).get("avoid", [])),
+              ("caveats.items", (caveats or {}).get("items", []))]
+    for where, items in groups:
+        for i, item in enumerate(items):
+            check_keys(report, path, item, {"title": str, "text": str}, f"{where}[{i}]")
+    check_keys(report, path, data.get("brief"), {key: str for key in (
+        "title", "intro", "weak_label", "weak", "weak_note", "strong_label", "strong", "strong_note", "checklist_title")}
+        | {"checklist": list}, "brief")
+    practice = data.get("practice")
+    check_keys(report, path, practice, {"title": str, "intro": str, "choices": dict, "right": str, "wrong": str,
+                                        "score": str, "items": list}, "practice")
+    if isinstance(practice, dict):
+        choices = set((practice.get("choices") or {}).keys())
+        for i, item in enumerate(practice.get("items", [])):
+            check_keys(report, path, item, {"id": str, "text": str, "answer": str, "explanation": str}, f"practice.items[{i}]")
+            if isinstance(item, dict) and item.get("answer") not in choices:
+                report.error(path, f"practice.items[{i}].answer is not one of the choices")
+
+
 def check_storage(report: Report, path: pathlib.Path, data: dict) -> None:
     """What the harness keeps: stores sit in known zones, and every event moves between known places."""
     zones = {z.get("id") for z in data.get("zones", []) if isinstance(z, dict)}
@@ -338,6 +424,8 @@ def check_content(report: Report) -> None:
             check_keys(report, path, step, STEP_KEYS, f"steps[{i}]")
         if path.name == "extensions.json" and isinstance(data, dict):
             check_extensions(report, path, data)
+        if path.name == "subagents.json" and isinstance(data, dict):
+            check_subagents(report, path, data)
         if path.name == "storage.json" and isinstance(data, dict):
             check_storage(report, path, data)
         if path.name == "tokens.json" and isinstance(data, dict):
