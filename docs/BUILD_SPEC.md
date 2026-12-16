@@ -99,7 +99,7 @@ harness-site/
 │       ├── inside-extensions.js
 │       ├── flows.js
 │       ├── flow-model.js
-│       ├── flow-scene.js
+│       ├── flow-stage.js      # flow simulations: one trace as a self-playing diagram
 │       └── quiz.js            # shared quiz component
 ├── content/
 │   ├── site.json              # landing copy, section order, card summaries
@@ -337,7 +337,7 @@ One section with three lenses closes the visual coverage gaps in Modules 2, 4,
 and 6. The shared model box and harness component styling remain consistent.
 All scenarios are scripted teaching models, with no command execution or remote
 connections. Content, control labels, defaults, and explanations live in
-`content/flows.json`; `flow-model.js` derives traces and `flows.js` renders them.
+`content/flows.json`; `flow-model.js` derives traces, `flow-stage.js` draws one, and `flows.js` is the controller.
 
 - **Permissions:** the signature moment is an approved shell request that still
   fails at the network sandbox. Follow hooks, deny, ask, allow, human decision,
@@ -354,26 +354,23 @@ connections. Content, control labels, defaults, and explanations live in
   internal telemetry. Show copies only after their branch is reached, distinguish
   transport from retention, and never imply that body logging is the only data risk.
 
-Each lens opens with a complete live route, two experiment situations, and a
-question to investigate. Gates and destinations are operable controls, bound to
-the same settings as the sidebar. Changes immediately rebuild the route and
-compare before/after outcomes. If a setting is irrelevant to the current route,
-state that the outcome stayed the same. Preserve keyboard focus across redraws.
-All explanatory copy, situations, settings, and control-state labels live in JSON.
+**Page (v2.16: each lens is a self-playing stage, `flow-stage.js`).** Each lens
+opens with a scenario block (what is happening, the question to predict, and
+three facts read from the current settings), then one stage with the step label,
+caption and evidence line above the diagram and Play/Back/Next and a scrub bar
+beneath it. The stage plays the trace for the current settings by itself when it
+comes into view: a dot carries the request or the file's contents from node to
+node, the line it travelled stays inked, a node that stops it turns red and says
+so in words. Gates and destinations in the diagram are buttons bound to the
+settings; Enter and Space work, and focus stays on the gate after the redraw.
 
-Replay route provides a short, pausable/resumable animation of the selected
-setup. Live view returns to the full outcome. Evidence, individual stops, and
-Back/Next controls live in an optional inspection panel. Tabs follow the ARIA
-keyboard pattern; diagram controls support Enter/Space, with visible focus and
-state labels that describe their actual effect (for example, Network isolated).
-Mount one persistent SVG per lens. Drive the entire animation with one clock;
-never replace the diagram on narrative steps or control changes. Packets move
-continuously along curves, connecting paths reveal behind them, nodes respond on
-arrival, and branches start from their actual source arrival. Crossfade obsolete
-routes and preserve packet position on shared segments when settings change.
-Provide pause/resume, a scrubber, and speed controls. Keep the stage position stable
-when comparison text changes. Reduced motion shows the final state immediately.
-The persistent renderer lives in `assets/js/flow-scene.js`.
+Under the stage, "Change the setup" holds two experiment situations, every
+setting, and the outcome compared before and after. A change builds a new stage
+on the new trace and opens it on the first event that differs. If a setting is
+irrelevant to the current route, the page says the outcome stayed the same.
+"Watch it play" scrolls back to the stage and plays from the start. Tabs follow
+the ARIA keyboard pattern. Reduced motion shows steps without movement. All
+explanatory copy, situations, settings and control-state labels live in JSON.
 Include four knowledge questions spanning the three lenses and one in final review.
 Validate branch precedence, evidence decisions, unreachable endpoint logging, and
 retained-copy state with automated tests, plus both themes and desktop widths.
@@ -620,6 +617,10 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.16**
+- Flow simulations (section 6.8): each lens is now a self-playing stage (`flow-stage.js`) with a scenario block above it and the setup panel below it, in place of the player with Replay, Live view, speed and an inspection drawer. `flow-scene.js` is removed. Each flow in `flows.json` gains `scenario`; `ui` gains `stage` and `status.stopped`. Three network nodes moved so no line crosses a node.
+- `stage-player.js` gains `startAt` and `destroy()`; `stage-clock.js` gains `dispose()`, so a stage can be replaced by another on the same controls.
+
 **v2.15**
 - Checking the answer (section 6.10): the scroll-driven narrative is replaced by a self-playing stage with a scenario block above it and the full report with each verifier's words below it. Steps 3, 5 and 6 are shortened to captions. `verify.json` gains `scenario` and `stage`, both required by `check.py`. No page uses `scrolly.js` any more.
 - Removed `scrolly.js`, its CSS and the scroll-narrative demo on the design-language page.

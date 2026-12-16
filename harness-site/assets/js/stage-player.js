@@ -14,15 +14,19 @@
     rate: (k) => events per second while event k plays,
     watch,                   optional: the element whose visibility starts and stops play
                              (default: section)
+    startAt,                 optional: the event to open on (default: the first)
   })
 
   The stage it returns also has jumpTo(k): stop, cut to the start of event k
-  and play that one event.
+  and play that one event; and destroy(): stop and let go of the controls, so
+  a new player can take them over.
 */
 
 const EPS = 0.001;
 
-export function runStagePlayer({ section, els, mount, caption, status, rate = () => 0.5, watch = section }) {
+export function runStagePlayer({ section, els, mount, caption, status, rate = () => 0.5, watch = section, startAt = 0 }) {
+  const controller = new AbortController();
+  const { signal } = controller;
   const { play, prev, next, seek, motionNote } = els;
   let playing = false;
   let userPaused = false; // the reader took control; do not auto-resume
@@ -95,16 +99,16 @@ export function runStagePlayer({ section, els, mount, caption, status, rate = ()
     if (reduced()) { if (!next.disabled) next.click(); return; }
     userPaused = playing;
     setPlaying(!playing);
-  });
+  }, { signal });
   // Next finishes the event in progress, or plays the following one.
-  next.addEventListener("click", () => goEvent(Math.min(last, Math.floor(stage.t + EPS))));
-  prev.addEventListener("click", () => goEvent(Math.max(0, Math.ceil(stage.t - EPS) - 2)));
+  next.addEventListener("click", () => goEvent(Math.min(last, Math.floor(stage.t + EPS))), { signal });
+  prev.addEventListener("click", () => goEvent(Math.max(0, Math.ceil(stage.t - EPS) - 2)), { signal });
 
   section.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.target === seek) return;
     if (event.key === "ArrowRight" && !next.disabled) { event.preventDefault(); next.click(); }
     if (event.key === "ArrowLeft" && !prev.disabled) { event.preventDefault(); prev.click(); }
-  });
+  }, { signal });
 
   seek.addEventListener("input", () => {
     seeking = true;
@@ -113,8 +117,8 @@ export function runStagePlayer({ section, els, mount, caption, status, rate = ()
     const t = Number(seek.value);
     stage.snapTo(t);
     show(eventAt(t));
-  });
-  seek.addEventListener("change", () => { seeking = false; });
+  }, { signal });
+  seek.addEventListener("change", () => { seeking = false; }, { signal });
 
   const syncMotion = () => {
     motionNote.hidden = !reduced();
@@ -125,25 +129,31 @@ export function runStagePlayer({ section, els, mount, caption, status, rate = ()
     syncMotion();
     userPaused = false;
     setPlaying(true);
-  });
+  }, { signal });
 
-  stage.snapTo(reduced() ? 1 : 0);
-  show(0);
+  const first = Math.min(last, Math.max(0, startAt));
+  stage.snapTo(reduced() ? first + 1 : first);
+  show(first);
   syncMotion();
 
+  const observers = [];
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => {
+    observers[0] = new IntersectionObserver(([entry]) => {
       const inView = entry.intersectionRatio >= 0.55;
       if (inView && !playing && !userPaused && !reduced()) setPlaying(true);
       if (!inView && playing) setPlaying(false);
-    }, { threshold: [0, 0.55, 1] }).observe(watch);
+    }, { threshold: [0, 0.55, 1] });
+    observers[0].observe(watch);
   }
 
   // The stage fills the screen under the site header, whatever height that wraps to.
   const header = document.querySelector(".site-header");
   const setHeader = () => document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
   setHeader();
-  if ("ResizeObserver" in window) new ResizeObserver(setHeader).observe(header);
+  if ("ResizeObserver" in window) {
+    observers[1] = new ResizeObserver(setHeader);
+    observers[1].observe(header);
+  }
 
   /** Stop, cut to the start of event k, and play that one event. */
   function jumpTo(k) {
@@ -155,5 +165,14 @@ export function runStagePlayer({ section, els, mount, caption, status, rate = ()
     stage.setTarget(k + 1);
   }
 
-  return Object.assign(stage, { jumpTo });
+  /** Stop and release the buttons, keys and observers. */
+  function destroy() {
+    playing = false;
+    window.clearTimeout(dwell);
+    controller.abort();
+    observers.forEach((observer) => observer?.disconnect());
+    stage.dispose?.();
+  }
+
+  return Object.assign(stage, { jumpTo, destroy });
 }

@@ -282,6 +282,24 @@
           "true": "Network isolated",
           "false": "Network available"
         }
+      },
+      "scenario": {
+        "heading": "The scenario",
+        "text": "The model asks the harness to run a tool. Before anything runs, the request passes a hook, three kinds of rule, sometimes a person, and then the environment the command runs in. Any one of them can stop it.",
+        "facts": [
+          {
+            "label": "The request",
+            "setting": "request"
+          },
+          {
+            "label": "Human decision",
+            "setting": "approve"
+          },
+          {
+            "label": "Shell networking",
+            "setting": "sandbox"
+          }
+        ]
       }
     },
     {
@@ -498,6 +516,24 @@
           "true": "Test challenged",
           "false": "Not checked"
         }
+      },
+      "scenario": {
+        "heading": "The scenario",
+        "text": "An agent was asked to fix a login bug and reports that the tests pass. It may have fixed the code, or it may have changed the test. Follow the evidence a reviewer collects before accepting the change.",
+        "facts": [
+          {
+            "label": "What the agent did",
+            "setting": "change"
+          },
+          {
+            "label": "The full diff",
+            "setting": "diff"
+          },
+          {
+            "label": "The test itself",
+            "setting": "mutation"
+          }
+        ]
       }
     },
     {
@@ -578,21 +614,21 @@
           "id": "transcript",
           "label": "Local transcript",
           "x": 510,
-          "y": 320,
+          "y": 345,
           "kind": "component"
         },
         {
           "id": "telemetry",
           "label": "Internal telemetry",
           "x": 750,
-          "y": 320,
+          "y": 250,
           "kind": "component"
         },
         {
           "id": "public",
           "label": "Public services",
           "x": 920,
-          "y": 200,
+          "y": 140,
           "kind": "component"
         },
         {
@@ -756,6 +792,24 @@
           "true": "Public blocked",
           "false": "Public allowed"
         }
+      },
+      "scenario": {
+        "heading": "The scenario",
+        "text": "The agent reads one project file. From then on the file's contents are part of the request. Follow where the contents travel and which places keep a copy.",
+        "facts": [
+          {
+            "label": "Model route",
+            "setting": "internal"
+          },
+          {
+            "label": "Public traffic",
+            "setting": "egress"
+          },
+          {
+            "label": "Local transcript",
+            "setting": "transcript"
+          }
+        ]
       }
     }
   ],
@@ -774,7 +828,8 @@
       "retained": "Body retained",
       "disabled": "Not attempted",
       "blocked": "Traffic denied",
-      "sent": "Traffic sent"
+      "sent": "Traffic sent",
+      "stopped": "Stopped here"
     },
     "request_labels": {
       "edit": "edit_file: remove an assertion",
@@ -788,12 +843,19 @@
       "after": "After",
       "unchanged": "The outcome stayed the same. An earlier decision or an unreached destination can make this setting irrelevant.",
       "changed": "The route or its evidence changed.",
-      "initial": "Select a situation, then change something in the diagram.",
+      "initial": "Change something below, or press a gate in the diagram, and the outcome is compared here.",
       "state": "Live outcome",
       "copies": "Retained content",
       "none": "No retained bodies shown",
       "toggle": "Change this setting directly",
       "inspect": "Pause the replay or select a numbered stop to inspect the evidence."
+    },
+    "stage": {
+      "situations": "Try a situation",
+      "controls": "Or change one thing",
+      "legend_moving": "The request or the file's contents, moving",
+      "legend_stopped": "Stopped or denied",
+      "legend_click": "Press a gate or destination to change it"
     }
   },
   "takeaways": {

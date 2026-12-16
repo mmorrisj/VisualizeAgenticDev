@@ -90,7 +90,7 @@ harness-site/
       <section>.js           one controller per section page
       flow-model.js  discovery-model.js  verify-model.js
                              pure logic for three sections, with no DOM access
-      flow-scene.js          the persistent animated diagram for flow simulations
+      flow-stage.js          the self-playing diagram for flow simulations
   content/
     site.json  quizzes.json
     anatomy.json  loop.json  context.json  tokens.json  extensions.json
@@ -435,8 +435,8 @@ For each: the idea to teach, the moment the reader should remember, and how the 
   - Permissions: hook, then deny, then ask, then allow; a matching ask skips allow. An approved shell request can still fail at a network sandbox. A blocked request never reaches execution.
   - Verification: a real fix and a weakened test assertion produce the same green summary. Keeping the tests and removing the fix restores a failure. Missing evidence is shown as incomplete, never as a pass.
   - Network and data: a blocked public connection alongside copies still retained in local transcripts and internal logs. Transport and retention are different things.
-- **Page:** three deep-linkable lenses (`#permissions`, `#verification`, `#network`). Each has one persistent SVG driven by one clock. Gates and destinations in the diagram are buttons bound to the same settings as the sidebar. A change rebuilds the route at once and compares before and after. Packets travel along curves, lines fill behind them, obsolete routes fade out, and a packet keeps its position on shared segments. Pause and resume, a scrub slider, and speed 0.5, 1 or 1.5.
-- **Code split:** `flow-model.js` is pure (`permissionTrace`, `verificationTrace`, `networkTrace`, `buildTrace`, `flowOutcome`); `flow-scene.js` is the renderer; `flows.js` is the controller.
+- **Page:** three deep-linkable lenses (`#permissions`, `#verification`, `#network`). Each has a scenario block, then one stage that plays the trace for the current settings by itself, with the caption above the diagram. Gates and destinations in the diagram are buttons bound to the same settings as the panel under the stage. A change builds a new stage on the new trace, opens it on the first event that differs, and compares the outcome before and after.
+- **Code split:** `flow-model.js` is pure (`permissionTrace`, `verificationTrace`, `networkTrace`, `buildTrace`, `flowOutcome`); `flow-stage.js` is the renderer; `flows.js` is the controller.
 - **Pairs with:** Modules 2, 4 and 6.
 
 ### 9. Prompts across models (`prompt-lab`)

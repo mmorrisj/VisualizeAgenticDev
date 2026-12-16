@@ -61,9 +61,10 @@ export function createClock(container, { end, render, onFrame = () => {}, onArri
     onFrame(shown);
   }
 
+  let observer = null;
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); }, { threshold: 0.25 })
-      .observe(container);
+    observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); }, { threshold: 0.25 });
+    observer.observe(container);
   } else {
     visible = true;
   }
@@ -74,6 +75,8 @@ export function createClock(container, { end, render, onFrame = () => {}, onArri
     allowMotion(on) { motion = on; },
     /** Draw again at the current time, after the scene was rebuilt. */
     refresh() { render(shown); },
+    /** Stop for good, before the scene is replaced by another. */
+    dispose() { cancelAnimationFrame(frame); frame = 0; visible = false; observer?.disconnect(); },
     end,
     get t() { return shown; },
     get moving() { return Math.abs(target - shown) > 0.001; },

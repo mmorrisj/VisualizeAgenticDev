@@ -391,7 +391,13 @@ def check_flows(report: Report, path: pathlib.Path, data: dict) -> None:
         check_keys(report, path, flow, {"id": str, "label": str, "concept": str, "intro": str,
                    "predict": str, "module_link": str, "source_note": str,
                    "defaults": list, "nodes": list, "messages": dict, "bindings": dict,
-                   "experiments": list, "control_states": dict}, f"flow {fid}")
+                   "experiments": list, "control_states": dict, "scenario": dict}, f"flow {fid}")
+        scenario = flow.get("scenario") if isinstance(flow.get("scenario"), dict) else {}
+        check_keys(report, path, scenario, {"heading": str, "text": str, "facts": list}, f"flow {fid} scenario")
+        for fact in scenario.get("facts", []):
+            check_keys(report, path, fact, {"label": str, "setting": str}, f"flow {fid} scenario fact")
+            if fact.get("setting") not in controls.get(fid, set()):
+                report.error(path, f"flow {fid}: scenario fact names an unknown setting")
         defaults = flow.get("defaults", [])
         if {c.get("id") for c in defaults} != controls.get(fid) or len(defaults) != len(controls.get(fid, [])):
             report.error(path, f"flow {fid}: missing or duplicate controls")

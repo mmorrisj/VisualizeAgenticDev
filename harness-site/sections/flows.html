@@ -43,47 +43,67 @@
       <div class="tabs" role="tablist" aria-labelledby="flow-heading" id="flow-tabs"></div>
       <div id="flow-panel" role="tabpanel">
         <p class="flow-principle" id="flow-principle"></p>
-        <p class="note" id="flow-intro"></p>
-        <div id="flow-experiments" class="flow-experiments" role="group" aria-label="Experiment situations"></div>
-        <p class="flow-brief" id="flow-brief"></p>
-        <div class="flow-workbench">
-          <div class="panel flow-settings-panel">
-            <h3>Change the setup</h3>
-            <p class="note">Changes take effect immediately.</p>
-            <div id="flow-settings"></div>
-            <button type="button" class="button" id="flow-reset">Reset setup</button>
-          </div>
-          <div id="flow-player" class="flow-player" tabindex="0" role="group" aria-label="Flow player">
-            <div class="flow-predict" hidden><span class="eyebrow">Predict before you play</span><p id="flow-prediction"></p></div>
-            <div id="flow-comparison" class="flow-comparison" aria-live="polite" aria-atomic="true"></div>
-            <p class="mono note" id="flow-request" hidden></p>
-            <div class="visual-frame" id="trace-scene"></div>
-            <div class="stepper live-transport"><button type="button" class="button button-primary" id="trace-play" aria-pressed="false">Replay animation</button><button type="button" class="button" id="trace-live">Live view</button><span class="stepper-status" id="trace-status"></span></div>
-            <div class="flow-timeline">
-              <label for="flow-playhead">Animation position</label>
-              <input id="flow-playhead" type="range" min="0" max="100" step="0.1" value="0">
-              <label for="flow-speed">Speed</label>
-              <select id="flow-speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option></select>
-            </div>
-            <p class="note live-hint">Click a gate or destination to change it. Use Tab and Enter for the same controls.</p>
-            <details id="flow-inspection"><summary>Inspect the route and evidence</summary>
-            <div class="panel flow-evidence" aria-live="polite" aria-atomic="true">
-              <div><p class="eyebrow">Evidence at this step</p><h3 id="trace-title"></h3><p id="trace-copy"></p></div>
-              <pre class="wire" id="trace-evidence"></pre>
-              <div class="flow-retention" id="flow-retention" hidden><h4>File-body copies retained so far</h4><p id="flow-copies"></p></div>
-            </div>
 
-            <div class="tour-progress" aria-hidden="true"><div id="trace-progress"></div></div>
-            <div class="stepper">
-              <button type="button" class="button" id="trace-back">Back</button>
-              <button type="button" class="button" id="trace-next">Next</button>
-              <button type="button" class="button" id="trace-restart">Restart</button>
-            </div>
-            <p class="note keys">Click a gate or destination to change it. Focus the player: <kbd>Space</kbd> replay or pause, <kbd>Left</kbd> <kbd>Right</kbd> inspect. Numbered stops show the evidence.</p>
-            <ol class="chapters" id="trace-chapters" aria-label="Trace stops"></ol>
-            </details>
+        <section class="scenario" aria-labelledby="scenario-heading">
+          <div>
+            <h3 id="scenario-heading" class="scenario-kicker"></h3>
+            <p id="scenario-text"></p>
+            <p class="scenario-question" id="scenario-question"></p>
           </div>
-        </div>
+          <dl class="scenario-facts" id="scenario-facts"></dl>
+        </section>
+
+        <!-- The flow for the current setup, as a stage that plays when it comes into view. -->
+        <section class="stage flow-stage" aria-label="Flow">
+          <div class="stage-pin">
+            <div class="stage-inner">
+              <div class="stage-text">
+                <p class="stage-step" id="flow-status"></p>
+                <p class="stage-caption-text" id="flow-caption" aria-live="polite"></p>
+                <p class="flow-evidence-line mono" id="flow-evidence"></p>
+                <p class="stage-motion" id="flow-motion" hidden>Your device asks for reduced motion, so this stays still. <button type="button" class="button">Turn on motion</button></p>
+              </div>
+              <div class="stage-scene" id="flow-scene"></div>
+              <div class="stage-foot">
+                <div class="stage-controls">
+                  <ul class="legend">
+                    <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5" class="fl-swatch"/></svg><span id="flow-legend-moving"></span></li>
+                    <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5" class="fl-swatch is-stopped"/></svg><span id="flow-legend-stopped"></span></li>
+                    <li id="flow-legend-click"></li>
+                  </ul>
+                  <div class="stepper">
+                    <button type="button" class="button button-primary" id="flow-play" aria-pressed="false">Play</button>
+                    <button type="button" class="button" id="flow-prev">Back</button>
+                    <button type="button" class="button" id="flow-next">Next</button>
+                  </div>
+                  <label class="stage-seek"><span class="visually-hidden">Position in the flow</span>
+                    <input type="range" id="flow-seek" min="0" max="8" step="0.01" value="0">
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-block section-after-stage" aria-labelledby="setup-heading">
+          <h3 id="setup-heading" class="flow-setup-heading"></h3>
+          <p class="note" id="flow-intro"></p>
+          <div class="flow-workbench">
+            <div class="panel flow-settings-panel">
+              <h4 id="flow-situations-heading"></h4>
+              <div id="flow-experiments" class="flow-experiments" role="group" aria-labelledby="flow-situations-heading"></div>
+              <p class="flow-brief" id="flow-brief"></p>
+              <h4 id="flow-controls-heading"></h4>
+              <div id="flow-settings"></div>
+              <button type="button" class="button" id="flow-reset">Reset setup</button>
+            </div>
+            <div class="panel flow-result-panel">
+              <div id="flow-comparison" class="flow-comparison" aria-live="polite" aria-atomic="true"></div>
+              <button type="button" class="button button-primary" id="flow-watch">Watch it play</button>
+            </div>
+          </div>
+        </section>
+
         <p class="section-block"><a id="flow-module" href="../../course/README.md">Go deeper: written course</a></p>
         <p class="note" id="flow-source"></p>
       </div>
