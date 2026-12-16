@@ -91,6 +91,7 @@ harness-site/
       flow-model.js  discovery-model.js  verify-model.js
                              pure logic for three sections, with no DOM access
       flow-stage.js          the self-playing diagram for flow simulations
+      prompt-lab-stage.js    the prompt-by-prompt animation on prompts across models
   content/
     site.json  quizzes.json
     anatomy.json  loop.json  context.json  tokens.json  extensions.json
@@ -440,6 +441,8 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 - **Pairs with:** Modules 2, 4 and 6.
 
 ### 9. Prompts across models (`prompt-lab`)
+
+- **Opens with:** a scenario block and a seven-step stage that plays by itself (`prompt-lab-stage.js`). A prompt card names the prompt and ticks what it contains; the prompt travels to an older and a newer model; a bar per model rises to the mean check score and stays. Four steps paste everything into one message, three run in a harness. All numbers are read from the results file; captions report scores and do not assert a conclusion.
 
 - **Idea:** how much the wording of a prompt matters depends on the model; information beats technique; a harness finds things by itself at a cost.
 - **Page:** charts drawn from one study results file: how much the prompt matters on each model, technique against information, what a harness finds unaided and what that costs, where harness tokens go, cost per correct result, an AI judge against deterministic checks, and predictions with their outcomes. A task filter redraws every chart.

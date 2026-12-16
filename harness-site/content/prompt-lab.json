@@ -127,5 +127,120 @@
       "A harness lets a model find what is in the files, and that search is paid for in tokens. It cannot find what only you know.",
       "Compare by cost per correct result, and trust checks with known answers over an AI judge's opinion."
     ]
+  },
+  "scenario": {
+    "heading": "The scenario",
+    "text": "The lab took {tasks} tasks, wrote each one as several prompts, and sent every prompt to each model. The same checks, with known answers, scored every result from 0 to 1. Watch what moves the score: how the prompt is worded, or what it tells the model.",
+    "facts": [
+      {
+        "label": "Tasks",
+        "value": "{tasks}, averaged together here"
+      },
+      {
+        "label": "Models shown",
+        "value": "{models}"
+      },
+      {
+        "label": "Scored by",
+        "value": "Checks with known answers, 0 to 1"
+      }
+    ]
+  },
+  "stage": {
+    "kicker": "The prompt",
+    "modes": {
+      "one_shot": "Everything pasted into one message",
+      "harness": "In a harness: a folder and tools"
+    },
+    "marks": {
+      "one_shot": [
+        "Technique: a role, steps, an output format",
+        "Information: the facts the task needs"
+      ],
+      "harness": [
+        "The facts that are in the files",
+        "The facts only you know"
+      ]
+    },
+    "included": "included",
+    "left_out": "left out",
+    "groups": {
+      "one_shot": "One message",
+      "harness": "In a harness"
+    },
+    "score": "{model} scored {score}",
+    "no_score": "no runs",
+    "legend": {
+      "one_shot": "Score with everything pasted into one message",
+      "harness": "Score when working in a harness",
+      "dot": "The prompt, on its way to a model"
+    },
+    "steps": [
+      {
+        "mode": "one_shot",
+        "variant": "terse",
+        "marks": [
+          false,
+          false
+        ],
+        "text": "Start with a terse prompt: a few words, no technique and none of the facts. {scores}"
+      },
+      {
+        "mode": "one_shot",
+        "variant": "technique",
+        "marks": [
+          true,
+          false
+        ],
+        "text": "Add technique only: a role, numbered steps and an output format, but no new facts. {scores}"
+      },
+      {
+        "mode": "one_shot",
+        "variant": "informed",
+        "marks": [
+          false,
+          true
+        ],
+        "text": "Swap technique for information: plain wording, with every fact the task needs. {scores}"
+      },
+      {
+        "mode": "one_shot",
+        "variant": "full",
+        "marks": [
+          true,
+          true
+        ],
+        "text": "Use both: technique and every fact. {scores}"
+      },
+      {
+        "mode": "harness",
+        "variant": "h-full",
+        "marks": [
+          true,
+          true
+        ],
+        "text": "Now put the model in a harness: it works in a folder with tools instead of pasted files, and the prompt still says everything. {scores}"
+      },
+      {
+        "mode": "harness",
+        "variant": "h-discoverable-gap",
+        "baseline": "h-full",
+        "marks": [
+          false,
+          true
+        ],
+        "text": "Leave out the facts that are in the files. A model can go and find them with its tools. {scores} On {newest}, the sessions used {cost} times the tokens of the full prompt."
+      },
+      {
+        "mode": "harness",
+        "variant": "h-private-gap",
+        "baseline": "h-full",
+        "marks": [
+          true,
+          false
+        ],
+        "text": "Leave out the facts only you know instead. They are in no file, so no tool can find them. {scores}"
+      }
+    ]
   }
 }

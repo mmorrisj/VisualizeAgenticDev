@@ -6,7 +6,8 @@
   - prompt-lab-results.json: aggregates of one Prompt Lab results file,
     written by tools/import_prompt_lab.py.
 
-  Seven blocks: prompt sensitivity, technique against information, harness
+  A self-playing walkthrough (prompt-lab-stage.js) opens the page. Then
+  seven blocks: prompt sensitivity, technique against information, harness
   quality and cost, where harness tokens go, cost per correct result, judge
   against checks, and the predictions table. A task filter redraws the
   charts that have per-task data.
@@ -19,6 +20,8 @@
 
 import { initPage, initSection, loadContent, showLoadError } from "./common.js";
 import { el, text, createScene, setSceneLabel, setSceneInteractive, drawBlocks, legendSwatch } from "./scene.js";
+import { runStagePlayer } from "./stage-player.js";
+import { mountPromptLabStage } from "./prompt-lab-stage.js";
 
 const W = 1200;
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
@@ -588,6 +591,38 @@ function renderPredictions() {
   document.getElementById("predictions-table").replaceChildren(table);
 }
 
+/* The walkthrough: one task, prompt by prompt (prompt-lab-stage.js) ------------------------------ */
+
+function initWalkthrough() {
+  const byId = (id) => document.getElementById(id);
+  let stage;
+  runStagePlayer({
+    section: byId("walk-scene").closest(".stage"),
+    els: {
+      caption: byId("walk-caption"), status: byId("walk-status"), play: byId("walk-play"),
+      prev: byId("walk-prev"), next: byId("walk-next"), seek: byId("walk-seek"), motionNote: byId("walk-motion"),
+    },
+    mount: (callbacks) => { stage = mountPromptLabStage(byId("walk-scene"), results, content, callbacks); return stage; },
+    caption: (k) => stage.plan.steps[k].caption,
+    status: (k) => `Step ${k + 1} of ${stage.plan.steps.length}`,
+    rate: () => 0.4,
+  });
+
+  const values = { tasks: results.tasks.length, models: stage.plan.models.map((m) => m.display).join("; ") };
+  byId("scenario-heading").textContent = content.scenario.heading;
+  byId("scenario-text").textContent = fill(content.scenario.text, values);
+  byId("scenario-facts").replaceChildren(...content.scenario.facts.map((fact) => {
+    const row = document.createElement("div");
+    const dt = document.createElement("dt");
+    const dd = document.createElement("dd");
+    dt.textContent = fact.label;
+    dd.textContent = fill(fact.value, values);
+    row.append(dt, dd);
+    return row;
+  }));
+  for (const mode of ["one_shot", "harness"]) byId(`walk-legend-${mode}`).textContent = content.stage.legend[mode];
+}
+
 /* Page ---------------------------------------------------------------------------------------------- */
 
 const PER_TASK = [renderSensitivity, renderGrid, renderHarness, renderHarnessTokens, renderJudge];
@@ -634,6 +669,7 @@ async function main() {
     document.getElementById(`${key}-intro`).textContent = chart.intro;
   }
 
+  initWalkthrough();
   renderTaskFilter();
   for (const render of PER_TASK) render();
   renderPerCorrect();
