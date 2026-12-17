@@ -632,6 +632,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.21**
+- Small consistency leftovers. Every scenario block is headed "The scenario". The context window and Token growth count "Step k of n" like the other stages. Prompts across models has a fourth quiz question. Storage has four take-aways. On phones the agent loop's fourth button reads "Model's view" and the stepper stays on one row, so its stage is the same height as the others.
+
 **v2.20**
 - Consistency pass after the Subagents page. Its sixth practice item is replaced (the old one accepted an answer its own feedback contradicted). "Choosing an extension" and "Inside an extension" link to the Subagents page, and the final review's take-aways gain a seventh idea, on subagents. The context window and Token growth now open like the other pages (badge line, scenario, stage) with their section title and figures after the stage; `replay.intro` and `compare.intro` are removed. On every page the source note sits at the bottom, after the "Go deeper" link.
 

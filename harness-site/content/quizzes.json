@@ -607,6 +607,18 @@
       "explanation": "Each family's tokenizer splits text differently, so a token is not a common unit. Dividing everything consumed by the runs that passed also charges a model for its failures."
     },
     {
+      "id": "lab-judge",
+      "section": "prompt-lab",
+      "prompt": "An AI judge rates an answer highly, but the lab's checks with known answers mark it wrong. Which should you trust?",
+      "choices": [
+        "The judge, because it read the whole answer.",
+        "The checks, because they compare against known answers.",
+        "Neither, until a second judge agrees with the first."
+      ],
+      "answer": 1,
+      "explanation": "A judge gives an opinion and can be swayed by a confident, well-written answer. A check with a known answer tests the result itself."
+    },
+    {
       "id": "verify-reading",
       "section": "verify",
       "prompt": "A reviewer reads a report's question, SQL, number and write-up, and runs no query. What can it not learn?",

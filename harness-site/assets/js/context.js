@@ -34,7 +34,7 @@ function createReplay(replay) {
     caption: (k) => reqs[k].caption,
     status: (k) => {
       call.textContent = reqs[k].call ? `Then the model asks for: ${reqs[k].call}` : "Then the model answers, and the session ends.";
-      return `Request ${reqs[k].n} of ${reqs.length}${reqs[k].compacted ? ": compaction" : ""}`;
+      return `Step ${reqs[k].n} of ${reqs.length}${reqs[k].compacted ? ": compaction" : ""}`;
     },
     // A compacting request has more to show, so it plays more slowly.
     rate: (k) => (reqs[k].compacted ? 0.3 : 0.55),
