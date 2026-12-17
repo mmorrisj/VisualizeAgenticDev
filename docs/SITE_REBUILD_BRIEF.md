@@ -83,7 +83,7 @@ harness-site/
       extensions-stage.js    the extension chooser animation
       subagents-stage.js     the subagents animation
       guardrails-stage.js    the guardrails animation
-      storage-stage.js       the "what the harness keeps" animation
+      storage-stage.js       the "where your data is kept" animation
       anatomy-stage.js       the harness anatomy animation
       cache-stage.js         the caching animation on the token growth page
       discovery-stage.js     the three-designs animation on finding the right data
@@ -442,14 +442,16 @@ For each: the idea to teach, the moment the reader should remember, and how the 
 - **Rule:** illustrative and labelled so. What each event says happened must agree with the layers that are on (`check_guardrails` enforces it). Do not state one product's order of checks as universal; the source note says whose order it is.
 - **Pairs with:** Module 2 (hard controls), Module 6 (the gateway on an air-gapped system), and the permission lens of Flow simulations.
 
-### 9. What the harness keeps (`storage`)
+### 9. Where your data is kept (`storage`)
 
-- **Idea:** the model remembers nothing; everything that lasts is something the harness, or a system behind it, wrote down.
-- **Page, three parts:**
-  - A stage (section 5) that follows one file's content through a session. Three zones: stores on this machine's disk (project files, instructions file, memory file, transcript, usage log), the context window (this session only), and stores elsewhere on the network (gateway log, model endpoint log, prompt cache, telemetry). Each thing written or sent is a small square that travels from its source to the store that now holds it; squares carrying the content of one sensitive file are red, a store holding one gets a red outline, and a counter shows how many places hold it. Twelve events: session start loads the instructions and memory files; your message goes to the context and transcript; the file is read; transcript and usage log are written; the request passes the gateway and endpoint; prompt cache and telemetry; a note quoting the file is saved to memory; compaction shrinks the context only; the session closes and the context empties; the cache entry expires; a new session reloads the memory file and sends the content out again; the spill is noticed. Build it with the stage modules; time `k + p`; each square is drawn once and its position and opacity are functions of time. On a phone the two store columns sit side by side above the context box and the wires run down a corridor between them.
-  - A table of the stores: what each holds, how long, who can clear it.
-  - "If something spills": six ordered steps and five preventive measures, with the statement that the organization's own procedure comes first.
-- **Rule:** the session is illustrative and labelled so. Do not state product-specific storage paths or retention periods the written course does not state.
+- **Idea:** the model remembers nothing, but copies are kept by three holders: your machine, the harness, and the service that hosts the model. The reader can clear only the first two.
+- **Page, five parts:**
+  - A stage (section 5) that follows sensitive content entering three ways (typed into the prompt, read from a file, printed by a script). Three columns, one per holder: your machine (project files, beyond the folder, files a script wrote, instructions file), the harness (context window, transcript, prompt history, memory file, usage log), the model service (gateway log, request log, prompt cache, review copies, telemetry, backups). Red squares are copies of sensitive content; a counter shows how many places hold one. Twelve events, ending the next day when the memory file puts the content back.
+  - "Three ways in": for each route, what is left on your machine, what the harness writes, and what makes it risky.
+  - A table of the stores, grouped by holder: what each holds, how long, who can clear it.
+  - Seven questions to ask the people who run the model service.
+  - "If something spills": six ordered steps and seven preventive measures, with the statement that the organization's own procedure comes first.
+- **Rule:** the session is illustrative and labelled so. Do not state product-specific storage paths or retention periods the written course does not state, and do not state any model service's policy: describe the kinds of store and give the questions to ask.
 - **Pairs with:** Module 6, section 4.
 
 ### 10. Flow simulations (`flows`)
@@ -629,7 +631,7 @@ Stop for review after each step.
 4. Harness anatomy.
 5. Context window (reusing the stage modules) and token growth.
 6. Choosing an extension.
-7. Inside an extension: data first, then the page. Then "Subagents" and "What the harness keeps".
+7. Inside an extension: data first, then the page. Then "Subagents" and "Where your data is kept".
 8. Flow simulations: the pure model and its test first, then the scene.
 9. The three data-driven pages: results file and import script first, then the page.
 10. Final review, progress marking, the reader page.

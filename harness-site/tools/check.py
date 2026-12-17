@@ -84,7 +84,7 @@ CONTENT_SCHEMAS = {
                         "caveats": dict, "practice": dict, "takeaways": dict},
     "storage.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "scenario": dict,
                      "zones": list, "stores": list, "context": dict, "counter": str, "events": list,
-                     "table": dict, "spill": dict, "takeaways": dict},
+                     "routes": dict, "table": dict, "ask": dict, "spill": dict, "takeaways": dict},
     "flows.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "flows": list, "ui": dict,
                    "takeaways": dict},
     "inside-extensions.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "task": str, "scenario": dict,
@@ -395,21 +395,26 @@ def check_guardrails(report: Report, path: pathlib.Path, data: dict) -> None:
 
 
 def check_storage(report: Report, path: pathlib.Path, data: dict) -> None:
-    """What the harness keeps: stores sit in known zones, and every event moves between known places."""
+    """Where your data is kept: stores sit in known zones, and every event moves between known places."""
     zones = {z.get("id") for z in data.get("zones", []) if isinstance(z, dict)}
-    if zones != {"disk", "memory", "network"}:
-        report.error(path, "zones must be exactly disk, memory and network (the stage lays them out by id)")
+    if zones != {"local", "harness", "service"}:
+        report.error(path, "zones must be exactly local, harness and service (the stage lays them out by id)")
     stores = set()
     for i, store in enumerate(data.get("stores", [])):
         check_keys(report, path, store, {key: str for key in (
             "id", "zone", "label", "short", "kept", "holds", "how_long", "cleared_by")}, f"stores[{i}]")
         if not isinstance(store, dict):
             continue
-        if store.get("zone") not in {"disk", "network"}:
-            report.error(path, f"stores[{i}].zone must be disk or network")
+        if store.get("zone") not in zones:
+            report.error(path, f"stores[{i}].zone must be local, harness or service")
+        if store.get("source") and store.get("zone") != "local":
+            report.error(path, f"stores[{i}]: only a store on your machine can be a source")
         if store.get("id") in stores or store.get("id") in {"context", "you"}:
             report.error(path, f"stores[{i}].id '{store.get('id')}' is repeated or reserved")
         stores.add(store.get("id"))
+    zone_of = {s.get("id"): s.get("zone") for s in data.get("stores", []) if isinstance(s, dict)}
+    if sum(1 for z in zone_of.values() if z == "harness") > 4:
+        report.error(path, "stores: the stage has room for four harness stores")
     if "files" not in stores:
         report.error(path, "stores must include 'files', where the content starts")
     places = stores | {"context"}
@@ -428,8 +433,10 @@ def check_storage(report: Report, path: pathlib.Path, data: dict) -> None:
             source, target = move.get("from"), move.get("to")
             if source not in places | {"you"} or target not in places:
                 report.error(path, f"events[{i}].moves[{j}] must go between known stores, the context, or from you")
-            elif (source == "context") == (target == "context"):
-                report.error(path, f"events[{i}].moves[{j}]: every move has the context at exactly one end")
+            elif source == target:
+                report.error(path, f"events[{i}].moves[{j}]: a move cannot start and end in the same place")
+            elif "context" not in (source, target) and (source == "you" or zone_of.get(source) != zone_of.get(target)):
+                report.error(path, f"events[{i}].moves[{j}]: a move that skips the context stays with one holder")
             sensitive_written = sensitive_written or bool(move.get("sensitive"))
         for store in event.get("clears", []):
             if store not in stores:
@@ -438,6 +445,14 @@ def check_storage(report: Report, path: pathlib.Path, data: dict) -> None:
         report.error(path, "events: no move carries the sensitive content, so there is nothing to follow")
     check_keys(report, path, data.get("scenario"), {"heading": str, "text": str, "facts": list}, "scenario")
     check_keys(report, path, data.get("table"), {"title": str, "intro": str, "columns": list}, "table")
+    routes = data.get("routes")
+    check_keys(report, path, routes, {"title": str, "intro": str, "columns": list, "rows": list, "after": str}, "routes")
+    if isinstance(routes, dict):
+        if len(routes.get("columns", [])) != 4:
+            report.error(path, "routes.columns must have four headings")
+        for i, row in enumerate(routes.get("rows", [])):
+            check_keys(report, path, row, {key: str for key in ("route", "example", "local", "harness", "risk")}, f"routes.rows[{i}]")
+    check_keys(report, path, data.get("ask"), {"title": str, "intro": str, "questions": list}, "ask")
     if len(data.get("table", {}).get("columns", [])) != 4:
         report.error(path, "table.columns must name the four columns the page fills")
     spill = data.get("spill")

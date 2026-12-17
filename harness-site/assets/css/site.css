@@ -1556,7 +1556,7 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .stage-svg .ex-group-number { font-family: var(--font-mono); font-size: 11.5px; fill: var(--muted); }
 .ex-own { transition: opacity 300ms; }
 
-/* What the harness keeps: stores in three zones, and squares that travel between them. */
+/* Where your data is kept: stores in three zones, and squares that travel between them. */
 .st-zone { fill: none; stroke: var(--stage-line); stroke-width: 1; stroke-dasharray: 3 6; opacity: 0.7; }
 .st-store-shape { fill: var(--surface); stroke: var(--stage-line); stroke-width: 1.5; transition: stroke 300ms, stroke-width 200ms; }
 .st-store.is-active .st-store-shape { stroke: var(--text); stroke-width: 2.5; }
@@ -1582,6 +1582,8 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .store-table tbody th { min-width: 11em; font-weight: 400; }
 .store-name { display: block; font-family: var(--font-display); font-size: 1.05rem; }
 .store-zone { display: block; font-size: 0.8rem; color: var(--muted); }
+.store-table tbody tr.store-group th { font: 650 0.78rem var(--font-text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--surface-2); padding: 8px 16px; }
+.routes-after { max-width: 78ch; font-size: 1.05rem; line-height: 1.55; margin: 18px 0 0; }
 .spill-steps { margin: 12px 0 24px; padding-left: 1.4em; max-width: 78ch; }
 .spill-steps li { margin: 10px 0; line-height: 1.55; }
 .spill-steps li::marker { font-family: var(--font-mono); color: var(--accent); }

@@ -1,11 +1,13 @@
 /*
-  storage.js: section 7, What the harness keeps.
+  storage.js: Where your data is kept.
 
-  A. A stage that follows one file's content through a session: into the
-     context, the transcript, the logs, the cache and the memory file, and
-     back into the next session.
-  B. The same stores as a table: what each holds, for how long, who clears it.
-  C. What to do, in order, when something spills, and how to make a spill
+  A. A stage that follows sensitive content through a session, entering
+     three ways (typed, read from a file, printed by a script) and landing
+     in stores on your machine, in the harness and at the model service.
+  B. The three ways in, compared.
+  C. The same stores as a table, grouped by who holds them.
+  D. What to ask the people who run the model service.
+  E. What to do, in order, when something spills, and how to make a spill
      smaller beforehand.
 */
 
@@ -58,14 +60,52 @@ function createTable(content) {
     head.append(th);
   }
   byId("store-head").replaceChildren(head);
-  byId("store-body").replaceChildren(...content.stores.map((store) => {
+  const rows = [];
+  for (const zone of content.zones) {
+    const group = node("tr", undefined, "store-group");
+    const th = node("th", zoneLabel[zone.id]);
+    th.scope = "colgroup";
+    th.colSpan = content.table.columns.length;
+    group.append(th);
+    rows.push(group);
+    for (const store of content.stores.filter((s) => s.zone === zone.id)) {
+      const row = node("tr");
+      const name = node("th");
+      name.scope = "row";
+      name.append(node("span", store.label, "store-name"));
+      row.append(name, node("td", store.holds), node("td", store.how_long), node("td", store.cleared_by));
+      rows.push(row);
+    }
+  }
+  byId("store-body").replaceChildren(...rows);
+}
+
+function createRoutes(content) {
+  const routes = content.routes;
+  byId("routes-title").textContent = routes.title;
+  byId("routes-intro").textContent = routes.intro;
+  const head = node("tr");
+  for (const column of routes.columns) {
+    const th = node("th", column);
+    th.scope = "col";
+    head.append(th);
+  }
+  byId("routes-head").replaceChildren(head);
+  byId("routes-body").replaceChildren(...routes.rows.map((route) => {
     const row = node("tr");
     const name = node("th");
     name.scope = "row";
-    name.append(node("span", store.label, "store-name"), node("span", zoneLabel[store.zone], "store-zone"));
-    row.append(name, node("td", store.holds), node("td", store.how_long), node("td", store.cleared_by));
+    name.append(node("span", route.route, "store-name"), node("span", route.example, "store-zone"));
+    row.append(name, node("td", route.local), node("td", route.harness), node("td", route.risk));
     return row;
   }));
+  byId("routes-after").textContent = routes.after;
+}
+
+function createAsk(content) {
+  byId("ask-title").textContent = content.ask.title;
+  byId("ask-intro").textContent = content.ask.intro;
+  byId("ask-list").replaceChildren(...content.ask.questions.map((line) => node("li", line)));
 }
 
 function createSpill(content) {
@@ -86,7 +126,9 @@ async function main() {
   const content = await initSection("storage");
   if (!content) return;
   createStage(content);
+  createRoutes(content);
   createTable(content);
+  createAsk(content);
   createSpill(content);
 }
 
