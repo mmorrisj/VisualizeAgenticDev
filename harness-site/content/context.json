@@ -28,7 +28,6 @@
  },
  "replay": {
   "title": "Tool results fill the window until the harness compacts",
-  "intro": "The animation plays the session's 15 requests; pause or step through them at any point.",
   "limit": 2500,
   "threshold": 0.8,
   "requests": [

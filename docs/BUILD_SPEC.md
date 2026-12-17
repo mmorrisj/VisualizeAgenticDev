@@ -632,6 +632,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.20**
+- Consistency pass after the Subagents page. Its sixth practice item is replaced (the old one accepted an answer its own feedback contradicted). "Choosing an extension" and "Inside an extension" link to the Subagents page, and the final review's take-aways gain a seventh idea, on subagents. The context window and Token growth now open like the other pages (badge line, scenario, stage) with their section title and figures after the stage; `replay.intro` and `compare.intro` are removed. On every page the source note sits at the bottom, after the "Go deeper" link.
+
 **v2.19**
 - New page, "Subagents" (section 6.12), seventh of thirteen, between "Inside an extension" and "What the harness keeps". A scenario block and a self-playing stage (`subagents-stage.js`, eight events): three context windows to one scale, briefs out, reading in the subagents' own windows, summaries back, windows discarded, a running total of input, and a line showing where one window would have reached. Below it: a cost table computed from the stage's numbers (including a small job where delegating costs more), when to delegate and when not to, writing the brief, caveats, a six-item practice, take-aways and four quiz questions (one added to the final review). Content is `subagents.json`, validated by `check_subagents` in `check.py`. Every page's badge now reads "of 13".
 

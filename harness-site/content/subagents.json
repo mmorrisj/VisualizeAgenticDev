@@ -349,9 +349,9 @@
    },
    {
     "id": "p6",
-    "text": "Make sure no file containing a password is ever committed.",
+    "text": "Compare two long contracts clause by clause, where you will keep asking about the exact wording.",
     "answer": "keep",
-    "explanation": "Neither, really: a rule that must always hold belongs in a hook, which runs every time."
+    "explanation": "You need the evidence itself, not a report about it. A summary would drop the wording you will ask about next."
    }
   ]
  },
