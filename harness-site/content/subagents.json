@@ -213,7 +213,7 @@
     "text": "A reviewer needs to read, not edit. Give the subagent only the tools its job needs."
    },
    {
-    "title": "A specialised role.",
+    "title": "A specialized role.",
     "text": "Its own instructions for one kind of job, and in some products a smaller, cheaper model."
    }
   ],
@@ -343,7 +343,7 @@
    },
    {
     "id": "p5",
-    "text": "Summarise three long, unrelated reports so you can decide which to read.",
+    "text": "Summarize three long, unrelated reports so you can decide which to read.",
     "answer": "delegate",
     "explanation": "Independent pieces that can run at the same time, and only the summaries are needed."
    },

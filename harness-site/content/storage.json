@@ -294,7 +294,7 @@
  },
  "spill": {
   "title": "If something spills",
-  "intro": "A spill is content landing somewhere it is not approved for. Your organisation's procedure comes first; this is the order of thinking that the picture suggests.",
+  "intro": "A spill is content landing somewhere it is not approved for. Your organization's procedure comes first; this is the order of thinking that the picture suggests.",
   "steps": [
    {
     "title": "Stop the session.",

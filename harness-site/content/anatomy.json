@@ -80,11 +80,11 @@
   "walk": {
     "scenario": {
       "heading": "The scenario",
-      "text": "You ask an AI assistant to summarise yesterday's emails. Watch your request travel through the harness, one part at a time, until the answer comes back. The model is the box in the middle. Everything around it is the harness.",
+      "text": "You ask an AI assistant to summarize yesterday's emails. Watch your request travel through the harness, one part at a time, until the answer comes back. The model is the box in the middle. Everything around it is the harness.",
       "facts": [
         {
           "label": "Your request",
-          "value": "\"Summarise yesterday's emails.\""
+          "value": "\"Summarize yesterday's emails.\""
         },
         {
           "label": "The six parts",
@@ -111,7 +111,7 @@
         ],
         "title": "Interface",
         "carry": "your message",
-        "caption": "You type: Summarise yesterday's emails. The interface is the chat window. It is the only part of the harness you ever see."
+        "caption": "You type: Summarize yesterday's emails. The interface is the chat window. It is the only part of the harness you ever see."
       },
       {
         "path": [
