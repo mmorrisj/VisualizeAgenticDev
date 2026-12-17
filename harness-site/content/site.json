@@ -53,6 +53,13 @@
       "activity": "Watch one job delegated"
     },
     {
+      "id": "guardrails",
+      "page": "sections/guardrails.html",
+      "title": "Guardrails",
+      "summary": "Instructions, filters, harness rules and sandboxes: which ones ask, which refuse, and what each can see.",
+      "activity": "Follow one risky call"
+    },
+    {
       "id": "storage",
       "page": "sections/storage.html",
       "title": "What the harness keeps",

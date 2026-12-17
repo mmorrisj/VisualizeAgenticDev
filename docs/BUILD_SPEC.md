@@ -42,7 +42,8 @@ Development tooling (linters, a test runner) is allowed only if it's optional, a
 5. Extension chooser
 6. Inside an extension (section 6.7)
 6a. Subagents (section 6.12; seventh page in the navigation)
-6b. What the harness keeps (section 6.11; eighth page in the navigation)
+6b. Guardrails (section 6.13; eighth page in the navigation)
+6c. What the harness keeps (section 6.11; ninth page in the navigation)
 7. Flow simulations: permissions, verification, network/data
 8. Knowledge checks (one per section, plus a final review)
 9. Finding the right data (section 6.9)
@@ -535,6 +536,18 @@ If Playwright and a browser are available offline in your environment, browser t
 
 **Acceptance:** every number in a caption, the table and the finding is computed by `costs()` in `subagents-stage.js` from the stage's sizes (the placeholders are `peak_with`, `peak_without`, `total_with`, `total_without`, `small_with`, `small_without`; the validator rejects any other). The cost model counts one request per result plus one, each sending the whole window, with no caching. The page says the sizes are illustrative and that real delegated sessions often process more in total.
 
+### 6.13 Guardrails
+
+**Concept:** a guardrail is only as strong as the layer that enforces it. The model can be asked; the harness, a filter and the operating system can refuse. Pairs with Module 2.
+
+**Signature moment:** a stage (section 5) of eight events. The model at one end, two folders at the other, and three layers between them that can refuse: content filter, harness rule, sandbox. One risky call is tried with only an instruction (it runs), with a deny rule (refused), reworded (runs), with a sandbox (refused); then a safe call passes every layer and a tool result is redacted by the filter. A counter shows how many refusing layers are on; a card shows the command and the verdict.
+
+**Below the stage:** a table of five layers (who enforces each, what it decides from, whether it can be talked around); the order in which the harness checks one call; what a content filter can and cannot do; eight caveats; a six-item practice ("which layer?").
+
+**Content (`guardrails.json`):** `scenario`, `stage` (`model`, three `gates` in the order filter, rules, sandbox; two `tiles`, project and shared, each with `states`; `labels`; `legend`), `events` (`kind` ask, call, result or end; `gates {rules, sandbox}`; `world {project, shared}`; `card {label, text, text_after?}`; `verdict`; `caption`; calls and results have a `target`, calls a `stop`), `layers`, `handling`, `filtering`, `caveats`, `practice`, `takeaways`.
+
+**Acceptance:** `check_guardrails` passes: a call can be stopped only by a layer that is on, a stopped call changes no folder, and the shared folder is never deleted with the sandbox on. The page is labelled Illustrative, and the source note says the order of checks is the reference harness's.
+
 ---
 
 ## 9. Build phases
@@ -632,6 +645,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.28**
+- New page, "Guardrails" (section 6.13), eighth of fourteen, between "Subagents" and "What the harness keeps". A scenario block and a stage of eight events in which one risky tool call is tried against an instruction, a content filter, a harness deny rule and a sandbox; then a table of where each kind of guardrail lives, the order in which a harness checks one call, what a content filter can and cannot do, caveats, a six-item practice, take-aways and four quiz questions (one added to the Final review). Content is `content/guardrails.json`; the stage is `assets/js/guardrails-stage.js` with wide and tall layouts; `check_guardrails` in `tools/check.py` checks that each event's outcome agrees with the layers that are on. Every page's nav and "Section N of 14" badge are updated.
+
 **v2.27**
 - Inside an extension (section 6.6): the scene is redrawn with two layouts like the other stages. Wide is a 1200 by 570 landscape drawing with larger type; under 620 px the scene switches to a 400 by 438 tall layout with larger shapes and shorter labels (tool names, pipe labels and the request/reply labels are dropped there; the two bar labels stack). The layout is chosen from the scene width at each step and redrawn when the width crosses 620. Steps, motion and numbers are unchanged.
 

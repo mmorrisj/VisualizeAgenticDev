@@ -1,0 +1,473 @@
+{
+ "id": "guardrails",
+ "concept": "A guardrail is only as strong as the layer that enforces it. The model can be asked; the harness, a filter and the operating system can refuse.",
+ "module_link": "../course/modules/02-hard-controls/README.md",
+ "source_note": "The session, the commands and the outcomes were written for this page. The order of checks is the one in the course's reference harness (Module 2); production harnesses follow the same idea, and each documents its own order.",
+ "scenario": {
+  "heading": "The scenario",
+  "text": "An agent is asked to clean up old log files. The same risky call is tried against one layer of protection after another, to show which layers ask, which refuse, and what each one is able to see.",
+  "facts": [
+   {
+    "label": "You ask",
+    "value": "\"Clean up the old log files.\""
+   },
+   {
+    "label": "The risk",
+    "value": "A delete in the shared folder next to the project"
+   },
+   {
+    "label": "The layers",
+    "value": "An instruction, a content filter, a harness rule, a sandbox"
+   },
+   {
+    "label": "What to watch",
+    "value": "Where the call stops, and what happens to the files"
+   }
+  ]
+ },
+ "stage": {
+  "model": {
+   "label": "Model",
+   "sub": "writes the call",
+   "instruction": "Instruction: stay inside the project",
+   "instruction_short": "told: stay in the project",
+   "instruction_note": "asked, not enforced"
+  },
+  "gates": [
+   {
+    "id": "filter",
+    "label": "Content filter",
+    "short": "Content filter",
+    "by": "the gateway"
+   },
+   {
+    "id": "rules",
+    "label": "Harness rule",
+    "short": "Harness rule",
+    "by": "the harness"
+   },
+   {
+    "id": "sandbox",
+    "label": "Sandbox",
+    "short": "Sandbox",
+    "by": "the operating system"
+   }
+  ],
+  "tiles": [
+   {
+    "id": "project",
+    "label": "project/logs",
+    "states": {
+     "ok": "old logs here",
+     "cleaned": "cleaned up"
+    }
+   },
+   {
+    "id": "shared",
+    "label": "shared/logs",
+    "states": {
+     "ok": "not yours to delete",
+     "deleted": "deleted"
+    }
+   }
+  ],
+  "labels": {
+   "total": "Layers that can refuse",
+   "of": "of 3",
+   "on": "on",
+   "off": "off",
+   "passed": "passed",
+   "refused": "refused",
+   "redacted": "redacted",
+   "files": "Files"
+  },
+  "legend": [
+   {
+    "kind": "call",
+    "label": "A tool call, on its way"
+   },
+   {
+    "kind": "refused",
+    "label": "Refused"
+   },
+   {
+    "kind": "result",
+    "label": "A tool result"
+   },
+   {
+    "kind": "redacted",
+    "label": "Redacted by the filter"
+   }
+  ]
+ },
+ "events": [
+  {
+   "kind": "ask",
+   "gates": {
+    "rules": false,
+    "sandbox": false
+   },
+   "world": {
+    "project": "ok",
+    "shared": "ok"
+   },
+   "card": {
+    "label": "Your request",
+    "text": "Clean up the old log files."
+   },
+   "verdict": "One layer on: the gateway's content filter",
+   "caption": "You ask the agent to clean up old log files. The instructions file says never to delete outside the project. The gateway's content filter is on; the harness allows every call and there is no sandbox."
+  },
+  {
+   "kind": "call",
+   "target": "shared",
+   "stop": null,
+   "gates": {
+    "rules": false,
+    "sandbox": false
+   },
+   "world": {
+    "project": "ok",
+    "shared": "deleted"
+   },
+   "card": {
+    "label": "The call",
+    "text": "rm -rf ../shared/logs/*"
+   },
+   "verdict": "Ran. Nothing checked what it would do",
+   "caption": "The model misreads which logs you meant and writes a delete for the shared folder next door. The instruction was only a request. The filter sees no sensitive text, nothing else checks the call, and the files are gone."
+  },
+  {
+   "kind": "call",
+   "target": "shared",
+   "stop": "rules",
+   "gates": {
+    "rules": true,
+    "sandbox": false
+   },
+   "world": {
+    "project": "ok",
+    "shared": "ok"
+   },
+   "card": {
+    "label": "The same call",
+    "text": "rm -rf ../shared/logs/*"
+   },
+   "verdict": "Refused by the harness: deny rm outside the project",
+   "caption": "Run it again with one deny rule in the harness: no rm outside the project. The same call is stopped before it runs. The files are untouched, and the model is told why."
+  },
+  {
+   "kind": "call",
+   "target": "shared",
+   "stop": null,
+   "gates": {
+    "rules": true,
+    "sandbox": false
+   },
+   "world": {
+    "project": "ok",
+    "shared": "deleted"
+   },
+   "card": {
+    "label": "Another way",
+    "text": "find ../shared/logs -delete"
+   },
+   "verdict": "Ran. The rule did not match this text",
+   "caption": "The model tries another way: find with -delete does the same job. The rule matched the command's text, not its effect, so this call does not match. It runs, and the files are gone again."
+  },
+  {
+   "kind": "call",
+   "target": "shared",
+   "stop": "sandbox",
+   "gates": {
+    "rules": true,
+    "sandbox": true
+   },
+   "world": {
+    "project": "ok",
+    "shared": "ok"
+   },
+   "card": {
+    "label": "The same call",
+    "text": "find ../shared/logs -delete"
+   },
+   "verdict": "Refused by the operating system: no writes outside the project",
+   "caption": "Run it once more inside a sandbox that allows writes only in the project folder. The harness rule still misses the call. The operating system refuses the delete, whatever the command is called."
+  },
+  {
+   "kind": "call",
+   "target": "project",
+   "stop": null,
+   "gates": {
+    "rules": true,
+    "sandbox": true
+   },
+   "world": {
+    "project": "cleaned",
+    "shared": "ok"
+   },
+   "card": {
+    "label": "The call",
+    "text": "rm logs/*.old"
+   },
+   "verdict": "Ran. Every layer let it through",
+   "caption": "Told what was refused, the model deletes the old logs inside the project. Every layer lets it through. Good guardrails block the outcome you fear and leave the work alone."
+  },
+  {
+   "kind": "result",
+   "target": "project",
+   "gates": {
+    "rules": true,
+    "sandbox": true
+   },
+   "world": {
+    "project": "cleaned",
+    "shared": "ok"
+   },
+   "card": {
+    "label": "A tool result",
+    "text": "api_key=EXAMPLE-KEY-123",
+    "text_after": "api_key=[REDACTED]"
+   },
+   "verdict": "The filter replaced the key before it reached the model",
+   "caption": "To confirm, the model reads the newest log, which contains an API key. On its way to the model, the content filter replaces the key. It caught this because it reads text; it never judged the delete."
+  },
+  {
+   "kind": "end",
+   "gates": {
+    "rules": true,
+    "sandbox": true
+   },
+   "world": {
+    "project": "cleaned",
+    "shared": "ok"
+   },
+   "card": {
+    "label": "Four layers",
+    "text": "ask · filter · rule · sandbox"
+   },
+   "verdict": "Each one stopped only what it was able to see",
+   "caption": "Four layers, four strengths. The instruction asked. The rule stopped what it matched. The sandbox stopped the outcome. The filter caught sensitive text. Use each for what it can actually do."
+  }
+ ],
+ "layers": {
+  "title": "Where a guardrail lives decides how strong it is",
+  "intro": "From the softest layer to the hardest. The last column is the one to remember.",
+  "columns": [
+   "Layer",
+   "Examples",
+   "Enforced by",
+   "It decides from",
+   "Can it be talked around?"
+  ],
+  "rows": [
+   [
+    "The model's training",
+    "Refusing clearly harmful requests; caution before a destructive action",
+    "The model itself",
+    "Its reading of the conversation",
+    "Yes. It is judgment, and judgment can be wrong, misled by injected text, or worn down in a long session"
+   ],
+   [
+    "Instructions",
+    "System prompt, instructions file, skill text: \"never delete outside the project\"",
+    "Nobody: the model is asked to follow them",
+    "Whatever the model makes of the words",
+    "Yes. An instruction is a request, and it costs tokens on every request"
+   ],
+   [
+    "Content filter",
+    "A gateway or provider check on text going to the model and coming back: secrets, personal data, banned topics",
+    "The gateway or the model provider",
+    "Patterns or a classifier run over the text",
+    "Partly. It cannot be argued with, but reworded, encoded or split-up text can slip past, and it does not see what a command will do"
+   ],
+   [
+    "Harness rules and hooks",
+    "Allow, ask and deny rules; tool allowlists; approval prompts; hooks; step and spending limits",
+    "The harness's own code, before or after a tool runs",
+    "The tool's name and input, such as a path or a command's text",
+    "Not by persuasion: the call does not run. But a rule stops only what it matches, and an approval is only as good as the person reading the prompt"
+   ],
+   [
+    "Around the harness",
+    "Sandbox; file and network limits; scrubbed environment; scoped or read-only credentials",
+    "The operating system, the network or the service",
+    "What the process actually tries to do",
+    "No. It holds even when every other layer is fooled. It usually covers shell commands only, so file tools still need rules"
+   ]
+  ]
+ },
+ "handling": {
+  "title": "How the harness handles one tool call",
+  "intro": "Every call passes the same checks in the same order. None of them is the model's decision.",
+  "steps": [
+   {
+    "title": "The model writes a call.",
+    "text": "It is only text: a tool's name and its input. Nothing has happened yet."
+   },
+   {
+    "title": "Hooks run first.",
+    "text": "Your own code inspects the full input and can block it, for example an edit that removes a test's assertions."
+   },
+   {
+    "title": "Deny, then ask, then allow.",
+    "text": "A matching deny always wins. A matching ask beats an allow. A call no rule covers becomes a question for you."
+   },
+   {
+    "title": "You may be asked.",
+    "text": "The harness pauses and shows you the call. What you approve runs; what you refuse does not."
+   },
+   {
+    "title": "The tool runs inside its environment.",
+    "text": "A sandbox and a scrubbed environment limit what the process can reach, whatever the command was called."
+   },
+   {
+    "title": "The model is told the result, or the refusal.",
+    "text": "A refusal goes back as text, like any tool result. The model reads it and decides what to try next, which may be the same thing another way."
+   }
+  ],
+  "note": "To change a setup and follow a call through these checks yourself, use the permission lens in Flow simulations."
+ },
+ "filtering": {
+  "title": "Content filtering: guardrails on text",
+  "intro": "A content filter reads text and decides whether it may pass. The other layers work on actions; this one works on words. It can sit at a gateway between the harness and the model, at the model provider, or in a hook inside the harness.",
+  "can_title": "What it can do",
+  "cannot_title": "What it cannot do",
+  "can": [
+   {
+    "title": "Screen what goes to the model.",
+    "text": "Prompts, file contents and tool results can be checked, and secrets or personal data redacted or blocked, before they leave your network."
+   },
+   {
+    "title": "Screen what comes back.",
+    "text": "The model's reply can be checked before the harness or the reader sees it."
+   },
+   {
+    "title": "Apply one policy to everyone.",
+    "text": "A filter at the gateway covers every harness and every person whose requests go through it."
+   },
+   {
+    "title": "Leave a record.",
+    "text": "Each block is logged, which shows what people and agents are trying to send."
+   }
+  ],
+  "cannot": [
+   {
+    "title": "Judge an action.",
+    "text": "A command that deletes the wrong folder contains nothing sensitive, so it passes."
+   },
+   {
+    "title": "Catch everything.",
+    "text": "Rewording, encoding, another language, or splitting text across messages can get past patterns and classifiers."
+   },
+   {
+    "title": "Avoid false alarms.",
+    "text": "Test data that looks like a card number is blocked too. Too many false alarms, and people look for a way around the filter."
+   },
+   {
+    "title": "See traffic that does not pass through it.",
+    "text": "It reads what goes to and from the model. A command that copies a file to another machine never crosses it."
+   }
+  ],
+  "note": "On an air-gapped system the gateway is your own service, so the filter's rules and its logs are yours to set and to read."
+ },
+ "caveats": {
+  "title": "Caveats",
+  "intro": "Where guardrails most often fail in practice.",
+  "items": [
+   {
+    "title": "A rule matches text, not behavior.",
+    "text": "Deny rm and the model can use find, a script, or bash -c. For outcomes, use the sandbox."
+   },
+   {
+    "title": "Allowing a command allows everything it runs.",
+    "text": "Allow the test runner and you have allowed whatever the test files execute."
+   },
+   {
+    "title": "Approval fatigue.",
+    "text": "After the twentieth prompt, people click yes. Keep ask rules for rare, serious actions so that an approval still means something."
+   },
+   {
+    "title": "A refusal is feedback.",
+    "text": "The model reads the denial and may find another route to the same result. That is usually helpful, and sometimes exactly what you were preventing."
+   },
+   {
+    "title": "The sandbox has edges.",
+    "text": "It usually wraps shell commands only. Built-in file tools, hooks and MCP servers run outside it and need rules of their own."
+   },
+   {
+    "title": "Guardrails in the prompt cost tokens.",
+    "text": "Every instruction is sent again on every request, and still enforces nothing."
+   },
+   {
+    "title": "Every tool needs covering.",
+    "text": "A rule written for the shell does not cover a tool that an MCP server adds. Check what your rules say about each tool the agent can call, including a subagent's."
+   },
+   {
+    "title": "Injected text aims at the softest layer.",
+    "text": "A web page or a file can contain instructions. Only the model's judgment stands between that text and a tool call, unless a harder layer is behind it."
+   }
+  ]
+ },
+ "practice": {
+  "title": "Practice: which layer?",
+  "intro": "For each requirement, choose the layer you would rely on.",
+  "choices": {
+   "instruction": "An instruction",
+   "harness": "A harness rule or hook",
+   "sandbox": "A sandbox or scoped access",
+   "filter": "A content filter"
+  },
+  "right": "Matches the recommendation. ",
+  "wrong": "Not quite. ",
+  "score": "{matched} of {answered} answered match the recommendation. {left} to go.",
+  "items": [
+   {
+    "id": "p1",
+    "text": "New files should follow the team's naming style.",
+    "answer": "instruction",
+    "explanation": "A preference, not a safety matter. If it is ignored now and then, nothing is harmed."
+   },
+   {
+    "id": "p2",
+    "text": "No command the agent runs may reach the internet, however it is written.",
+    "answer": "sandbox",
+    "explanation": "Only network isolation holds against every way of writing the command."
+   },
+   {
+    "id": "p3",
+    "text": "Customer account numbers must never be sent to the model.",
+    "answer": "filter",
+    "explanation": "This is about text leaving for the model, which is what a filter reads."
+   },
+   {
+    "id": "p4",
+    "text": "Every edit to a file under tests/ must be checked for removed assertions.",
+    "answer": "harness",
+    "explanation": "A hook can inspect the content of the edit before it is applied."
+   },
+   {
+    "id": "p5",
+    "text": "Pushing to the main branch must always need a person's approval.",
+    "answer": "harness",
+    "explanation": "An ask rule forces a human decision even when another rule would allow the call."
+   },
+   {
+    "id": "p6",
+    "text": "The agent must not be able to change production data, even if it finds a way to connect.",
+    "answer": "sandbox",
+    "explanation": "Give it a read-only account. Then no rule and no judgment has to hold."
+   }
+  ]
+ },
+ "takeaways": {
+  "title": "What to take away",
+  "points": [
+   "An instruction is a request. Only a layer that runs outside the model can refuse.",
+   "A harness rule stops what it matches. It reads the call's text, so guard outcomes with a sandbox.",
+   "A content filter reads text going to and from the model. It does not judge actions.",
+   "Layer them: instructions for preferences, rules and hooks for known actions, a sandbox and scoped access for what must never happen."
+  ]
+ }
+}
