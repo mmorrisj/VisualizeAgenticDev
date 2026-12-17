@@ -632,6 +632,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.27**
+- Inside an extension (section 6.6): the scene is redrawn with two layouts like the other stages. Wide is a 1200 by 570 landscape drawing with larger type; under 620 px the scene switches to a 400 by 438 tall layout with larger shapes and shorter labels (tool names, pipe labels and the request/reply labels are dropped there; the two bar labels stack). The layout is chosen from the scene width at each step and redrawn when the width crosses 620. Steps, motion and numbers are unchanged.
+
 **v2.26**
 - Inside an extension (section 6.6): the four lenses play in the same full-width stage as the other pages (lens tabs, step label and caption on top; scene; legend, controls and seek bar in the footer). The context readouts and the recorded wire messages move to the section below the stage and still follow the current step. The step label is "Step k of n" within the current lens. The drawing itself is unchanged.
 

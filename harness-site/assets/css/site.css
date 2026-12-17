@@ -840,6 +840,18 @@ kbd {
 
 /* Inside an extension (section 6.7). */
 .ix-stage .tabs { margin: 0 0 10px; }
+.ix-scene .ix-box-title { font-family: var(--font-display); font-weight: 500; font-size: 19px; letter-spacing: -0.01em; }
+.ix-scene .ix-small, .ix-scene .label-muted { font-size: 13.5px; }
+.ix-scene .ix-bar-title { font-size: 15px; }
+.ix-scene .ix-callout { font-size: 16px; }
+.ix-scene .ix-seg-label { font-size: 13px; }
+.ix-scene .ix-model .ix-box { fill: var(--stage-model); }
+.ix-scene .ix-harness .ix-box { fill: var(--stage-frame); }
+.ix-scene.ix-tall .ix-box-title { font-size: 14.5px; }
+.ix-scene.ix-tall .ix-small, .ix-scene.ix-tall .label-muted { font-size: 11px; }
+.ix-scene.ix-tall .ix-bar-title { font-size: 12.5px; }
+.ix-scene.ix-tall .ix-callout { font-size: 12.5px; }
+.ix-scene.ix-tall .ix-pipe { stroke-width: 2.5; }
 .ix-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 20px 48px; align-items: start; }
 @media (max-width: 760px) {
   .ix-detail { grid-template-columns: 1fr; }
