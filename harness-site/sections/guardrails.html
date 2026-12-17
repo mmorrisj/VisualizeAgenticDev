@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guardrails | Inside the Harness</title>
+  <script>try{var t=localStorage.getItem('harness-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-name" href="../index.html"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="9.5" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="1.5 3" stroke-linecap="round"/><rect x="6.5" y="7.5" width="9" height="7" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.8"/></svg>Inside the Harness</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="../sections/anatomy.html">Harness anatomy</a></li>
+          <li><a href="../sections/loop.html">The agent loop</a></li>
+          <li><a href="../sections/context.html">The context window</a></li>
+          <li><a href="../sections/tokens.html">Token growth</a></li>
+          <li><a href="../sections/extensions.html">Choosing an extension</a></li>
+          <li><a href="../sections/inside-extensions.html">Inside an extension</a></li>
+          <li><a href="../sections/subagents.html">Subagents</a></li>
+          <li><a href="../sections/guardrails.html">Guardrails</a></li>
+          <li><a href="../sections/storage.html">What the harness keeps</a></li>
+          <li><a href="../sections/flows.html">Flow simulations</a></li>
+          <li><a href="../sections/prompt-lab.html">Prompts across models</a></li>
+          <li><a href="../sections/discovery.html">Finding the right data</a></li>
+          <li><a href="../sections/verify.html">Checking the answer</a></li>
+          <li><a href="../sections/review.html">Final review</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="button" id="theme-toggle">Theme</button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <p class="badge">Section 8 of 14</p>
+    <h1>Guardrails</h1>
+    <p class="concept" data-content="concept"></p>
+    <p class="note"><span class="badge">Illustrative</span> A session and outcomes written for this page, not a recording.</p>
+
+    <!-- The scenario the animation replays. -->
+    <section class="scenario" aria-labelledby="scenario-heading">
+      <div>
+        <h2 id="scenario-heading" class="scenario-kicker"></h2>
+        <p id="scenario-text"></p>
+      </div>
+      <dl class="scenario-facts" id="scenario-facts"></dl>
+    </section>
+
+    <!-- A. One risky call, tried against each layer. -->
+    <section class="stage" aria-label="One risky call, layer by layer">
+      <div class="stage-pin">
+        <div class="stage-inner">
+          <div class="stage-text">
+            <p class="stage-step" id="guardrails-status"></p>
+            <p class="stage-caption-text" id="guardrails-caption" aria-live="polite"></p>
+            <p class="stage-motion" id="guardrails-motion" hidden>Your device asks for reduced motion, so this stays still. <button type="button" class="button">Turn on motion</button></p>
+          </div>
+          <div class="stage-scene" id="guardrails-scene"></div>
+          <div class="stage-foot">
+            <div class="stage-controls">
+              <ul class="legend" id="guardrails-legend"></ul>
+              <div class="stepper">
+                <button type="button" class="button button-primary" id="guardrails-play" aria-pressed="false">Play</button>
+                <button type="button" class="button" id="guardrails-prev">Back</button>
+                <button type="button" class="button" id="guardrails-next">Next</button>
+              </div>
+              <label class="stage-seek"><span class="visually-hidden">Position in the walkthrough</span>
+                <input type="range" id="guardrails-seek" min="0" max="8" step="0.01" value="0">
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- B. Where each guardrail lives. -->
+    <section class="section-block section-after-stage" aria-labelledby="layers-title">
+      <h2 id="layers-title"></h2>
+      <p class="note" id="layers-intro"></p>
+      <div class="grid-wrap panel store-wrap">
+        <table class="store-table">
+          <thead id="layers-head"></thead>
+          <tbody id="layers-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- C. How a call is handled, content filtering, caveats. -->
+    <section class="section-block" aria-labelledby="handling-title">
+      <h2 id="handling-title"></h2>
+      <p class="note" id="handling-intro"></p>
+      <ol class="rules gr-steps" id="handling-steps"></ol>
+      <p class="note"><span id="handling-note"></span> <a href="flows.html">Open Flow simulations</a></p>
+    </section>
+
+    <section class="section-block" aria-labelledby="filtering-title">
+      <h2 id="filtering-title"></h2>
+      <p class="note" id="filtering-intro"></p>
+      <div class="when-grid">
+        <div>
+          <h3 id="can-title"></h3>
+          <ul class="rules" id="can-list"></ul>
+        </div>
+        <div>
+          <h3 id="cannot-title"></h3>
+          <ul class="rules" id="cannot-list"></ul>
+        </div>
+      </div>
+      <p class="note" id="filtering-note"></p>
+    </section>
+
+    <section class="section-block" aria-labelledby="caveats-title">
+      <h2 id="caveats-title"></h2>
+      <p class="note" id="caveats-intro"></p>
+      <ul class="rules" id="caveats-list"></ul>
+    </section>
+
+    <!-- D. Practice. -->
+    <section class="section-block" aria-labelledby="practice-title">
+      <h2 id="practice-title"></h2>
+      <p class="note" id="practice-intro"></p>
+      <ol class="scenarios" id="practice-list"></ol>
+      <p class="scenario-score" id="practice-score" aria-live="polite"></p>
+    </section>
+
+    <section class="section-block panel finding" data-content="takeaways" aria-labelledby="takeaways-title" hidden>
+      <h2 id="takeaways-title"></h2>
+      <ol></ol>
+    </section>
+
+    <section class="section-block panel quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check your understanding</h2>
+      <div id="quiz" data-quiz="guardrails"></div>
+    </section>
+
+    <p class="section-block"><a href="../index.html" data-content="module-link">Go deeper: Module 2, Hard controls</a></p>
+    <p class="note" id="guardrails-note"></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>Numbers come from running the course harness unless marked illustrative.</span>
+      <span><a href="../index.html">Course map</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="../assets/js/guardrails.js"></script>
+  <script type="module" src="../assets/js/quiz.js"></script>
+</body>
+</html>

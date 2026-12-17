@@ -79,6 +79,9 @@ CONTENT_SCHEMAS = {
     "subagents.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "scenario": dict,
                        "stage": dict, "events": list, "cost": dict, "when": dict, "brief": dict,
                        "caveats": dict, "practice": dict, "takeaways": dict},
+    "guardrails.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "scenario": dict,
+                        "stage": dict, "events": list, "layers": dict, "handling": dict, "filtering": dict,
+                        "caveats": dict, "practice": dict, "takeaways": dict},
     "storage.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "scenario": dict,
                      "zones": list, "stores": list, "context": dict, "counter": str, "events": list,
                      "table": dict, "spill": dict, "takeaways": dict},
@@ -307,6 +310,90 @@ def check_subagents(report: Report, path: pathlib.Path, data: dict) -> None:
                 report.error(path, f"practice.items[{i}].answer is not one of the choices")
 
 
+def check_guardrails(report: Report, path: pathlib.Path, data: dict) -> None:
+    """Guardrails: the stage draws three layers and two folders, every event is a kind it
+    knows, and what each event says happened agrees with the layers that were on."""
+    check_keys(report, path, data.get("scenario"), {"heading": str, "text": str, "facts": list}, "scenario")
+    stage = data.get("stage") if isinstance(data.get("stage"), dict) else {}
+    check_keys(report, path, stage, {"model": dict, "gates": list, "tiles": list, "labels": dict, "legend": list}, "stage")
+    check_keys(report, path, stage.get("model"), {key: str for key in (
+        "label", "sub", "instruction", "instruction_short", "instruction_note")}, "stage.model")
+    check_keys(report, path, stage.get("labels"), {key: str for key in (
+        "total", "of", "on", "off", "passed", "refused", "redacted", "files")}, "stage.labels")
+    gates = [g for g in stage.get("gates", []) if isinstance(g, dict)]
+    for i, gate in enumerate(gates):
+        check_keys(report, path, gate, {"id": str, "label": str, "short": str, "by": str}, f"stage.gates[{i}]")
+    if [g.get("id") for g in gates] != ["filter", "rules", "sandbox"]:
+        report.error(path, "stage.gates must be filter, rules, sandbox, in the order a call meets them")
+    tiles = {t.get("id"): t for t in stage.get("tiles", []) if isinstance(t, dict)}
+    if set(tiles) != {"project", "shared"}:
+        report.error(path, "stage.tiles must be the two folders the stage draws: project and shared")
+    for i, entry in enumerate(stage.get("legend", [])):
+        check_keys(report, path, entry, {"kind": str, "label": str}, f"stage.legend[{i}]")
+        if isinstance(entry, dict) and entry.get("kind") not in {"call", "refused", "result", "redacted"}:
+            report.error(path, f"stage.legend[{i}].kind is not a packet the stage draws")
+    events = data.get("events", [])
+    for i, event in enumerate(events):
+        where = f"events[{i}]"
+        check_keys(report, path, event, {"kind": str, "caption": str, "gates": dict, "world": dict, "card": dict, "verdict": str}, where)
+        if not isinstance(event, dict):
+            continue
+        check_keys(report, path, event.get("card"), {"label": str, "text": str}, f"{where}.card")
+        kind = event.get("kind")
+        if kind not in {"ask", "call", "result", "end"}:
+            report.error(path, f"{where}.kind '{kind}' is not one the stage draws")
+        on = event.get("gates") if isinstance(event.get("gates"), dict) else {}
+        if set(on) != {"rules", "sandbox"} or not all(isinstance(v, bool) for v in on.values()):
+            report.error(path, f"{where}.gates must say whether rules and sandbox are on")
+        world = event.get("world") if isinstance(event.get("world"), dict) else {}
+        for tile_id, tile in tiles.items():
+            if world.get(tile_id) not in (tile.get("states") or {}):
+                report.error(path, f"{where}.world.{tile_id} is not a state that folder has a label for")
+        if kind in {"call", "result"} and event.get("target") not in tiles:
+            report.error(path, f"{where} needs a target folder")
+        if kind == "call":
+            stop = event.get("stop")
+            if stop is not None and (stop not in {"rules", "sandbox"} or not on.get(stop)):
+                report.error(path, f"{where} is stopped by a layer that is not on")
+            # A call that is stopped leaves the folders alone; a sandbox that is on protects the shared folder.
+            if stop is not None and (world.get("shared") == "deleted" or world.get("project") == "cleaned"):
+                report.error(path, f"{where} is stopped, so it cannot have changed a folder")
+            if on.get("sandbox") and world.get("shared") == "deleted":
+                report.error(path, f"{where} deletes the shared folder with the sandbox on")
+        if kind == "result" and not (event.get("card") or {}).get("text_after"):
+            report.error(path, f"{where} needs card.text_after: what the filter leaves")
+    if not events or events[0].get("kind") != "ask" or events[-1].get("kind") != "end":
+        report.error(path, "events must start with 'ask' and finish with 'end'")
+    layers = data.get("layers")
+    check_keys(report, path, layers, {"title": str, "intro": str, "columns": list, "rows": list}, "layers")
+    if isinstance(layers, dict):
+        width = len(layers.get("columns", []))
+        for i, row in enumerate(layers.get("rows", [])):
+            if not isinstance(row, list) or len(row) != width or not all(isinstance(c, str) and c.strip() for c in row):
+                report.error(path, f"layers.rows[{i}] needs one non-empty cell for each column")
+    handling = data.get("handling")
+    check_keys(report, path, handling, {"title": str, "intro": str, "steps": list, "note": str}, "handling")
+    filtering = data.get("filtering")
+    check_keys(report, path, filtering, {"title": str, "intro": str, "can_title": str, "can": list,
+                                         "cannot_title": str, "cannot": list, "note": str}, "filtering")
+    caveats = data.get("caveats")
+    check_keys(report, path, caveats, {"title": str, "intro": str, "items": list}, "caveats")
+    groups = [("handling.steps", (handling or {}).get("steps", [])), ("filtering.can", (filtering or {}).get("can", [])),
+              ("filtering.cannot", (filtering or {}).get("cannot", [])), ("caveats.items", (caveats or {}).get("items", []))]
+    for where, items in groups:
+        for i, item in enumerate(items):
+            check_keys(report, path, item, {"title": str, "text": str}, f"{where}[{i}]")
+    practice = data.get("practice")
+    check_keys(report, path, practice, {"title": str, "intro": str, "choices": dict, "right": str, "wrong": str,
+                                        "score": str, "items": list}, "practice")
+    if isinstance(practice, dict):
+        choices = set((practice.get("choices") or {}).keys())
+        for i, item in enumerate(practice.get("items", [])):
+            check_keys(report, path, item, {"id": str, "text": str, "answer": str, "explanation": str}, f"practice.items[{i}]")
+            if isinstance(item, dict) and item.get("answer") not in choices:
+                report.error(path, f"practice.items[{i}].answer is not one of the choices")
+
+
 def check_storage(report: Report, path: pathlib.Path, data: dict) -> None:
     """What the harness keeps: stores sit in known zones, and every event moves between known places."""
     zones = {z.get("id") for z in data.get("zones", []) if isinstance(z, dict)}
@@ -426,6 +513,8 @@ def check_content(report: Report) -> None:
             check_extensions(report, path, data)
         if path.name == "subagents.json" and isinstance(data, dict):
             check_subagents(report, path, data)
+        if path.name == "guardrails.json" and isinstance(data, dict):
+            check_guardrails(report, path, data)
         if path.name == "storage.json" and isinstance(data, dict):
             check_storage(report, path, data)
         if path.name == "tokens.json" and isinstance(data, dict):

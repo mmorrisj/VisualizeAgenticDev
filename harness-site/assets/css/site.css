@@ -1749,6 +1749,40 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .stage-svg .sa-ghost-label { fill: var(--text); font-weight: 600; }
 .sa-svg.is-followup .sa-window.is-main .sa-report { stroke: var(--text); stroke-width: 2; }
 
+/* Guardrails stage: a call travelling through the layers that can refuse it. */
+.stage-svg .gr-muted { fill: var(--muted); }
+.stage-svg .gr-state { fill: var(--muted); font-family: var(--font-mono); letter-spacing: 0.1em; }
+.gr-track { fill: none; stroke: var(--stage-line); stroke-width: 1.5; stroke-dasharray: 3 6; }
+.gr-pill { fill: none; stroke: var(--stage-line); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.stage-svg .gr-pill-text { fill: var(--text); }
+.gr-model.is-active .stage-model-box { stroke-width: 4; }
+.gr-gate-frame { fill: var(--surface); stroke: var(--accent); stroke-width: 2; transition: stroke 200ms, fill 200ms; }
+.stage-svg .gr-gate-label { font-family: var(--font-display); letter-spacing: -0.01em; }
+.gr-gate.is-off .gr-gate-frame { stroke: var(--stage-line); stroke-dasharray: 6 5; fill: none; }
+.gr-gate.is-pass .gr-gate-frame { fill: var(--stage-frame); }
+.gr-gate.is-stop .gr-gate-frame { stroke: var(--danger); stroke-width: 3.5; }
+.stage-svg .gr-gate.is-stop .gr-state { fill: var(--danger); font-weight: 700; }
+.gr-gate.is-redact .gr-gate-frame { stroke-width: 3.5; fill: var(--stage-frame); }
+.stage-svg .gr-gate.is-redact .gr-state, .stage-svg .gr-gate.is-pass .gr-state { fill: var(--accent); }
+.gr-tile-frame { fill: var(--surface); stroke: var(--stage-line); stroke-width: 1.5; transition: stroke 250ms; }
+.stage-svg .gr-tile-label { font-family: var(--font-mono); }
+.gr-tile.is-deleted .gr-tile-frame { stroke: var(--danger); stroke-width: 3; stroke-dasharray: 6 5; }
+.stage-svg .gr-tile.is-deleted .gr-muted { fill: var(--danger); font-weight: 700; }
+.stage-svg .gr-tile.is-deleted .gr-tile-label { text-decoration: line-through; }
+.gr-tile.is-cleaned .gr-tile-frame { stroke: var(--accent); stroke-width: 2.5; }
+.stage-svg .gr-tile.is-cleaned .gr-muted { fill: var(--accent); font-weight: 700; }
+.gr-packet { stroke: var(--surface); stroke-width: 1.5; }
+.gr-packet.is-call { fill: var(--role-model); }
+.gr-packet.is-refused { fill: var(--danger); }
+.gr-packet.is-result { fill: var(--role-result); }
+.gr-packet.is-redacted { fill: var(--accent); }
+.stage-svg .gr-card-text { font-family: var(--font-mono); }
+.stage-svg .gr-card-text.is-redacted { fill: var(--accent); }
+.stage-svg .gr-verdict { fill: var(--muted); }
+.stage-svg .gr-verdict.is-stop { fill: var(--text); font-weight: 600; }
+.stage-svg .gr-verdict.is-harm { fill: var(--danger); font-weight: 600; }
+.gr-steps { list-style: decimal; padding-left: 1.4em; max-width: 46em; }
+.gr-steps li { margin: 10px 0; line-height: 1.5; }
 .when-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 48px; align-items: start; }
 .when-grid .rules li { margin: 10px 0; line-height: 1.5; }
 #caveats-list li { margin: 10px 0; line-height: 1.5; max-width: 78ch; }

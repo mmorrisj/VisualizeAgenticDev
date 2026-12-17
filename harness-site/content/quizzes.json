@@ -11,6 +11,7 @@
       "ext-formatter",
       "inside-subagent-return",
       "sub-detail-gone",
+      "guard-rule-text",
       "storage-clear-not-enough",
       "review-rm-build",
       "lab-private-gap",
@@ -473,6 +474,58 @@
       ],
       "answer": 1,
       "explanation": "The main model did not see the test output or the search results, only a report about them. A summary is a claim to check, like any other report."
+    },
+    {
+      "id": "guard-instruction",
+      "section": "guardrails",
+      "prompt": "Your instructions file says never to delete files outside the project. What does that guarantee?",
+      "choices": [
+        "Nothing: the model is asked, and may still write the call",
+        "The harness blocks any delete outside the project",
+        "The model cannot produce such a command at all",
+        "The operating system refuses the delete when it runs"
+      ],
+      "answer": 0,
+      "explanation": "An instruction is text in the context. The model usually follows it, but nothing enforces it. A guarantee needs a layer outside the model."
+    },
+    {
+      "id": "guard-rule-text",
+      "section": "guardrails",
+      "prompt": "A deny rule blocks rm outside the project. The model then uses find with -delete, and it runs. Why?",
+      "choices": [
+        "The model overrode the rule by insisting",
+        "The rule matched the command's text, not what it does",
+        "Deny rules apply only to the first attempt in a session",
+        "find is on a built-in list of commands that always run"
+      ],
+      "answer": 1,
+      "explanation": "A rule compares a pattern with the call's text. A different command with the same effect does not match. A sandbox limits the effect itself."
+    },
+    {
+      "id": "guard-filter-scope",
+      "section": "guardrails",
+      "prompt": "A gateway content filter is on. Which of these is it able to stop?",
+      "choices": [
+        "A shell command that deletes the wrong folder",
+        "An edit that removes a test's assertions",
+        "A file containing an API key being sent to the model",
+        "A script that copies files to another machine"
+      ],
+      "answer": 2,
+      "explanation": "A content filter reads the text going to and from the model. It can catch a key in that text. It does not judge what a command or an edit will do."
+    },
+    {
+      "id": "guard-boundary",
+      "section": "guardrails",
+      "prompt": "Which layer still holds if the model is fooled and every pattern rule misses the call?",
+      "choices": [
+        "A firmer instruction at the top of the system prompt",
+        "An allow rule that lists the safe commands",
+        "An approval prompt that the user has grown used to",
+        "A sandbox enforced by the operating system"
+      ],
+      "answer": 3,
+      "explanation": "The sandbox acts on what the process actually tries to do, so it does not depend on the model's judgment or on a pattern matching."
     },
     {
       "id": "storage-memory-is-files",
