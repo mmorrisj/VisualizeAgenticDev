@@ -84,7 +84,7 @@ CONTENT_SCHEMAS = {
                      "table": dict, "spill": dict, "takeaways": dict},
     "flows.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "flows": list, "ui": dict,
                    "takeaways": dict},
-    "inside-extensions.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "task": str,
+    "inside-extensions.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "task": str, "scenario": dict,
                                "lenses": list, "measured": dict, "session": dict, "ledger": dict, "takeaways": dict},
     "prompt-lab.json": {"id": str, "concept": str, "module_link": str, "source_note": str, "scope": str,
                         "scenario": dict, "stage": dict,

@@ -16,7 +16,7 @@
   that script, which check.py also runs, so all three agree on every total.
 */
 
-import { initPage, initSection } from "./common.js";
+import { initPage, initSection, fillScenario } from "./common.js";
 import { el, text, createScene, setSceneLabel, setSceneInteractive } from "./scene.js";
 import { createClock } from "./stage-clock.js";
 import { runStagePlayer } from "./stage-player.js";
@@ -868,7 +868,10 @@ async function main() {
   initPage();
   const data = await initSection("inside-extensions");
   if (!data) return;
-  document.getElementById("task-text").textContent = data.task;
+  fillScenario({
+    ...data.scenario,
+    facts: data.scenario.facts.map((fact) => ({ ...fact, value: fact.value.replace("{task}", data.task) })),
+  });
   document.getElementById("source-note").textContent = data.source_note;
   renderLegend(document.getElementById("lens-legend"), ["system", "tools", "user", "model", "result", "skill", "subagent"]);
   renderLegend(document.getElementById("ledger-legend"), ["system", "tools", "skill", "subagent"]);
