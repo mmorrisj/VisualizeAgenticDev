@@ -294,7 +294,7 @@
    },
    {
     "title": "Its requests are kept like any others.",
-    "text": "Whatever a subagent reads is sent to the model endpoint and may be logged, as on the page about what the harness keeps."
+    "text": "Whatever a subagent reads is sent to the model service and may be logged, as the page on where your data is kept shows."
    },
    {
     "title": "Even unused, it costs a little.",
