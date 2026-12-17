@@ -839,7 +839,13 @@ kbd {
 }
 
 /* Inside an extension (section 6.7). */
-.ix-player { grid-template-columns: minmax(0, 1.75fr) minmax(400px, 1fr); }
+.ix-stage .tabs { margin: 0 0 10px; }
+.ix-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 20px 48px; align-items: start; }
+@media (max-width: 760px) {
+  .ix-detail { grid-template-columns: 1fr; }
+  .ix-stage .tabs { flex-wrap: nowrap; gap: 0; margin-bottom: 6px; }
+  .ix-stage .tab { padding: 6px 9px; font-size: 0.86rem; white-space: nowrap; }
+}
 .scene .ix-box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
 .scene .ix-box-title { font-weight: 700; font-size: 15px; fill: var(--text); }
 .scene .ix-small { font-size: 12px; fill: var(--muted); }
@@ -1615,11 +1621,9 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 .stage-foot { grid-template-columns: 1fr; padding-top: 12px; }
 .stage-controls { grid-template-columns: minmax(0, 1fr) auto minmax(180px, 320px); align-items: center; gap: 12px 28px; }
 .stage-controls .legend { margin: 0; }
-.ix-caption { margin: 8px 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-.ix-caption .stage-caption-text { min-height: 2.6em; max-width: 46em; }
 @media (max-width: 760px) {
   .stage-text { padding-bottom: 8px; }
-  .stage-text .stage-caption-text, .ix-caption .stage-caption-text { min-height: 6.5em; }
+  .stage-text .stage-caption-text { min-height: 6.5em; }
   .stage-controls { grid-template-columns: 1fr; gap: 10px; }
 }
 

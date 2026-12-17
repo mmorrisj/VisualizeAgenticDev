@@ -632,6 +632,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.26**
+- Inside an extension (section 6.6): the four lenses play in the same full-width stage as the other pages (lens tabs, step label and caption on top; scene; legend, controls and seek bar in the footer). The context readouts and the recorded wire messages move to the section below the stage and still follow the current step. The step label is "Step k of n" within the current lens. The drawing itself is unchanged.
+
 **v2.25**
 - Inside an extension opens like the other pages: a Measured badge line and a "The scenario" block (`scenario` in `inside-extensions.json`; `{task}` in a fact is filled from `task`). The five longest home page card summaries are cut to 17 words or fewer.
 
