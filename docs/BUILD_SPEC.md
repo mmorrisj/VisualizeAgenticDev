@@ -645,6 +645,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.31**
+- Flow simulations (network and data): wording says "model service" where it said "endpoint", matching "Where your data is kept". Ids and the diagram's node labels are unchanged.
+
 **v2.30**
 - Final review: the take-aways gain one on where data is kept, and the heading reads "The course in eight ideas". Leftover wording that used the storage page's old name or "endpoint log" (a Subagents caveat, one quiz explanation) now matches "Where your data is kept".
 

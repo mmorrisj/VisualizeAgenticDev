@@ -622,7 +622,7 @@
     {
       "id": "flows-retention",
       "section": "flows",
-      "prompt": "Public egress is blocked and the model uses an internal endpoint. Where can file content still persist?",
+      "prompt": "Public egress is blocked and the model uses an internal model service. Where can file content still persist?",
       "choices": [
         "Only in the original file because the network is isolated",
         "In configured internal body logs and local transcripts",
@@ -630,7 +630,7 @@
         "Only in the prompt cache, which expires within minutes"
       ],
       "answer": 1,
-      "explanation": "Egress controls transport across a boundary. Internal gateway or endpoint body logs, local transcripts, and content-enabled telemetry need their own access and retention review."
+      "explanation": "Egress controls transport across a boundary. Internal gateway or model service body logs, local transcripts, and content-enabled telemetry need their own access and retention review."
     },
     {
       "id": "lab-technique",

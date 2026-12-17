@@ -173,7 +173,7 @@
       "title": "Operate on an air gap",
       "concept": "Account for processes, destinations, and retained data beyond the model.",
       "prompt": "Follow one file’s content through a session, then count which local and internal copies still hold it after the session is cleared.",
-      "lab": "Use the module’s egress audit and model-capability checks. Trace endpoint, gateway, and transcript storage.",
+      "lab": "Use the module’s egress audit and model-capability checks. Trace model service, gateway, and transcript storage.",
       "coverage": "Animated walkthrough + hands-on lab",
       "section": "storage",
       "visual_link": "sections/storage.html",
