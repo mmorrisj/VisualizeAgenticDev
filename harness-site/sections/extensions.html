@@ -39,16 +39,10 @@
     <p class="concept" data-content="concept"></p>
     <p class="note"><span class="badge">Measured</span> Token costs come from installing the course's example plugin. The order of the session is scripted.</p>
 
-    <ul class="rules" id="rules"></ul>
-
     <!-- One session, played: who triggers each mechanism and what it adds. -->
-    <section class="section-block" aria-labelledby="timeline-title">
-      <h2 id="timeline-title"></h2>
-      <p class="note" id="timeline-intro"></p>
-    </section>
     <section class="scenario" aria-labelledby="timeline-scenario-heading">
       <div>
-        <h3 id="timeline-scenario-heading" class="scenario-kicker"></h3>
+        <h2 id="timeline-scenario-heading" class="scenario-kicker"></h2>
         <p id="timeline-scenario-text"></p>
       </div>
       <dl class="scenario-facts" id="timeline-scenario-facts"></dl>
@@ -78,7 +72,11 @@
         </div>
       </div>
     </section>
-    <p class="note section-after-stage" id="timeline-note"></p>
+    <section class="section-block section-after-stage" aria-labelledby="timeline-title">
+      <h2 id="timeline-title"></h2>
+      <ul class="rules" id="rules"></ul>
+      <p class="note" id="timeline-note"></p>
+    </section>
 
     <!-- A. Decision flow. -->
     <section class="section-block" aria-labelledby="flow-heading">

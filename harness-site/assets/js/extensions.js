@@ -354,7 +354,6 @@ const LEGEND = [["instructions", "Instructions file"], ["tools", "Tool definitio
 
 function createTimeline(timeline) {
   document.getElementById("timeline-title").textContent = timeline.title;
-  document.getElementById("timeline-intro").textContent = timeline.intro;
   document.getElementById("timeline-note").textContent = timeline.source_note;
   document.getElementById("timeline-scenario-heading").textContent = timeline.scenario.heading;
   document.getElementById("timeline-scenario-text").textContent = timeline.scenario.text;
