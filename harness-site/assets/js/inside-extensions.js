@@ -559,9 +559,8 @@ function lensOn(state) {
 
 function createLenses(data) {
   const els = {
-    section: document.getElementById("lens-panel").closest("section"),
+    section: document.getElementById("lens-scene").closest("section"),
     tabs: document.getElementById("lens-tabs"),
-    panel: document.getElementById("lens-panel"),
     intro: document.getElementById("lens-intro"),
     scene: document.getElementById("lens-scene"),
     status: document.getElementById("lens-status"),
@@ -602,7 +601,7 @@ function createLenses(data) {
     b.className = "tab";
     b.id = `lens-tab-${l.id}`;
     b.setAttribute("role", "tab");
-    b.setAttribute("aria-controls", "lens-panel");
+    b.setAttribute("aria-controls", "lens-scene");
     b.textContent = l.label;
     b.addEventListener("click", () => player.jumpTo(starts[li]));
     b.addEventListener("keydown", (event) => {
@@ -650,7 +649,7 @@ function createLenses(data) {
       b.setAttribute("aria-selected", String(selected));
       b.tabIndex = selected ? 0 : -1;
     });
-    els.panel.setAttribute("aria-labelledby", `lens-tab-${lens.id}`);
+    els.scene.setAttribute("aria-labelledby", `lens-tab-${lens.id}`);
     els.intro.textContent = lens.intro;
     els.always.textContent = tokens(ctx.alwaysTotal);
     els.conv.textContent = tokens(ctx.convTotal);
@@ -677,7 +676,7 @@ function createLenses(data) {
     els: { caption: els.text, status: els.status, play: els.play, prev: els.back, next: els.next, seek: els.seek, motionNote: els.motion },
     mount: (callbacks) => createClock(els.scene, { end: flat.length, render, ...callbacks }),
     caption: (k) => fill(flat[k].step.text, data),
-    status: (k) => `${flat[k].lens.label}: step ${flat[k].i + 1} of ${flat[k].lens.steps.length}`,
+    status: (k) => `Step ${flat[k].i + 1} of ${flat[k].lens.steps.length}`,
     rate: () => 0.45,
   });
 

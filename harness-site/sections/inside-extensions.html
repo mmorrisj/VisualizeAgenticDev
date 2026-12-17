@@ -48,42 +48,48 @@
       <dl class="scenario-facts" id="scenario-facts"></dl>
     </section>
 
-    <!-- Lenses: one session, opened up four ways. -->
-    <section class="section-block" aria-labelledby="lens-heading">
-      <h2 id="lens-heading">One session, four lenses</h2>
-      <div class="tabs" role="tablist" aria-labelledby="lens-heading" id="lens-tabs"></div>
-      <div id="lens-panel" role="tabpanel">
-        <p class="note" id="lens-intro"></p>
-        <div class="ix-caption">
-          <p class="stage-step" id="lens-status"></p>
-          <div aria-live="polite">
-            <p class="stage-caption-text" id="lens-text"></p>
+    <!-- Lenses: one session, opened up four ways, as a stage like the other pages. -->
+    <section class="stage ix-stage" aria-label="One session, four lenses">
+      <div class="stage-pin">
+        <div class="stage-inner">
+          <div class="stage-text">
+            <div class="tabs" role="tablist" aria-label="Lens" id="lens-tabs"></div>
+            <p class="stage-step" id="lens-status"></p>
+            <p class="stage-caption-text" id="lens-text" aria-live="polite"></p>
+            <p class="stage-motion" id="lens-motion" hidden>Your device asks for reduced motion, so this stays still. <button type="button" class="button">Turn on motion</button></p>
+          </div>
+          <div class="stage-scene" id="lens-scene" role="tabpanel"></div>
+          <div class="stage-foot">
+            <div class="stage-controls">
+              <ul class="legend" id="lens-legend"></ul>
+              <div class="stepper">
+                <button type="button" class="button button-primary" id="lens-play" aria-pressed="false">Play</button>
+                <button type="button" class="button" id="lens-back">Back</button>
+                <button type="button" class="button" id="lens-next">Next</button>
+              </div>
+              <label class="stage-seek"><span class="visually-hidden">Position in the walkthrough</span>
+                <input type="range" id="lens-seek" min="0" max="28" step="0.01" value="0">
+              </label>
+            </div>
           </div>
         </div>
-        <div class="sandbox tour-player ix-player">
-          <div>
-            <div class="visual-frame" id="lens-scene"></div>
-            <ul class="legend" id="lens-legend"></ul>
-          </div>
+      </div>
+    </section>
 
-          <div class="panel tour-caption">
-            <dl class="readouts ix-meter" id="lens-meter">
-              <dt>On every request</dt><dd class="mono" id="meter-always"></dd>
-              <dt>Conversation so far</dt><dd class="mono" id="meter-conv"></dd>
-              <dt>Context now</dt><dd class="mono" id="meter-total"></dd>
-              <dt id="meter-sub-label" hidden>Subagent's own context</dt><dd class="mono" id="meter-sub" hidden></dd>
-            </dl>
-            <p class="stage-motion" id="lens-motion" hidden>Your device asks for reduced motion, so this stays still. <button type="button" class="button">Turn on motion</button></p>
-            <div class="stepper">
-              <button type="button" class="button button-primary" id="lens-play" aria-pressed="false">Play</button>
-              <button type="button" class="button" id="lens-back">Back</button>
-              <button type="button" class="button" id="lens-next">Next</button>
-            </div>
-            <label class="stage-seek"><span class="visually-hidden">Position in the walkthrough</span><input type="range" id="lens-seek" min="0" max="28" step="0.01" value="0"></label>
-            <p class="note keys">Keys: <kbd>Space</kbd> play or pause, <kbd>Left</kbd> <kbd>Right</kbd> step</p>
-            <h3 class="ix-wire-title" id="wire-title"></h3>
-            <div class="ix-wire" id="lens-wire" tabindex="0" aria-labelledby="wire-title"></div>
-          </div>
+    <!-- What the step above did to the request, and the recorded messages behind it. -->
+    <section class="section-block section-after-stage" aria-labelledby="lens-heading">
+      <h2 id="lens-heading">One session, four lenses</h2>
+      <p class="note" id="lens-intro"></p>
+      <div class="ix-detail">
+        <dl class="readouts ix-meter" id="lens-meter">
+          <dt>On every request</dt><dd class="mono" id="meter-always"></dd>
+          <dt>Conversation so far</dt><dd class="mono" id="meter-conv"></dd>
+          <dt>Context now</dt><dd class="mono" id="meter-total"></dd>
+          <dt id="meter-sub-label" hidden>Subagent's own context</dt><dd class="mono" id="meter-sub" hidden></dd>
+        </dl>
+        <div>
+          <h3 class="ix-wire-title" id="wire-title"></h3>
+          <div class="ix-wire" id="lens-wire" tabindex="0" aria-labelledby="wire-title"></div>
         </div>
       </div>
     </section>
