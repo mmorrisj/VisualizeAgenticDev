@@ -528,17 +528,17 @@
       "explanation": "The sandbox acts on what the process actually tries to do, so it does not depend on the model's judgment or on a pattern matching."
     },
     {
-      "id": "storage-memory-is-files",
+      "id": "storage-service-copies",
       "section": "storage",
-      "prompt": "A new session starts and the assistant \"remembers\" a preference from last week. Where did that come from?",
+      "prompt": "After a spill you delete the transcript, the prompt history and the memory file. Which copies are still there?",
       "choices": [
-        "The model's weights were updated after last week's session",
-        "The endpoint's prompt cache kept last week's conversation",
-        "The harness loaded a memory file from disk into the context",
-        "The gateway replayed its log of last week's requests"
+        "None: those three files were every copy that was made",
+        "Only the prompt cache, until it expires in a few minutes",
+        "Only the usage log, which keeps a path but no content",
+        "The gateway log, the service's request log, and their backups"
       ],
-      "answer": 2,
-      "explanation": "The model keeps nothing between requests. The harness saved a note to a file and loaded that file into the context when the new session started."
+      "answer": 3,
+      "explanation": "You cleared what the harness wrote. Every request also went through the gateway to the model service, and their logs and backups are cleared only by the teams that run them."
     },
     {
       "id": "storage-clear-not-enough",
@@ -554,17 +554,17 @@
       "explanation": "Clearing changes what the model sees next. The transcript, the memory file, and the gateway and endpoint logs still hold what they were given."
     },
     {
-      "id": "storage-cache-lifetime",
+      "id": "storage-script-output",
       "section": "storage",
-      "prompt": "Which of these stores removes its copy by itself within minutes?",
+      "prompt": "A deny rule stops the agent reading the payroll folder. The agent then runs a script that queries the payroll database. What happens to the rows the script prints?",
       "choices": [
-        "The session transcript on disk",
-        "The endpoint's prompt cache",
-        "The gateway's request log",
-        "The harness's memory file"
+        "The deny rule blocks them, because they are payroll data",
+        "They stay inside the script and are discarded when it ends",
+        "They go into the context, the transcript and the next request",
+        "They are saved to disk but are never sent to the model"
       ],
-      "answer": 1,
-      "explanation": "A prompt cache holds the start of a recent request for a few minutes and then expires. The others keep their copy until a clean-up setting or a person removes it."
+      "answer": 2,
+      "explanation": "A file rule covers file paths, not what a command can reach. Whatever a script prints is a tool result: it is collected into the context and the transcript and sent with every later request."
     },
     {
       "id": "storage-spill-first",

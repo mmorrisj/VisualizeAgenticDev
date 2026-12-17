@@ -1,11 +1,11 @@
 /*
-  storage-stage.js: the walkthrough on "What the harness keeps".
+  storage-stage.js: the walkthrough on "Where your data is kept".
 
-  One persistent SVG with three zones: stores on this machine's disk, the
-  context window (this session only), and stores elsewhere on the network.
-  Each thing written or sent is a small square that travels from where it
-  came from to the store that now holds it. Squares that carry the content
-  of the one sensitive file are red, so the eye can follow where it went.
+  One persistent SVG with three columns, one per holder: your machine, the
+  harness (the context window, and the files it writes), and the model
+  service. Each thing written or sent is a small square that travels from
+  where it came from to the store that now holds it. Squares that carry
+  sensitive content are red, so the eye can follow where it went.
 
   Time is in event units: t = k + p means event k + 1 is p of the way
   through. The scene is a pure function of t.
@@ -14,27 +14,31 @@
 import { el, text, createScene } from "./scene.js";
 import { createClock } from "./stage-clock.js";
 
+// Stores on your machine and at the service are stacked in side columns.
+// The harness's own files sit in a two-column grid under the context.
 const LAYOUTS = {
   wide: {
     width: 1200, height: 640,
-    zones: { disk: { x: 36, w: 336 }, memory: { x: 432, w: 336 }, network: { x: 828, w: 336 } },
-    zoneY: 34, zoneH: 560,
-    row: { h: 74, y0: 92, step: 92, pad: 14 },
-    context: { x: 452, y: 196, w: 296, h: 236 },
-    you: { x: 600, y: 122, r: 26 },
-    chip: 13, block: { w: 30, h: 20, perRow: 7, gap: 6 },
-    counter: { x: 600, y: 520 },
+    zones: { local: { x: 30, w: 290 }, harness: { x: 350, w: 500 }, service: { x: 880, w: 290 } },
+    zoneY: 30, zoneH: 584,
+    row: { h: 66, y0: 92, step: 84, pad: 14 },
+    context: { x: 370, y: 164, w: 460, h: 176 },
+    grid: { y0: 372, step: 80, h: 66, w: 222, gap: 16 },
+    you: { x: 600, y: 112, r: 24 },
+    chip: 13, block: { w: 30, h: 20, perRow: 11, gap: 6 },
+    counter: { x: 600, y: 552 },
     sub: true,
   },
   tall: {
-    width: 400, height: 580,
-    zones: { disk: { x: 6, w: 186 }, network: { x: 208, w: 186 }, memory: { x: 60, w: 280 } },
+    width: 400, height: 634,
+    zones: { local: { x: 6, w: 186 }, service: { x: 208, w: 186 }, harness: { x: 60, w: 280 } },
     zoneY: 20, zoneH: 0,
     row: { h: 40, y0: 44, step: 48, pad: 6 },
-    context: { x: 70, y: 352, w: 260, h: 136 },
+    context: { x: 70, y: 356, w: 260, h: 100 },
+    grid: { y0: 474, step: 46, h: 40, w: 126, gap: 8 },
     you: null,
     chip: 9, block: { w: 24, h: 16, perRow: 8, gap: 5 },
-    counter: { x: 200, y: 530 },
+    counter: { x: 200, y: 586 },
     sub: false,
   },
 };
@@ -49,6 +53,7 @@ const FADE = [0.15, 0.8];
 export function buildPlan(content) {
   const chips = [];
   const alive = { context: [] };
+  const sources = new Set(content.stores.filter((s) => s.source).map((s) => s.id));
   for (const store of content.stores) {
     alive[store.id] = [];
     (store.initial || []).forEach((sensitive) => {
@@ -83,7 +88,7 @@ export function buildPlan(content) {
     const touched = new Set(moves.flatMap((m) => [m.from, m.to]));
     return { open, highlight: Boolean(event.highlight), touched };
   });
-  return { chips, steps };
+  return { chips, steps, sources };
 }
 
 /** Is this square in place at time (k, p)? Returns 0..1 presence. */
@@ -96,11 +101,11 @@ function presence(chip, k, p) {
   return shown;
 }
 
-/** Stores (and the context) that hold the file's content at time (k, p). The source file is not counted. */
+/** Stores (and the context) that hold sensitive content at time (k, p). Where it started is not counted. */
 export function holders(plan, k, p) {
   const held = new Set();
   for (const chip of plan.chips) {
-    if (chip.sensitive && chip.store !== "files" && presence(chip, k, p) >= 1) held.add(chip.store);
+    if (chip.sensitive && !plan.sources.has(chip.store) && presence(chip, k, p) >= 1) held.add(chip.store);
   }
   return held;
 }
@@ -154,8 +159,8 @@ export function mountStorageStage(container, content, { onFrame = () => {}, onAr
     for (const zone of content.zones) {
       const Z = L.zones[zone.id];
       if (wide) el("rect", { class: "st-zone", x: Z.x, y: L.zoneY, width: Z.w, height: L.zoneH, rx: 18 }, svg);
-      const ty = zone.id === "memory" && !wide ? C.y - 12 : L.zoneY + (wide ? 26 : 12);
-      text(svg, Z.x + (wide ? 16 : zone.id === "memory" ? 10 : 2), ty, zone.label.toUpperCase(), { class: "stage-kicker" });
+      const ty = zone.id === "harness" && !wide ? C.y - 12 : L.zoneY + (wide ? 26 : 12);
+      text(svg, Z.x + (wide ? 16 : zone.id === "harness" ? 10 : 2), ty, zone.label.toUpperCase(), { class: "stage-kicker" });
       if (wide) text(svg, Z.x + 16, L.zoneY + 44, zone.note, { class: "stage-caption" });
     }
 
@@ -167,10 +172,12 @@ export function mountStorageStage(container, content, { onFrame = () => {}, onAr
     text(context, C.x + 16, C.y + (wide ? 30 : 22), content.context.label, { class: "stage-node-label", style: wide ? "" : "font-size:14px" });
     if (wide) text(context, C.x + 16, C.y + 50, content.context.note, { class: "stage-caption" });
     const closed = text(context, C.x + C.w / 2, C.y + C.h / 2 + 14, "session closed: nothing here", { "text-anchor": "middle", class: "stage-caption" });
+    const mid = C.x + C.w / 2;
     const side = {
-      disk: wide ? { x: C.x, y: C.y + C.h / 2 } : { x: 200, y: C.y },
-      network: wide ? { x: C.x + C.w, y: C.y + C.h / 2 } : { x: 200, y: C.y },
-      you: { x: C.x + C.w / 2, y: C.y },
+      local: wide ? { x: C.x, y: C.y + C.h / 2 } : { x: mid, y: C.y },
+      service: wide ? { x: C.x + C.w, y: C.y + C.h / 2 } : { x: mid, y: C.y },
+      harness: { x: mid, y: C.y + C.h },
+      you: { x: mid, y: C.y },
     };
     let youAt = { x: C.x + C.w / 2, y: C.y - 26 };
     if (L.you) {
@@ -187,28 +194,40 @@ export function mountStorageStage(container, content, { onFrame = () => {}, onAr
     for (const store of content.stores) {
       const Z = L.zones[store.zone];
       const i = counts[store.zone] = (counts[store.zone] ?? -1) + 1;
-      const x = Z.x + L.row.pad;
-      const w = Z.w - L.row.pad * 2;
-      const y = L.row.y0 + i * L.row.step;
+      const inGrid = store.zone === "harness";
+      const G = L.grid;
+      const left = i % 2 === 0;
+      const x = inGrid ? (left ? mid - G.gap / 2 - G.w : mid + G.gap / 2) : Z.x + L.row.pad;
+      const w = inGrid ? G.w : Z.w - L.row.pad * 2;
+      const h = inGrid ? G.h : L.row.h;
+      const y = inGrid ? G.y0 + Math.floor(i / 2) * G.step : L.row.y0 + i * L.row.step;
       const g = el("g", { class: "st-store" }, svg);
-      el("rect", { class: "st-store-shape", x, y, width: w, height: L.row.h, rx: 12 }, g);
-      text(g, x + (wide ? 14 : 8), y + (wide ? 28 : 17), wide ? store.label : store.short, { class: "stage-node-label", style: wide ? "" : "font-size:12.5px" });
-      if (wide) text(g, x + 14, y + 50, store.kept, { class: "stage-caption" });
-      const edge = { x: store.zone === "disk" ? x + w : x, y: y + L.row.h / 2 };
+      el("rect", { class: "st-store-shape", x, y, width: w, height: h, rx: 12 }, g);
+      text(g, x + (wide ? 14 : 8), y + (wide ? 27 : 17), wide ? store.label : store.short, { class: "stage-node-label", style: wide ? "" : "font-size:12.5px" });
+      if (wide) text(g, x + 14, y + 48, store.kept, { class: "stage-caption" });
       const to = side[store.zone];
-      const route = wide ? curve(edge, { x: (edge.x + to.x) / 2, y: edge.y }, to) : [edge, { x: 200, y: edge.y }, to];
+      let edge;
+      let route;
+      if (inGrid) {
+        // Up the gap between the two grid columns, into the bottom of the context.
+        edge = { x: left ? x + w : x, y: y + h / 2 };
+        route = [edge, { x: mid, y: edge.y }, to];
+      } else {
+        edge = { x: store.zone === "local" ? x + w : x, y: y + h / 2 };
+        route = wide ? curve(edge, { x: (edge.x + to.x) / 2, y: edge.y }, to) : [edge, { x: mid, y: edge.y }, to];
+      }
       const wire = el("path", { class: "stage-wire", d: `M${route.map((pt) => `${pt.x} ${pt.y}`).join(" L")}` }, wires);
       const slot = (n) => (wide
-        ? { x: x + w - 14 - L.chip - n * (L.chip + 4), y: y + 14 }
-        : { x: x + 8 + n * (L.chip + 3), y: y + L.row.h - L.chip - 6 });
-      stores[store.id] = { g, wire, edge, route, slot, zone: store.zone };
+        ? { x: x + w - 14 - L.chip - n * (L.chip + 4), y: y + 12 }
+        : { x: x + w - 8 - L.chip - n * (L.chip + 3), y: y + h - L.chip - 6 });
+      stores[store.id] = { g, wire, edge, route, slot, zone: store.zone, centre: { x: x + w / 2, y: y + h / 2 } };
     }
 
     // Every square, drawn once and moved by render().
     const B = L.block;
     const blockSlot = (n) => ({
       x: C.x + 16 + (n % B.perRow) * (B.w + B.gap),
-      y: C.y + (wide ? 68 : 34) + Math.floor(n / B.perRow) * (B.h + B.gap),
+      y: C.y + (wide ? 66 : 32) + Math.floor(n / B.perRow) * (B.h + B.gap),
     });
     const layer = el("g", {}, svg);
     const chips = plan.chips.map((chip) => {
@@ -223,6 +242,7 @@ export function mountStorageStage(container, content, { onFrame = () => {}, onAr
       let route = null;
       const centre = { x: at.x + size.w / 2, y: at.y + size.h / 2 };
       if (chip.from === "you") route = [youAt, side.you, centre];
+      else if (chip.from !== "context" && chip.store !== "context" && chip.from) route = [stores[chip.from].centre, centre];
       else if (chip.from === "context") route = [...stores[chip.store].route].reverse().concat([centre]);
       else if (chip.from) route = stores[chip.from].route.concat([centre]);
       return { node, at, size, route };
@@ -230,7 +250,7 @@ export function mountStorageStage(container, content, { onFrame = () => {}, onAr
 
     const N = L.counter;
     text(svg, N.x, N.y, content.counter, { "text-anchor": "middle", class: "stage-caption" });
-    const number = text(svg, N.x, N.y + (wide ? 50 : 34), "0", { "text-anchor": "middle", class: "stage-number st-count", style: `font-size:${wide ? 46 : 30}px` });
+    const number = text(svg, N.x, N.y + (wide ? 44 : 32), "0", { "text-anchor": "middle", class: "stage-number st-count", style: `font-size:${wide ? 40 : 28}px` });
 
     parts = { svg, L, stores, context, closed, chips, number };
   }
@@ -269,7 +289,7 @@ export function mountStorageStage(container, content, { onFrame = () => {}, onAr
 
     const held = holders(plan, k, p);
     for (const [id, store] of Object.entries(parts.stores)) {
-      store.g.classList.toggle("has-sensitive", held.has(id) || id === "files");
+      store.g.classList.toggle("has-sensitive", held.has(id) || plan.sources.has(id));
       store.g.classList.toggle("is-hot", step.highlight && p > 0.15 && held.has(id));
       store.g.classList.toggle("is-active", step.touched.has(id) && p < 1);
       store.wire.classList.toggle("is-live", step.touched.has(id) && p < 1);
@@ -284,7 +304,7 @@ export function mountStorageStage(container, content, { onFrame = () => {}, onAr
     parts.number.classList.toggle("is-hot", held.size > 0);
 
     const names = [...held].map((id) => label[id]).join(", ");
-    const text_ = `Step ${k + 1} of ${END}. ${held.size ? `The file's content is held in ${held.size} place${held.size === 1 ? "" : "s"}: ${names}.` : "No copy of the file's content has been made yet."} ${step.open ? "The session is open." : "The session is closed and the context is empty."}`;
+    const text_ = `Step ${k + 1} of ${END}. ${held.size ? `Sensitive content is held in ${held.size} place${held.size === 1 ? "" : "s"}: ${names}.` : "No copy of sensitive content has been made yet."} ${step.open ? "The session is open." : "The session is closed and the context is empty."}`;
     if (text_ !== lastLabel) { lastLabel = text_; parts.svg.setAttribute("aria-label", text_); }
   }
 

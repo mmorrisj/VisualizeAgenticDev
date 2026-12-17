@@ -43,7 +43,7 @@ Development tooling (linters, a test runner) is allowed only if it's optional, a
 6. Inside an extension (section 6.7)
 6a. Subagents (section 6.12; seventh page in the navigation)
 6b. Guardrails (section 6.13; eighth page in the navigation)
-6c. What the harness keeps (section 6.11; ninth page in the navigation)
+6c. Where your data is kept (section 6.11; ninth page in the navigation)
 7. Flow simulations: permissions, verification, network/data
 8. Knowledge checks (one per section, plus a final review)
 9. Finding the right data (section 6.9)
@@ -84,7 +84,7 @@ harness-site/
 │       ├── tokens-stage.js    # token growth's two sessions, drawn as a stage
 │       ├── extensions-stage.js # the chooser's one-session walkthrough, drawn as a stage
 │       ├── subagents-stage.js # subagents: a main window, two subagent windows, briefs out and summaries back
-│       ├── storage-stage.js   # what the harness keeps: one file's content followed through its stores
+│       ├── storage-stage.js   # where your data is kept: sensitive content followed through its stores
 │       ├── discovery-stage.js # finding the right data: three tool designs as three budgets
 │       ├── verify-stage.js    # checking the answer: one report, three verifiers
 │       ├── cache-stage.js     # token growth: what each request reuses from the cache, and the one miss
@@ -512,17 +512,17 @@ Manual checks before each phase review:
 
 If Playwright and a browser are available offline in your environment, browser tests are welcome, but `check.py` and the manual checklist are the required minimum.
 
-### 6.11 What the harness keeps
+### 6.11 Where your data is kept
 
-**Concept:** the model remembers nothing; everything that lasts is something the harness, or a system behind it, wrote down. Pairs with Module 6, section 4.
+**Concept:** the model remembers nothing, but copies are kept by three holders: your machine, the harness, and the service that hosts the model. The reader can clear only the first two. Pairs with Module 6, section 4.
 
-**Signature moment:** A stage (section 5) that follows one file's content through a session. Three zones: stores on this machine's disk (project files, instructions file, memory file, transcript, usage log), the context window (this session only), and stores elsewhere on the network (gateway log, model endpoint log, prompt cache, telemetry). Each thing written or sent is a small square that travels from its source to the store that now holds it; squares carrying the content of one sensitive file are red, a store holding one gets a red outline, and a counter shows how many places hold it. Twelve events: session start loads the instructions and memory files; your message goes to the context and transcript; the file is read; transcript and usage log are written; the request passes the gateway and endpoint; prompt cache and telemetry; a note quoting the file is saved to memory; compaction shrinks the context only; the session closes and the context empties; the cache entry expires; a new session reloads the memory file and sends the content out again; the spill is noticed.
+**Signature moment:** A stage (section 5) that follows sensitive content through a session. It enters three ways: typed into the prompt, read from a file, printed by a script that queries a database. Three columns, one per holder: your machine (project files, beyond the folder, files a script wrote, instructions file), the harness (the context window, with transcript, prompt history, memory file and usage log in a grid under it), and the model service (gateway log, request log, prompt cache, review copies, telemetry, backups). Each thing written or sent is a small square that travels to the store that now holds it; sensitive ones are red. A counter shows the number of places holding sensitive content. The session is compacted, closed, and reopened the next day, when the memory file puts the content back.
 
-**Below the stage:** the same stores as a table (what each holds, how long, who can clear it), an ordered list for when something spills (stop the session; do not ask the agent to clean up; report before deleting; list every store; each store is cleared by its owner; check what loads at session start), and five ways to make a spill smaller beforehand. The page states that the reader's own organization's procedure comes first.
+**Below the stage:** "Three ways in" (a table: for typed, read and printed content, what is left on your machine, what the harness writes, what makes it risky); the same stores as a table grouped by holder (what each holds, how long, who can clear it); seven questions to ask the people who run the model service; an ordered list for when something spills; and seven ways to make a spill smaller beforehand. The page states that the reader's own organization's procedure comes first, and states no service's policy.
 
-**Content (`storage.json`):** `scenario`, `zones` (disk, memory, network), `stores` (each with `zone`, `label`, `short`, `kept`, `holds`, `how_long`, `cleared_by`, optional `initial` squares), `context`, `counter`, `events` (each a `caption` and any of `moves` `{from, to, sensitive?}`, `compact`, `close`, `open`, `clears`, `highlight`), `table`, `spill`, `takeaways`. `{places}` in a caption is filled with the number of places holding the content after that event. The session is illustrative and the source note says so; the only product-specific statements are the ones Module 6 makes.
+**Content (`storage.json`):** `scenario`, `zones` (local, harness, service), `stores` (each with `zone`, `label`, `short`, `kept`, `holds`, `how_long`, `cleared_by`, optional `initial` squares and `source`; at most four in the harness zone), `context`, `counter`, `events` (each a `caption` and any of `moves` `{from, to, sensitive?}`, `compact`, `close`, `open`, `clears`, `highlight`), `routes`, `table`, `ask`, `spill`, `takeaways`. `{places}` in a caption is filled with the count at that event.
 
-**Acceptance:** every move has the context at exactly one end (the validator checks it); the counter equals the number of red-outlined places other than the source file; clearing, compacting and closing change the context only.
+**Acceptance:** a move has the context at one end, or stays with one holder (the validator checks it); the counter equals the number of red-outlined places other than the sources; clearing, compacting and closing change the context only.
 
 ### 6.12 Subagents
 
@@ -645,6 +645,13 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.29**
+- "What the harness keeps" (section 6.11) is renamed "Where your data is kept" and regrouped by who holds a copy: your machine, the harness, the model service. `storage.json` zones are now `local`, `harness`, `service`.
+- The stage follows sensitive content entering three ways (typed into the prompt, read from a file, printed by a script) through 14 stores in 12 events. New stores: "Beyond the folder" and "Files a script wrote" (your machine), "Prompt history" (harness), "Review copies" and "Backups" (service). A store marked `source` is where content starts and is not counted. A move may now skip the context when both ends have the same holder (a script writing a file; a log going to backup).
+- New sections below the stage: "Three ways in" (`routes`: what each route leaves on your machine, what the harness writes, what makes it risky) and "What to ask the people who run the model service" (`ask`, seven questions). The store table is grouped by holder. Spill steps and preventive measures name all three holders.
+- The page describes kinds of store a hosted service can have and states no service's policy or retention period.
+- Quiz: `storage-memory-is-files` and `storage-cache-lifetime` are replaced by `storage-service-copies` and `storage-script-output`.
+
 **v2.28**
 - New page, "Guardrails" (section 6.13), eighth of fourteen, between "Subagents" and "What the harness keeps". A scenario block and a stage of eight events in which one risky tool call is tried against an instruction, a content filter, a harness deny rule and a sandbox; then a table of where each kind of guardrail lives, the order in which a harness checks one call, what a content filter can and cannot do, caveats, a six-item practice, take-aways and four quiz questions (one added to the Final review). Content is `content/guardrails.json`; the stage is `assets/js/guardrails-stage.js` with wide and tall layouts; `check_guardrails` in `tools/check.py` checks that each event's outcome agrees with the layers that are on. Every page's nav and "Section N of 14" badge are updated.
 

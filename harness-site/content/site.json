@@ -62,9 +62,9 @@
     {
       "id": "storage",
       "page": "sections/storage.html",
-      "title": "What the harness keeps",
-      "summary": "Where a session's data is saved, logged and cached, and what a spill leaves behind.",
-      "activity": "Follow one file's content"
+      "title": "Where your data is kept",
+      "summary": "What is collected on your machine, by the harness and at the model service, and who can clear it.",
+      "activity": "Follow sensitive content"
     },
     {
       "id": "flows",
