@@ -81,7 +81,7 @@ async function main() {
 
   for (const [id, part] of [["replay", content.replay], ["laba", content.lab_a]]) {
     document.getElementById(`${id}-title`).textContent = part.title;
-    document.getElementById(`${id}-intro`).textContent = part.intro;
+    if (part.intro) document.getElementById(`${id}-intro`).textContent = part.intro;
   }
   fillScenario(content.scenario);
   document.getElementById("source-note").textContent = content.source_note;

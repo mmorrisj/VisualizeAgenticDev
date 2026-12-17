@@ -138,7 +138,7 @@ async function main() {
   if (!content) return;
   for (const [id, part] of [["compare", content.compare], ["cache", content.caching]]) {
     document.getElementById(`${id}-title`).textContent = part.title;
-    document.getElementById(`${id}-intro`).textContent = part.intro;
+    if (part.intro) document.getElementById(`${id}-intro`).textContent = part.intro;
   }
   fillScenario(content.scenario);
   document.getElementById("source-note").textContent = content.source_note;

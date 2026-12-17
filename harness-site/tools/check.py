@@ -1176,7 +1176,7 @@ def check_tokens(report: Report, path: pathlib.Path, data: dict) -> None:
     never exceed a request's size."""
     check_keys(report, path, data.get("scenario"), {"heading": str, "text": str, "facts": list}, "scenario")
     compare = data.get("compare", {})
-    check_keys(report, path, compare, {"title": str, "intro": str, "finding": str, "compaction_note": str}, "compare")
+    check_keys(report, path, compare, {"title": str, "finding": str, "compaction_note": str}, "compare")
     # The page fills these from the two sessions; an unknown name would show as raw braces.
     for name in re.findall(r"\{(\w+)\}", str(compare.get("finding", ""))):
         if name not in ("final", "total", "broad_n", "focused_n"):
@@ -1223,7 +1223,7 @@ def check_context(report: Report, path: pathlib.Path, data: dict) -> None:
     """Replay parts must add up to each request's measured size."""
     check_keys(report, path, data.get("scenario"), {"heading": str, "text": str, "facts": list}, "scenario")
     replay = data.get("replay", {})
-    check_keys(report, path, replay, {"title": str, "intro": str, "limit": int, "threshold": float, "requests": list}, "replay")
+    check_keys(report, path, replay, {"title": str, "limit": int, "threshold": float, "requests": list}, "replay")
     for i, req in enumerate(replay.get("requests", [])):
         check_keys(report, path, req, {"n": int, "reported": int, "parts": dict, "results": list, "caption": str}, f"replay.requests[{i}]")
         if not isinstance(req, dict) or not isinstance(req.get("parts"), dict):
