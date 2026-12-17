@@ -4,7 +4,7 @@
  "module_link": "../course/modules/06-air-gapped-operation/README.md",
  "source_note": "The course's mini-harness keeps only a usage log (file paths and full commands) and reads AGENTS.md; products such as Claude Code also keep session transcripts on disk and clean them up after a configurable number of days. Module 6 lists the questions to ask about each store.",
  "scenario": {
-  "heading": "The session you are about to watch",
+  "heading": "The scenario",
   "text": "You ask an assistant which customers have overdue invoices. It reads one file to find out. Later it turns out that file held something this system is not approved for. Watch how many places a copy ends up in before anyone notices.",
   "facts": [
    {
@@ -335,8 +335,7 @@
   "points": [
    "The model keeps nothing. Memory is files the harness loads again at the start of each session.",
    "Anything the agent reads is copied: into the context, the transcript, and every request sent to the model.",
-   "Clearing or compacting the conversation changes the context only. Disk and network copies stay.",
-   "A prompt cache lasts minutes and expires by itself. Logs and transcripts last until someone removes them.",
+   "Clearing or compacting changes the context only. A prompt cache expires in minutes; logs and transcripts stay until someone removes them.",
    "After a spill, the memory and instructions files matter most: they put content back into every new session."
   ]
  }

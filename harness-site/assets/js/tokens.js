@@ -60,7 +60,7 @@ function createCompare(compare, ratios) {
       return stage;
     },
     caption: (k) => fill(compare.captions[k], values(k)),
-    status: (k) => `Request ${k + 1} of ${compare.captions.length}`,
+    status: (k) => `Step ${k + 1} of ${compare.captions.length}`,
     rate: () => 0.6,
   });
 
@@ -118,7 +118,7 @@ function createCaching(caching) {
       return stage;
     },
     caption,
-    status: (k) => `Request ${k + 1} of ${caching.requests.length}`,
+    status: (k) => `Step ${k + 1} of ${caching.requests.length}`,
     rate: () => 0.5,
   });
 

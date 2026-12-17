@@ -64,7 +64,7 @@
       "page": "sections/flows.html",
       "title": "Flow simulations",
       "summary": "Trace permission decisions, verification evidence, and where request data travels.",
-      "activity": "Change a setup. Follow the consequences."
+      "activity": "Change a setup and follow it"
     },
     {
       "id": "prompt-lab",

@@ -1395,7 +1395,11 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
   .stage-foot { grid-template-columns: 1fr; gap: 10px; padding-top: 10px; }
   .stage-caption-text { font-size: 1.02rem; min-height: 5.2em; }
   .stage .legend, .stage-hint { display: none; }
+  .only-wide { display: none; }
+  .stage .stepper { flex-wrap: nowrap; gap: 6px; }
+  .stage .stepper .button { padding-inline: 12px; white-space: nowrap; }
 }
+@media (min-width: 761px) { .only-narrow { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .stage-wire, .stage-caption-text.is-fresh { animation: none; }

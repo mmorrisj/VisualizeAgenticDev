@@ -302,7 +302,7 @@
   "title": "One session: who triggers each mechanism, and what it adds",
   "intro": "The animation plays one session with five mechanisms installed. Watch which ones the model chooses and which ones the harness runs regardless; pause or step through it at any point.",
   "scenario": {
-   "heading": "The session this plays",
+   "heading": "The scenario",
    "text": "A practice project has a failing test. The harness has an instructions file, and one plugin that installs a skill, an MCP server, a subagent and a hook.",
    "facts": [
     {
