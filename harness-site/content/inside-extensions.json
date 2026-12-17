@@ -3,6 +3,28 @@
   "concept": "Each mechanism changes a different part of the request. An MCP server adds tool definitions and a separate process; a skill adds a short description now and its body later; a subagent runs a second conversation in its own context; a plugin brings all of them at once.",
   "module_link": "../course/modules/05-extensibility/README.md",
   "source_note": "Real messages and sizes, scripted sequence. Tool results, file contents, the MCP server's replies, and the hook's exit codes come from running the course's Module 5 examples against a fresh practice-app copy (tools/measure_inside_extensions.py). The model's tool calls and the subagent's summary are written for this page, because the course harness cannot run MCP servers, skills, or subagents. Tokens use the course harness's estimate of about 4 characters per token.",
+  "scenario": {
+    "heading": "The scenario",
+    "text": "One coding session in a small practice app, with the course's example plugin installed. The page replays that session four times, each time looking at one mechanism.",
+    "facts": [
+      {
+        "label": "You ask",
+        "value": "\"{task}\""
+      },
+      {
+        "label": "Installed",
+        "value": "The practice-toolkit plugin: an MCP server, a skill, a subagent and a hook"
+      },
+      {
+        "label": "The four lenses",
+        "value": "MCP server, skill, subagent, plugin"
+      },
+      {
+        "label": "What to watch",
+        "value": "What each one adds to the request, and when"
+      }
+    ]
+  },
   "lenses": [
     {
       "id": "mcp",

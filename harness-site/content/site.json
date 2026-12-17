@@ -42,21 +42,21 @@
       "id": "inside-extensions",
       "page": "sections/inside-extensions.html",
       "title": "Inside an extension",
-      "summary": "What an MCP server, a skill, a subagent, and a plugin each add to every request, and when.",
+      "summary": "What an MCP server, a skill, a subagent, and a plugin each add to a request.",
       "activity": "Open the wire messages"
     },
     {
       "id": "subagents",
       "page": "sections/subagents.html",
       "title": "Subagents",
-      "summary": "A second loop with its own window: what it sees, what comes back, what it costs, and when delegating helps or hurts.",
+      "summary": "A second loop with its own window: what comes back, and when delegating helps.",
       "activity": "Watch one job delegated"
     },
     {
       "id": "storage",
       "page": "sections/storage.html",
       "title": "What the harness keeps",
-      "summary": "Where a session's data is saved, logged and cached, how memory comes back, and what a spill leaves behind.",
+      "summary": "Where a session's data is saved, logged and cached, and what a spill leaves behind.",
       "activity": "Follow one file's content"
     },
     {
@@ -77,14 +77,14 @@
       "id": "discovery",
       "page": "sections/discovery.html",
       "title": "Finding the right data",
-      "summary": "An agent looks for one dataset among 200. What its tools return decides whether it finds it, and what the search costs.",
+      "summary": "An agent looks for one dataset among 200. What its tools return decides whether it finds it.",
       "activity": "Change the tool design"
     },
     {
       "id": "verify",
       "page": "sections/verify.html",
       "title": "Checking the answer",
-      "summary": "A finished analysis with a wrong number reads like one with a right number. Which checks tell them apart, and what a false alarm costs.",
+      "summary": "A wrong number reads like a right one. Which checks tell them apart, and at what cost.",
       "activity": "Build a verifier"
     },
     {
