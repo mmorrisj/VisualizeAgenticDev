@@ -645,6 +645,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.30**
+- Final review: the take-aways gain one on where data is kept, and the heading reads "The course in eight ideas". Leftover wording that used the storage page's old name or "endpoint log" (a Subagents caveat, one quiz explanation) now matches "Where your data is kept".
+
 **v2.29**
 - "What the harness keeps" (section 6.11) is renamed "Where your data is kept" and regrouped by who holds a copy: your machine, the harness, the model service. `storage.json` zones are now `local`, `harness`, `service`.
 - The stage follows sensitive content entering three ways (typed into the prompt, read from a file, printed by a script) through 14 stores in 12 events. New stores: "Beyond the folder" and "Files a script wrote" (your machine), "Prompt history" (harness), "Review copies" and "Backups" (service). A store marked `source` is where content starts and is not counted. A move may now skip the context when both ends have the same holder (a script writing a file; a log going to backup).
