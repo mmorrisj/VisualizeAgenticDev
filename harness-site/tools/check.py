@@ -1074,7 +1074,7 @@ def check_inside_extensions(report: Report, path: pathlib.Path, data: dict) -> N
 def check_extensions_timeline(report: Report, path: pathlib.Path, timeline: dict) -> None:
     """The played session: every event names known rows, every size it shows
     matches the measured figure it is taken from."""
-    check_keys(report, path, timeline, {"title": str, "intro": str, "scenario": dict, "rows": list, "plugin": dict,
+    check_keys(report, path, timeline, {"title": str, "scenario": dict, "rows": list, "plugin": dict,
                                         "events": list, "source_note": str}, "timeline")
     if not isinstance(timeline, dict):
         return
