@@ -1,7 +1,7 @@
 import { mountWorld, setSceneInteractive } from "./scene.js";
 
 /*
-  common.js: shared behaviour for every page.
+  common.js: shared behavior for every page.
 
   - Theme toggle (light / dark, remembered when storage is available)
   - Content loading from content/*.json

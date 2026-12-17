@@ -180,7 +180,7 @@ Every section also names one **signature moment**: the single visual the student
 **Visual:** a central model node surrounded by the six harness components: Instructions, Tools, Context, Permissions, Memory, Interface. A "You" node sits outside the harness boundary; "Your files, shell, APIs" sits outside on the other side.
 
 **Interactions:**
-- The page opens with a short scenario ("summarise yesterday's emails") and a self-playing stage (section 5) of twelve events: the request moves from you through Interface, Memory, Instructions, Context, the model, Tools, Permissions and your mailbox, back through Context and the model to you. A card under the picture names what the request is carrying at each event. The last event shows the model alone. Pause, Back, Next, the arrow keys and a scrub bar control it.
+- The page opens with a short scenario ("summarize yesterday's emails") and a self-playing stage (section 5) of twelve events: the request moves from you through Interface, Memory, Instructions, Context, the model, Tools, Permissions and your mailbox, back through Context and the model to you. A card under the picture names what the request is carrying at each event. The last event shows the model alone. Pause, Back, Next, the arrow keys and a scrub bar control it.
 - Below the stage, "Explore the parts": clicking a component highlights it and fills the side panel with: what it does, why it matters, and which module covers it.
 - A toggle "Show model only" fades out every component, leaving the model alone with no path to files or tools, to make the point that the model cannot act by itself.
 
@@ -517,7 +517,7 @@ If Playwright and a browser are available offline in your environment, browser t
 
 **Signature moment:** A stage (section 5) that follows one file's content through a session. Three zones: stores on this machine's disk (project files, instructions file, memory file, transcript, usage log), the context window (this session only), and stores elsewhere on the network (gateway log, model endpoint log, prompt cache, telemetry). Each thing written or sent is a small square that travels from its source to the store that now holds it; squares carrying the content of one sensitive file are red, a store holding one gets a red outline, and a counter shows how many places hold it. Twelve events: session start loads the instructions and memory files; your message goes to the context and transcript; the file is read; transcript and usage log are written; the request passes the gateway and endpoint; prompt cache and telemetry; a note quoting the file is saved to memory; compaction shrinks the context only; the session closes and the context empties; the cache entry expires; a new session reloads the memory file and sends the content out again; the spill is noticed.
 
-**Below the stage:** the same stores as a table (what each holds, how long, who can clear it), an ordered list for when something spills (stop the session; do not ask the agent to clean up; report before deleting; list every store; each store is cleared by its owner; check what loads at session start), and five ways to make a spill smaller beforehand. The page states that the reader's own organisation's procedure comes first.
+**Below the stage:** the same stores as a table (what each holds, how long, who can clear it), an ordered list for when something spills (stop the session; do not ask the agent to clean up; report before deleting; list every store; each store is cleared by its owner; check what loads at session start), and five ways to make a spill smaller beforehand. The page states that the reader's own organization's procedure comes first.
 
 **Content (`storage.json`):** `scenario`, `zones` (disk, memory, network), `stores` (each with `zone`, `label`, `short`, `kept`, `holds`, `how_long`, `cleared_by`, optional `initial` squares), `context`, `counter`, `events` (each a `caption` and any of `moves` `{from, to, sensitive?}`, `compact`, `close`, `open`, `clears`, `highlight`), `table`, `spill`, `takeaways`. `{places}` in a caption is filled with the number of places holding the content after that event. The session is illustrative and the source note says so; the only product-specific statements are the ones Module 6 makes.
 
@@ -632,6 +632,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.22**
+- Wording and quiz consistency. Site text uses American spelling like the written course ("summarize", "organization", "specialized"); "catalogue" stays because it is the Prompt Lab engine's own term and appears in its recorded sessions. Every quiz question now has four choices with no closing full stop (flows, prompt-lab, discovery and verify had three), and correct answers are spread evenly over the four positions.
+
 **v2.21**
 - Small consistency leftovers. Every scenario block is headed "The scenario". The context window and Token growth count "Step k of n" like the other stages. Prompts across models has a fourth quiz question. Storage has four take-aways. On phones the agent loop's fourth button reads "Model's view" and the stepper stays on one row, so its stage is the same height as the others.
 
