@@ -180,7 +180,7 @@
   "title": "What delegating cost",
   "intro": "The same work, counted two ways: kept in one conversation, or delegated as in the animation. Input processed is every token sent to the model, across every request.",
   "columns": [
-   "",
+   "What is compared",
    "Kept in one conversation",
    "Delegated"
   ],

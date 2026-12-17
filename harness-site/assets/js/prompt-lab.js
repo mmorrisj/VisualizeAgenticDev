@@ -584,7 +584,7 @@ function renderJudge() {
 /* 7. Predictions ------------------------------------------------------------------------------- */
 
 function renderPredictions() {
-  const table = htmlTable(["", "Prediction", "Outcome", "How it was read", "Comparisons"],
+  const table = htmlTable(["ID", "Prediction", "Outcome", "How it was read", "Comparisons"],
     results.predictions.map((p) => [p.id, content.predictions_text[p.id] || "", content.outcomes[p.outcome] || p.outcome,
       p.rule || "", String(p.n ?? "")]));
   for (const row of table.tBodies[0].rows) row.cells[2].className = "lab-outcome";
