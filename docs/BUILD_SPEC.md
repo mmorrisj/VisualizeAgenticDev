@@ -632,6 +632,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.24**
+- Accessibility labels. The context stage is labelled "One session, request by request" instead of "Replay". Seek bars are labelled "Position in the walkthrough" on every page (Token growth keeps two distinct labels because it has two stages). The first column of the Subagents cost table and the Prompt Lab predictions table has a header. The scenario heading on Flow simulations is a level-2 heading like the other pages.
+
 **v2.23**
 - Last consistency items. Choosing an extension opens like the other pages (badge line, scenario, stage); its section title, the two rules of thumb and the animation's note follow the stage, and `timeline.intro` is removed. Flow simulations' "Go deeper" link and source note sit at the foot of the page, after the quiz. "Go deeper" on Harness anatomy and the Final review names the written course.
 
