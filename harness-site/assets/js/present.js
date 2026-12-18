@@ -43,7 +43,7 @@ export function addPresentMode(section, { play, prev, next }) {
 
   const hint = document.createElement("p");
   hint.className = "present-hint";
-  hint.textContent = "Clicker, Page Down or → for next · Page Up or ← for back · B to blank · Esc to leave";
+  hint.textContent = "Clicker or Page Down for next · Page Up for back · B to blank · Esc to leave";
   next.closest(".stage-controls")?.append(hint);
 
   const blank = document.createElement("div");
