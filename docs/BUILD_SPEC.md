@@ -92,6 +92,7 @@ harness-site/
 │       ├── storage.js
 │       ├── stage-clock.js     # the clock every stage runs on
 │       ├── stage-player.js    # play, pause, step and scrub controls for a stage
+│       ├── present.js         # Present mode: a stage full screen, stepped by a clicker
 │       ├── markdown.js        # small Markdown renderer for the reader page
 │       ├── doc.js             # reader page: shows a written course file as a page
 │       ├── anatomy.js
@@ -645,6 +646,9 @@ Copy the course folder into the repo under `course/`, or give the agent access t
 
 **v2.7**
 - Extension chooser (section 6.5): a self-playing stage opens the page: one session in ten events, showing who triggers each mechanism and what each adds to the context. The decision flow, grid and scenarios are unchanged.
+**v2.32**
+- Present mode on every stage (`present.js`). A Present button after Next (hidden under 620 px) shows the stage full screen (the Fullscreen API, with a page-filling fixed layout when it is refused) and stops it playing by itself; the page-level observer does not restart it while presenting. While presenting, and only then, the page takes the keys a presentation clicker sends: Page Down, Right, Down, Space, N step forward; Page Up, Left, Up, P step back; B or . blanks to black, W or , to white, and any key returns; Esc or Exit leaves and restores the scroll position; F5 is swallowed so a clicker cannot reload the page. Steps use the stage's own Back and Next, so a press during motion finishes the step in progress. `stage-player.js` and the agent loop's own player both call `addPresentMode`; calling it again for the same stage does nothing, so rebuilt players (Flow simulations, Inside an extension) keep one button.
+
 **v2.31**
 - Flow simulations (network and data): wording says "model service" where it said "endpoint", matching "Where your data is kept". Ids and the diagram's node labels are unchanged.
 

@@ -15,6 +15,7 @@
 import { initPage, initSection } from "./common.js";
 import { ROLES, legendSwatch } from "./scene.js";
 import { mountLoopStage } from "./loop-stage.js";
+import { addPresentMode, isPresenting } from "./present.js";
 
 const fmt = (n) => n.toLocaleString("en-US");
 const sum = (items) => items.reduce((total, item) => total + item.tokens, 0);
@@ -323,6 +324,8 @@ async function main() {
     if (event.key === "ArrowLeft" && !prev.disabled) { event.preventDefault(); prev.click(); }
   });
 
+  addPresentMode(stageSection, { play, prev, next });
+
   // The bar scrubs the whole session by hand.
   seek.addEventListener("input", () => {
     seeking = true;
@@ -362,7 +365,7 @@ async function main() {
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {
       const inView = entry.intersectionRatio >= 0.55;
-      if (inView && !playing && !userPaused && !reduced()) setPlaying(true);
+      if (inView && !playing && !userPaused && !reduced() && !isPresenting(stageSection)) setPlaying(true);
       if (!inView && playing) setPlaying(false);
     }, { threshold: [0, 0.55, 1] }).observe(stageSection);
   }
