@@ -25,6 +25,7 @@ python3 tools/txt_transfer.py revert ../harness-txt ../somewhere # or name the f
 
 - Every name in the copy has one dot, the one before `txt`, because some transfer filters reject a name that merely contains `.js` or `.py`. Other dots become underscores, in folder names too: `site.css` becomes `site_css.txt`, `README.md` becomes `README_md.txt`.
 - Text files are copied unchanged. Files that are not text are left out and listed, because transfer filters reject encoded content. In this repository those are the site's three font files; without them the site uses the fonts already on the machine.
+- An empty file, such as an empty `__init__.py`, holds one placeholder line in the copy, because transfer filters reject empty files. `revert` writes it back empty.
 - Hidden names lose their leading dot: `.github/` becomes `dot-github/` and `.gitignore` becomes `dot-gitignore.txt`. `revert` restores the real names.
 - `TXT_MANIFEST.txt` lists every file with its real name, its name in the copy and its checksum (in dash-separated groups, so it does not look like encoded content). `revert` restores the real names, checks every file, and writes nothing if any file is missing or changed. If two files would get the same name in the copy, the second gets `_2` added; the manifest keeps them apart. Copies made by the earlier version (names like `site.css.txt`) still revert.
 - The source folder is never changed, and the destination must be a new or empty folder.

@@ -196,3 +196,23 @@ def test_nothing_in_the_copy_looks_encoded(tree, tmp_path):
     assert all(re.fullmatch(r"([0-9a-f]{8}-){7}[0-9a-f]{8}", e["sha256"]) for e in json.loads(manifest)["files"])
     source = (pathlib.Path(tt.__file__)).read_text().lower()
     assert "base" + "64" not in source
+
+
+def test_an_empty_file_gets_a_placeholder_and_comes_back_empty(tree, tmp_path):
+    """Transfer filters reject empty files, such as an empty __init__.py."""
+    (tree / "a" / "__init__.py").write_bytes(b"")
+    tt.convert(tree, tmp_path / "txt")
+    files = [p for p in (tmp_path / "txt").rglob("*") if p.is_file()]
+    assert all(p.stat().st_size > 0 for p in files)
+    assert (tmp_path / "txt" / "a" / "__init___py.txt").read_bytes() == tt.EMPTY_PLACEHOLDER
+    tt.revert(tmp_path / "txt", tmp_path / "back")
+    assert (tmp_path / "back" / "a" / "__init__.py").read_bytes() == b""
+    assert snapshot(tmp_path / "back") == carried(tree)
+
+
+def test_revert_refuses_an_edited_placeholder(tree, tmp_path):
+    tt.convert(tree, tmp_path / "txt")
+    (tmp_path / "txt" / "dot-hidden.txt").write_text("not the placeholder\n")
+    with pytest.raises(tt.TransferError):
+        tt.revert(tmp_path / "txt", tmp_path / "back")
+    assert not (tmp_path / "back").exists()

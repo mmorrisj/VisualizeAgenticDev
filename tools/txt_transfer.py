@@ -17,6 +17,9 @@ How a file is stored:
     ".py". Other dots become underscores, in folder names too:
     site.css -> site_css.txt, notes.txt -> notes_txt.txt.
   - A text file (valid UTF-8, no NUL bytes) is copied unchanged.
+  - An empty file (such as an empty __init__.py) holds one placeholder line in
+    the copy, because transfer filters reject empty files. `revert` writes it
+    back empty.
   - Any other file, such as a font or an image, is left out: transfer filters
     reject encoded content. The manifest and the report list what was left out.
   - A name that starts with a dot is hidden on most systems, so in the copy the
@@ -53,6 +56,7 @@ MANIFEST = "TXT_MANIFEST.txt"
 OLD_MANIFEST = "TXT_MANIFEST.json.txt"  # written by earlier versions; `revert` still reads it
 FORMAT = 1
 HIDDEN_PREFIX = "dot-"
+EMPTY_PLACEHOLDER = b"This file is empty in the original. The revert step of txt_transfer restores it as an empty file.\n"
 DEFAULT_SUFFIX = "-txt"
 # Skipped when the source is not a git repository (git's own list is used when it is).
 SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
@@ -171,14 +175,17 @@ def convert(src: pathlib.Path, dest: pathlib.Path | None = None) -> int:
     for rel, stored, data in planned:
         target = dest / stored
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
-        entries.append({
+        target.write_bytes(data or EMPTY_PLACEHOLDER)
+        entry = {
             "path": str(rel),
             "stored": str(stored),
             "encoding": "text",
             "mode": stat.S_IMODE((src / rel).stat().st_mode),
             "sha256": grouped(hashlib.sha256(data).hexdigest()),
-        })
+        }
+        if not data:
+            entry["empty"] = True
+        entries.append(entry)
 
     dest.mkdir(parents=True, exist_ok=True)
     (dest / MANIFEST).write_text(json.dumps({"format": FORMAT, "files": entries, "left_out": left_out}, indent=1) + "\n", encoding="utf-8")
@@ -227,6 +234,11 @@ def revert(src: pathlib.Path, dest: pathlib.Path | None = None) -> int:
             problems.append(f"stored encoded, which this version does not restore: {stored}")
             continue
         data = source.read_bytes()
+        if entry.get("empty"):
+            if data != EMPTY_PLACEHOLDER:
+                problems.append(f"changed in transfer (should hold only the empty-file placeholder): {stored}")
+                continue
+            data = b""
         if hashlib.sha256(data).hexdigest() != str(entry["sha256"]).replace("-", ""):
             problems.append(f"changed in transfer (checksum differs): {stored}")
             continue
