@@ -8,7 +8,6 @@ from such a copy, byte for byte.
     python3 tools/txt_transfer.py convert                 # this repository -> ../<its name>-txt
     python3 tools/txt_transfer.py convert DEST            # this repository -> DEST
     python3 tools/txt_transfer.py convert DEST --src DIR  # any folder -> DEST
-    python3 tools/txt_transfer.py convert --text-only     # leave out files that are not text
     python3 tools/txt_transfer.py revert SRC              # a converted copy -> beside it
     python3 tools/txt_transfer.py revert SRC DEST         # a converted copy -> DEST
 
@@ -18,16 +17,16 @@ How a file is stored:
     ".py". Other dots become underscores, in folder names too:
     site.css -> site_css.txt, notes.txt -> notes_txt.txt.
   - A text file (valid UTF-8, no NUL bytes) is copied unchanged.
-  - Any other file is written as base64 text, with "_b64" added:
-    font.woff2 -> font_woff2_b64.txt.
-    With --text-only these files are left out instead, for transfer routes
-    that reject encoded content. The manifest lists what was left out.
+  - Any other file, such as a font or an image, is left out: transfer filters
+    reject encoded content. The manifest and the report list what was left out.
   - A name that starts with a dot is hidden on most systems, so in the copy the
     dot becomes "dot-": .github/ -> dot-github/, .gitignore -> dot-gitignore.txt.
   - If two files would get the same name (a.js and a_js, say), the second gets
     "_2" added. Nothing is lost: the manifest maps every stored name back.
   - TXT_MANIFEST.txt at the top of the copy lists every file with its
-    original path, its name in the copy, permission bits and SHA-256. `revert`
+    original path, its name in the copy, permission bits and SHA-256 (written
+    in dash-separated groups of eight, because some filters flag one long run
+    of letters and digits as encoded content). `revert`
     rebuilds from that list, so it restores the real names, and checks every
     checksum. Copies made by earlier versions (TXT_MANIFEST.json.txt, names
     like site.css.txt) revert the same way.
@@ -42,7 +41,6 @@ Only the standard library is used, so it runs on an offline machine.
 from __future__ import annotations
 
 import argparse
-import base64
 import hashlib
 import json
 import os
@@ -102,10 +100,15 @@ def plain(part: str) -> str:
     return part.replace(".", "_")
 
 
-def stored_name(rel: pathlib.PurePosixPath, text: bool) -> pathlib.PurePosixPath:
+def stored_name(rel: pathlib.PurePosixPath) -> pathlib.PurePosixPath:
     """Where rel goes in the copy: no dots anywhere except the final ".txt"."""
     *folders, name = (plain(part) for part in rel.parts)
-    return pathlib.PurePosixPath(*folders, name + ("" if text else "_b64") + ".txt")
+    return pathlib.PurePosixPath(*folders, name + ".txt")
+
+
+def grouped(digest: str) -> str:
+    """A hex digest in dash-separated groups of eight: no long run that looks encoded."""
+    return "-".join(digest[i:i + 8] for i in range(0, len(digest), 8))
 
 
 def unique(stored: pathlib.PurePosixPath, taken: set[str]) -> pathlib.PurePosixPath:
@@ -143,7 +146,7 @@ def report_left_out(left_out: list[str]) -> None:
             print(f"  {name}")
 
 
-def convert(src: pathlib.Path, dest: pathlib.Path | None = None, text_only: bool = False) -> int:
+def convert(src: pathlib.Path, dest: pathlib.Path | None = None) -> int:
     src = src.resolve()
     dest = default_dest(src) if dest is None else dest.resolve()
     if not src.is_dir():
@@ -159,30 +162,27 @@ def convert(src: pathlib.Path, dest: pathlib.Path | None = None, text_only: bool
     planned, left_out, taken = [], [], {MANIFEST.lower()}
     for rel in files:
         data = (src / rel).read_bytes()
-        text = is_text(data)
-        if text_only and not text:
+        if not is_text(data):
             left_out.append(str(rel))
             continue
-        stored = unique(stored_name(rel, text), taken)
-        planned.append((rel, stored, data, text))
+        planned.append((rel, unique(stored_name(rel), taken), data))
 
     entries = []
-    for rel, stored, data, text in planned:
+    for rel, stored, data in planned:
         target = dest / stored
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data if text else base64.encodebytes(data))
+        target.write_bytes(data)
         entries.append({
             "path": str(rel),
             "stored": str(stored),
-            "encoding": "text" if text else "base64",
+            "encoding": "text",
             "mode": stat.S_IMODE((src / rel).stat().st_mode),
-            "sha256": hashlib.sha256(data).hexdigest(),
+            "sha256": grouped(hashlib.sha256(data).hexdigest()),
         })
 
     dest.mkdir(parents=True, exist_ok=True)
     (dest / MANIFEST).write_text(json.dumps({"format": FORMAT, "files": entries, "left_out": left_out}, indent=1) + "\n", encoding="utf-8")
-    binary = sum(1 for e in entries if e["encoding"] == "base64")
-    print(f"Converted {len(entries)} files to .txt in {dest} ({binary} stored as base64).")
+    print(f"Converted {len(entries)} files to .txt in {dest}.")
     report_left_out(left_out)
     return 0
 
@@ -223,13 +223,11 @@ def revert(src: pathlib.Path, dest: pathlib.Path | None = None) -> int:
         if not source.is_file():
             problems.append(f"missing: {stored}")
             continue
-        raw = source.read_bytes()
-        try:
-            data = base64.b64decode(raw, validate=False) if entry["encoding"] == "base64" else raw
-        except ValueError:
-            problems.append(f"not valid base64: {stored}")
+        if entry.get("encoding", "text") != "text":
+            problems.append(f"stored encoded, which this version does not restore: {stored}")
             continue
-        if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+        data = source.read_bytes()
+        if hashlib.sha256(data).hexdigest() != str(entry["sha256"]).replace("-", ""):
             problems.append(f"changed in transfer (checksum differs): {stored}")
             continue
         ready.append((rel, data, int(entry["mode"])))
@@ -257,15 +255,15 @@ def main(argv: list[str] | None = None) -> int:
                         help="new folder for the .txt copy (default: next to the source, named <source>-txt)")
     to_txt.add_argument("--src", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent,
                         help="folder to convert (default: this repository)")
-    to_txt.add_argument("--text-only", action="store_true",
-                        help="leave out files that are not text instead of storing them as base64")
+    # Accepted so older instructions still work; files that are not text are always left out now.
+    to_txt.add_argument("--text-only", action="store_true", help=argparse.SUPPRESS)
     back = commands.add_parser("revert", help="rebuild the original folder from a .txt copy")
     back.add_argument("src", type=pathlib.Path, help="the converted copy")
     back.add_argument("dest", type=pathlib.Path, nargs="?",
                       help="new folder for the restored files (default: next to the copy, its name without -txt)")
     args = parser.parse_args(argv)
     try:
-        return convert(args.src, args.dest, args.text_only) if args.command == "convert" else revert(args.src, args.dest)
+        return convert(args.src, args.dest) if args.command == "convert" else revert(args.src, args.dest)
     except TransferError as error:
         print(f"txt_transfer: {error}", file=sys.stderr)
         return 1

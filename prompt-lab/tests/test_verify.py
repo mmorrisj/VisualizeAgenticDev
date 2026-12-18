@@ -360,7 +360,7 @@ def test_verdicts_for_submission_carry_no_evidence(kit, kit_dir, pack):
     assert "Customer" not in str(out) and "evidence" not in out[0]
 
 
-# === Phase V2: the starter, the baseline, the reference verifier, the commands ===========================
+# === Phase V2: the starter, the baseline, the reference verifier, the commands ---------------------------
 
 import json  # noqa: E402
 import subprocess  # noqa: E402
