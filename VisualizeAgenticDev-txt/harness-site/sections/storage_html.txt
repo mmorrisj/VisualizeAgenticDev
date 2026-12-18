@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where your data is kept | Inside the Harness</title>
+  <script>try{var t=localStorage.getItem('harness-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-name" href="../index.html"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="9.5" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="1.5 3" stroke-linecap="round"/><rect x="6.5" y="7.5" width="9" height="7" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.8"/></svg>Inside the Harness</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="../sections/anatomy.html">Harness anatomy</a></li>
+          <li><a href="../sections/loop.html">The agent loop</a></li>
+          <li><a href="../sections/context.html">The context window</a></li>
+          <li><a href="../sections/tokens.html">Token growth</a></li>
+          <li><a href="../sections/extensions.html">Choosing an extension</a></li>
+          <li><a href="../sections/inside-extensions.html">Inside an extension</a></li>
+          <li><a href="../sections/subagents.html">Subagents</a></li>
+          <li><a href="../sections/guardrails.html">Guardrails</a></li>
+          <li><a href="../sections/storage.html">Where your data is kept</a></li>
+          <li><a href="../sections/flows.html">Flow simulations</a></li>
+          <li><a href="../sections/prompt-lab.html">Prompts across models</a></li>
+          <li><a href="../sections/discovery.html">Finding the right data</a></li>
+          <li><a href="../sections/verify.html">Checking the answer</a></li>
+          <li><a href="../sections/review.html">Final review</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="button" id="theme-toggle">Theme</button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <p class="badge">Section 9 of 14</p>
+    <h1>Where your data is kept</h1>
+    <p class="concept" data-content="concept"></p>
+    <p class="note"><span class="badge">Illustrative</span> A typical harness and a typical hosted model service, not a recording. What yours keep depends on the products and their settings.</p>
+
+    <section class="scenario" aria-labelledby="storage-scenario-heading">
+      <div>
+        <h2 id="storage-scenario-heading" class="scenario-kicker"></h2>
+        <p id="storage-scenario-text"></p>
+      </div>
+      <dl class="scenario-facts" id="storage-scenario-facts"></dl>
+    </section>
+
+    <!-- Sensitive content, entering three ways, followed through a session and into the next. -->
+    <section class="stage" aria-label="Where sensitive content ends up">
+      <div class="stage-pin">
+        <div class="stage-inner">
+          <div class="stage-text">
+            <p class="stage-step" id="storage-status"></p>
+            <p class="stage-caption-text" id="storage-caption" aria-live="polite"></p>
+            <p class="stage-motion" id="storage-motion" hidden>Your device asks for reduced motion, so this stays still. <button type="button" class="button">Turn on motion</button></p>
+          </div>
+          <div class="stage-scene" id="storage-scene"></div>
+          <div class="stage-foot">
+            <div class="stage-controls">
+              <ul class="legend">
+                <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" rx="2" class="st-chip"/></svg>Something written or sent</li>
+                <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" rx="2" class="st-chip is-sensitive"/></svg>A copy of sensitive content</li>
+              </ul>
+              <div class="stepper">
+                <button type="button" class="button button-primary" id="storage-play" aria-pressed="false">Play</button>
+                <button type="button" class="button" id="storage-prev">Back</button>
+                <button type="button" class="button" id="storage-next">Next</button>
+              </div>
+              <label class="stage-seek"><span class="visually-hidden">Position in the walkthrough</span>
+                <input type="range" id="storage-seek" min="0" max="12" step="0.01" value="0">
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- B. The three ways in. -->
+    <section class="section-block section-after-stage" aria-labelledby="routes-title">
+      <h2 id="routes-title"></h2>
+      <p class="note" id="routes-intro"></p>
+      <div class="grid-wrap panel store-wrap">
+        <table class="store-table">
+          <thead id="routes-head"></thead>
+          <tbody id="routes-body"></tbody>
+        </table>
+      </div>
+      <p class="routes-after" id="routes-after"></p>
+    </section>
+
+    <!-- C. The stores as a table. -->
+    <section class="section-block" aria-labelledby="table-title">
+      <h2 id="table-title"></h2>
+      <p class="note" id="table-intro"></p>
+      <div class="grid-wrap panel store-wrap">
+        <table class="store-table">
+          <thead id="store-head"></thead>
+          <tbody id="store-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- D. Questions for the service's owners. -->
+    <section class="section-block" aria-labelledby="ask-title">
+      <h2 id="ask-title"></h2>
+      <p class="note" id="ask-intro"></p>
+      <ul class="rules" id="ask-list"></ul>
+    </section>
+
+    <!-- E. When something spills. -->
+    <section class="section-block" aria-labelledby="spill-title">
+      <h2 id="spill-title"></h2>
+      <p class="note" id="spill-intro"></p>
+      <ol class="spill-steps" id="spill-steps"></ol>
+      <h3 id="prevent-title"></h3>
+      <ul class="rules" id="prevent-list"></ul>
+    </section>
+
+    <section class="section-block panel finding" data-content="takeaways" aria-labelledby="takeaways-title" hidden>
+      <h2 id="takeaways-title"></h2>
+      <ol></ol>
+    </section>
+
+    <section class="section-block panel quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check your understanding</h2>
+      <div id="quiz" data-quiz="storage"></div>
+    </section>
+
+    <p class="section-block"><a href="../index.html" data-content="module-link">Go deeper: Module 6, Operating on an air gap</a></p>
+    <p class="note" id="storage-note"></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>Numbers come from running the course harness unless marked illustrative.</span>
+      <span><a href="../index.html">Course map</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="../assets/js/storage.js"></script>
+  <script type="module" src="../assets/js/quiz.js"></script>
+</body>
+</html>

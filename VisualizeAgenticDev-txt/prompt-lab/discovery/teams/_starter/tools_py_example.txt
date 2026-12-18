@@ -1,0 +1,33 @@
+"""Optional: rename this file to tools.py to go beyond settings.
+
+Define any of these functions. Each receives plain copies of catalogue entries,
+or of rows the limits already allowed, and returns text or names. The course
+limits still apply to whatever you return. Delete the ones you do not need.
+
+A dataset is a dict: name, description, note, rows, columns (a list of
+{"name", "type"}), blocked.
+"""
+
+
+def rank(query, datasets):
+    """Return dataset names, best first. Replaces the built-in keyword ranking."""
+    words = query.lower().split()
+    scored = [(sum(w in (d["name"] + " " + d["note"]).lower() for w in words), d["name"]) for d in datasets]
+    return [name for score, name in sorted(scored, reverse=True) if score > 0]
+
+
+def format_search(results):
+    """Return the text of a search result."""
+    return "\n".join(f"{d['name']}: {d['note'] or d['description'] or '(no description)'}" for d in results)
+
+
+def format_describe(dataset):
+    """Return the text describing one dataset."""
+    columns = ", ".join(c["name"] for c in dataset["columns"])
+    return f"{dataset['name']}\n{dataset['note']}\ncolumns: {columns}"
+
+
+def format_query(columns, rows, truncated):
+    """Return the text of a query result."""
+    lines = [" | ".join(columns)] + [" | ".join(str(v) for v in row) for row in rows]
+    return "\n".join(lines) + ("\n(more rows exist)" if truncated else "")

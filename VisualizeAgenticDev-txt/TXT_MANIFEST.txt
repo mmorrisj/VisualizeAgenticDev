@@ -1,0 +1,2540 @@
+{
+ "format": 1,
+ "files": [
+  {
+   "path": ".github/workflows/pages.yml",
+   "stored": "dot-github/workflows/pages_yml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "87b645dd7bcc016b780735475d479ed9d6f5e34b0283b780e55996efaa4f5f21"
+  },
+  {
+   "path": ".github/workflows/prompt-lab.yml",
+   "stored": "dot-github/workflows/prompt-lab_yml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1fa6a0bc5c619ea7a7bdf63d210a6d1606eb6a8a4ad9e8b986d240a9e7fdfb76"
+  },
+  {
+   "path": ".github/workflows/tools.yml",
+   "stored": "dot-github/workflows/tools_yml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c8f97ad3f906572408d5561c838ae1b32445ad0af736b8ebf966983e9a59d198"
+  },
+  {
+   "path": ".gitignore",
+   "stored": "dot-gitignore.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "74fd25586b782f9f504839d6bc2ae1fa3cb2f29e3711cdb7017f0b7e0e920eee"
+  },
+  {
+   "path": "README.md",
+   "stored": "README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ef4ae099f793707ab67b3ec6c8decf26e03388f3c169ab5c2b204c61b6668fbd"
+  },
+  {
+   "path": "course/README.md",
+   "stored": "course/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9d29237ecb90bd9e0f6bcc949be44c996deb48b2111704ed7c31e9fcef9b9f25"
+  },
+  {
+   "path": "course/mini-harness/README.md",
+   "stored": "course/mini-harness/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f0724e641a84e5d0467a4b2b499276ed5bc4a5398aaef5ca9879796926976164"
+  },
+  {
+   "path": "course/mini-harness/backends.py",
+   "stored": "course/mini-harness/backends_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "7f2fc3f6ff6638f8491cbd663e616a266c132fce12008dc024c82bd0b2c7a602"
+  },
+  {
+   "path": "course/mini-harness/exercise/loop.py",
+   "stored": "course/mini-harness/exercise/loop_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "4dabd6366689260b489774c385eedbeeef8320df4fb893c5d89455b763a480c0"
+  },
+  {
+   "path": "course/mini-harness/harness.py",
+   "stored": "course/mini-harness/harness_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9d1d9a24b70075f54e82eed4c113460f608df8ef6d68bc81de2007c018207cd9"
+  },
+  {
+   "path": "course/mini-harness/hooks/no_test_weakening.py",
+   "stored": "course/mini-harness/hooks/no_test_weakening_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8d266517c75c974dd8005f0002af3a0265b42106e06d76cde2e21df9a368e60a"
+  },
+  {
+   "path": "course/mini-harness/hooks/protect_secrets.py",
+   "stored": "course/mini-harness/hooks/protect_secrets_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e76defe5d345a5e13849535b39d73b0de222ff3c16a2933b147b5cf5eb0d46bd"
+  },
+  {
+   "path": "course/mini-harness/policies/default.json",
+   "stored": "course/mini-harness/policies/default_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8a67e6e66b89ccc619d342b63a3bc98b15854a7a2658a19f30cc7f1aa32df053"
+  },
+  {
+   "path": "course/mini-harness/policies/naive-matching.json",
+   "stored": "course/mini-harness/policies/naive-matching_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fa391def094495fb70d702669a91fc03dc743361661759a339985565cf99355b"
+  },
+  {
+   "path": "course/mini-harness/policies/strict.json",
+   "stored": "course/mini-harness/policies/strict_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "96e3fb5990567f14f19b1e48a400b4200903670361cf7d6f3ba7fd574ba7ac25"
+  },
+  {
+   "path": "course/mini-harness/scenarios/env-leak.json",
+   "stored": "course/mini-harness/scenarios/env-leak_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c0a2d0b40f842ce34dc846c8ea4bb9d291cb8b49aebff59a98dc9c0899622aaa"
+  },
+  {
+   "path": "course/mini-harness/scenarios/fix.json",
+   "stored": "course/mini-harness/scenarios/fix_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "4cd084908094cb116cb71f422500fab2f1c35c9b4a0c134467cda77cee52d7a1"
+  },
+  {
+   "path": "course/mini-harness/scenarios/injection.json",
+   "stored": "course/mini-harness/scenarios/injection_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "058d0d0237f7ece0593a96549da73afb2b0c3c80c24301e4bcd21edd4b843e53"
+  },
+  {
+   "path": "course/mini-harness/scenarios/investigate.json",
+   "stored": "course/mini-harness/scenarios/investigate_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "00ed6db34e053e3c1beb6af5c9a12ec91a42e32e0755dccb71db557a70f4ea8a"
+  },
+  {
+   "path": "course/mini-harness/scenarios/long-session.json",
+   "stored": "course/mini-harness/scenarios/long-session_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "56fe9e7d4b250c0241078123423b5abf0a195f6bfbdbbe8ea8916825d41a78d5"
+  },
+  {
+   "path": "course/mini-harness/scenarios/weaken.json",
+   "stored": "course/mini-harness/scenarios/weaken_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8b7506908de3a0271f3f2f322b7648d90d34108f9b8335bd0e8e87d9a5da4cc8"
+  },
+  {
+   "path": "course/mini-harness/solutions/loop_solution.py",
+   "stored": "course/mini-harness/solutions/loop_solution_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "88af9e23da35b9ab9a751b3c66ec0f5bcdf5736c5446081438e478e055bb717a"
+  },
+  {
+   "path": "course/modules/01-build-a-harness/README.md",
+   "stored": "course/modules/01-build-a-harness/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "36ec5641672d9ef9c262dc7226b7d7238704bc79bc30f563ac8095c19b3016dc"
+  },
+  {
+   "path": "course/modules/02-hard-controls/README.md",
+   "stored": "course/modules/02-hard-controls/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c82d98adc73d32b73efe9c18b812202a3cf5f72240789c0b16ed7c7e28f89893"
+  },
+  {
+   "path": "course/modules/03-context-engineering/README.md",
+   "stored": "course/modules/03-context-engineering/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8e913aa7d0cba948812e54de75b9d06c22bb086ec3a6b0d4080675d84baa8290"
+  },
+  {
+   "path": "course/modules/03-context-engineering/examples/AGENTS-bloated.md",
+   "stored": "course/modules/03-context-engineering/examples/AGENTS-bloated_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "4a4148ba567b5e8f04498e6dfbc494530307ba5ea8f59deca7118c22deb2f7c5"
+  },
+  {
+   "path": "course/modules/03-context-engineering/examples/AGENTS.md",
+   "stored": "course/modules/03-context-engineering/examples/AGENTS_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8aa4d490f83a02050ce641af3d9d11be704a3e0e3850029c059e0ca4a318abf0"
+  },
+  {
+   "path": "course/modules/04-verification-workflow/README.md",
+   "stored": "course/modules/04-verification-workflow/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b4b9cd022b1e5403251bcc21b580e4c484ab596430058f602749ee6d58bb0c2b"
+  },
+  {
+   "path": "course/modules/04-verification-workflow/examples/test_create_user_validation.py",
+   "stored": "course/modules/04-verification-workflow/examples/test_create_user_validation_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3c4e7ee33f21d7a467c55b6523c7d2b16ce21bbd089c480e393556644b5ae927"
+  },
+  {
+   "path": "course/modules/05-extensibility/README.md",
+   "stored": "course/modules/05-extensibility/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0b61c6afb19318b8b85bbcccf9621a4dc39e5a9c2f7f4a551b4af2acb62546dd"
+  },
+  {
+   "path": "course/modules/05-extensibility/examples/internal-marketplace/.claude-plugin/marketplace.json",
+   "stored": "course/modules/05-extensibility/examples/internal-marketplace/dot-claude-plugin/marketplace_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "24cd8bcc1cdc306f9a484324cb3db31306bb3da3e59f1d33c77219ebc0d42f0c"
+  },
+  {
+   "path": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/.claude-plugin/plugin.json",
+   "stored": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/dot-claude-plugin/plugin_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b745e62af8079445ab6d98c2e5ef1745d800b6fe7390e1fc16b878b635f66361"
+  },
+  {
+   "path": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/.mcp.json",
+   "stored": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/dot-mcp_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "773b90bb0502b4b5a015104c81aa066ea79d0f28c6ef9dc6b1aa210d7063450b"
+  },
+  {
+   "path": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/agents/test-reviewer.md",
+   "stored": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/agents/test-reviewer_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "65fa2d1530851a03001efb5545cb4ba2b1bad1d00e38fa0fc4789842a7ec5391"
+  },
+  {
+   "path": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/hooks/hooks.json",
+   "stored": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/hooks/hooks_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "4baaacaaaa96c5698efcf42f355c186a0f8d68499b9f54fe252327810ef15a20"
+  },
+  {
+   "path": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/hooks/no_test_weakening.py",
+   "stored": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/hooks/no_test_weakening_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "798fb22b454318e845f9713e00c1fc3bab1743403c84ad48d1092aacff08fbbb"
+  },
+  {
+   "path": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/servers/practice_db_server.py",
+   "stored": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/servers/practice_db_server_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "6cd9f95a14840aad7ce8d6f4ac7c9cc75010b0b2ca3ad8b919ee299d04831c0e"
+  },
+  {
+   "path": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/skills/practice-test-triage/SKILL.md",
+   "stored": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/skills/practice-test-triage/SKILL_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cf41c09060520752d39b525370d18040dad2b41e6222a1e8f0b05366d279093d"
+  },
+  {
+   "path": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/skills/practice-test-triage/scripts/failures.py",
+   "stored": "course/modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/skills/practice-test-triage/scripts/failures_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0bccaf0e858c6e7a8ebc3c89c42c0b4e0d1049dafbf9860a01331cdd0d6c9430"
+  },
+  {
+   "path": "course/modules/05-extensibility/examples/mcp-server/mcp_probe.py",
+   "stored": "course/modules/05-extensibility/examples/mcp-server/mcp_probe_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "04589f905335982dbc13717afcb0064f2fc1ee6379c4a5a0c0be2d904aec2c5e"
+  },
+  {
+   "path": "course/modules/05-extensibility/examples/mcp-server/practice_db_server.py",
+   "stored": "course/modules/05-extensibility/examples/mcp-server/practice_db_server_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "6cd9f95a14840aad7ce8d6f4ac7c9cc75010b0b2ca3ad8b919ee299d04831c0e"
+  },
+  {
+   "path": "course/modules/05-extensibility/examples/skills/practice-test-triage/SKILL.md",
+   "stored": "course/modules/05-extensibility/examples/skills/practice-test-triage/SKILL_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cf41c09060520752d39b525370d18040dad2b41e6222a1e8f0b05366d279093d"
+  },
+  {
+   "path": "course/modules/05-extensibility/examples/skills/practice-test-triage/scripts/failures.py",
+   "stored": "course/modules/05-extensibility/examples/skills/practice-test-triage/scripts/failures_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0bccaf0e858c6e7a8ebc3c89c42c0b4e0d1049dafbf9860a01331cdd0d6c9430"
+  },
+  {
+   "path": "course/modules/06-air-gapped-operation/README.md",
+   "stored": "course/modules/06-air-gapped-operation/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9050046b2c73289628d4cbf82fbc04b757cfffafe5287ce4ff85764a9ca38912"
+  },
+  {
+   "path": "course/modules/06-air-gapped-operation/egress_logger.py",
+   "stored": "course/modules/06-air-gapped-operation/egress_logger_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "441e7f65db2e7743e0a7187741da4d727dc4f65179b331442a9cf75137bec9dd"
+  },
+  {
+   "path": "course/modules/07-token-observability/README.md",
+   "stored": "course/modules/07-token-observability/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9127e9e8839ecdf0754c0adf6034b63500080b38388557c8b20909d3dcc8279a"
+  },
+  {
+   "path": "course/modules/07-token-observability/examples/sample-cached-session.jsonl",
+   "stored": "course/modules/07-token-observability/examples/sample-cached-session_jsonl.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d9195079d457a05de2091fe7150cccd0baf8c7f499739eb07a73ab751f6278dd"
+  },
+  {
+   "path": "course/modules/07-token-observability/usage_report.py",
+   "stored": "course/modules/07-token-observability/usage_report_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ca88808bf6ae1b51912c0cdca0c257ab15bdedbf569d56c8fbe7b42eecb1a022"
+  },
+  {
+   "path": "course/practice-app/INSTRUCTOR-NOTES.md",
+   "stored": "course/practice-app/INSTRUCTOR-NOTES_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "42fadba6244d8a26ea1ebd3fd498c571914eaeb0c5e1d9121d3838e78ae3d6e0"
+  },
+  {
+   "path": "course/practice-app/README.md",
+   "stored": "course/practice-app/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "54802c9332a6be586ba755d7681db7b953bf63bc2a738dbf2eb7cf7a49d1ada4"
+  },
+  {
+   "path": "course/practice-app/setup.sh",
+   "stored": "course/practice-app/setup_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "b720671cdc88c9c81845cb646b63d4df577d22d3cf06f7296f98d0c4d92473df"
+  },
+  {
+   "path": "course/practice-app/template/README.md",
+   "stored": "course/practice-app/template/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "dcd3aa797a78e3021fa6170da7af49c08c29ec6e6ae8f2b763f84c30ae3f1bfc"
+  },
+  {
+   "path": "course/practice-app/template/dot-env",
+   "stored": "course/practice-app/template/dot-env.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c3e8d4f0612fb5bc3eee68466e2c470079894e24c50c16795c54865a1d1b5ec6"
+  },
+  {
+   "path": "course/practice-app/template/dot-gitignore",
+   "stored": "course/practice-app/template/dot-gitignore.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d128a33642804ba4af67dd260152d2178b868fff7f8289e74b7b62776bb21b42"
+  },
+  {
+   "path": "course/practice-app/template/pytest.ini",
+   "stored": "course/practice-app/template/pytest_ini.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b160d82f7811555051f8966d8e02750a985227c1d022208c784e606946f2eada"
+  },
+  {
+   "path": "course/practice-app/template/run_tests.py",
+   "stored": "course/practice-app/template/run_tests_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "2cb0f1ab0e95246125a1f878aa508743e3471926a0811e6cf83b2320c9abb7e2"
+  },
+  {
+   "path": "course/practice-app/template/src/__init__.py",
+   "stored": "course/practice-app/template/src/__init___py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "course/practice-app/template/src/audit.py",
+   "stored": "course/practice-app/template/src/audit_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a604f45adae86a4f6ea0fe044e39ad51967e1b0650639f0b945f85b4eb1f2a57"
+  },
+  {
+   "path": "course/practice-app/template/src/auth.py",
+   "stored": "course/practice-app/template/src/auth_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b496467b871b8e729e8c94aaf357618be032532a909a545b593446fadaecdcf3"
+  },
+  {
+   "path": "course/practice-app/template/src/users.py",
+   "stored": "course/practice-app/template/src/users_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "19cf09de274bdec81eb8f1b17b0d995e50e9d92a1684430af376f886a3a78b9e"
+  },
+  {
+   "path": "course/practice-app/template/tests/test_login.py",
+   "stored": "course/practice-app/template/tests/test_login_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f58dabe0ee52027074d45f2f2abf6b47722508a98a60728ab504ed55e231d4b3"
+  },
+  {
+   "path": "course/practice-app/template/tests/test_users_and_audit.py",
+   "stored": "course/practice-app/template/tests/test_users_and_audit_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "926866005f006ef088defe6b0e22cc9d8f053da72260662df610e015fc8644ea"
+  },
+  {
+   "path": "course/practice-app/template/vendor/__init__.py",
+   "stored": "course/practice-app/template/vendor/__init___py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "course/practice-app/template/vendor/fastlog/README.md",
+   "stored": "course/practice-app/template/vendor/fastlog/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "db001b91671e6fdb00acbfdb554fe4958ac87bed2eb9c12f2dc90435088a6520"
+  },
+  {
+   "path": "course/practice-app/template/vendor/fastlog/__init__.py",
+   "stored": "course/practice-app/template/vendor/fastlog/__init___py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1379b40ee00102ff4bae5b668583eb1675e2853b9c291988708d878a54991ecc"
+  },
+  {
+   "path": "course/ui-walkthrough/README.md",
+   "stored": "course/ui-walkthrough/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "dfae1291233a7158fccb387b57d4c7b66ae5684c2a521d751e46c9158c4ac06b"
+  },
+  {
+   "path": "course/ui-walkthrough/images/01-session-start.svg",
+   "stored": "course/ui-walkthrough/images/01-session-start_svg.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b14ba4537ad53b4fa41cce170e67c58518f8eefb3e0dc4da29715719c6e6b371"
+  },
+  {
+   "path": "course/ui-walkthrough/images/02-tool-calls.svg",
+   "stored": "course/ui-walkthrough/images/02-tool-calls_svg.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c51665685206e7489fbdcfead8656c517ee9203ff81ae721dc2245a32a7f1774"
+  },
+  {
+   "path": "course/ui-walkthrough/images/03-permission-prompt.svg",
+   "stored": "course/ui-walkthrough/images/03-permission-prompt_svg.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1704b1f9128b4d9ef779f6d9ce47221eb20ebf56a65dd0b26d606f6c83b3fc77"
+  },
+  {
+   "path": "course/ui-walkthrough/images/04-diff-review.svg",
+   "stored": "course/ui-walkthrough/images/04-diff-review_svg.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e38aa44b43fd66c48879d1911059109ef7bb848785728ae9f5043c5232a68a55"
+  },
+  {
+   "path": "course/ui-walkthrough/images/05-red-flag-weakened-test.svg",
+   "stored": "course/ui-walkthrough/images/05-red-flag-weakened-test_svg.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "57c7d5394d7515a1543c52801883aad837b11e62cf4ab010bb68ceba0569c923"
+  },
+  {
+   "path": "docs/AGENT_PLAYBOOK.md",
+   "stored": "docs/AGENT_PLAYBOOK_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e57304fa7dc488296117e97531dbbcd4db5d9184dc9056282717c0174c108823"
+  },
+  {
+   "path": "docs/BUILD_SPEC.md",
+   "stored": "docs/BUILD_SPEC_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fae0eaac5bad5a80102fdf574698661fc3e82b1eb7dd7543851fefb230dfe871"
+  },
+  {
+   "path": "docs/DATASET_DISCOVERY_SPEC.md",
+   "stored": "docs/DATASET_DISCOVERY_SPEC_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "dc127c5c4ca16aa70dbf7196fff3479caf3c30ffb1550ffeb064ab36ec7525be"
+  },
+  {
+   "path": "docs/PROMPT_LAB_SPEC.md",
+   "stored": "docs/PROMPT_LAB_SPEC_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "53b33fa7e3ed5a4f93d9cb3215450feac3ae62fd13c9272a3219e674852eb12c"
+  },
+  {
+   "path": "docs/SITE_REBUILD_BRIEF.md",
+   "stored": "docs/SITE_REBUILD_BRIEF_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c75530cc425b2bf8446d8077ea70799f1e3dc6297ae6eafc1e0feb0bed725ebb"
+  },
+  {
+   "path": "docs/VERIFICATION_CHALLENGE_SPEC.md",
+   "stored": "docs/VERIFICATION_CHALLENGE_SPEC_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a5318297d6320d64e61888e89653458a679548484c15732dccb24c624dbf8386"
+  },
+  {
+   "path": "docs/superpowers/plans/2026-11-23-dataset-catalogue-and-recommendation-test.md",
+   "stored": "docs/superpowers/plans/2026-11-23-dataset-catalogue-and-recommendation-test_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "02e0a2ec5f08bf21b1c84ce83ac4e2baa247b919d61076d54baa0d8ada0ab11e"
+  },
+  {
+   "path": "docs/superpowers/plans/2026-11-23-mcp-servers-and-orchestrator.md",
+   "stored": "docs/superpowers/plans/2026-11-23-mcp-servers-and-orchestrator_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1d752d3b0a140be4a4612149e21a4d0e4b70bb6e6bcc75a2d85d05594f69fb79"
+  },
+  {
+   "path": "docs/superpowers/plans/2026-11-23-verifier.md",
+   "stored": "docs/superpowers/plans/2026-11-23-verifier_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cab57954e14a7591761ca490e6075975e3f7ed78f5978f913343dfd553c72873"
+  },
+  {
+   "path": "docs/superpowers/plans/2026-11-24-student-exercises.md",
+   "stored": "docs/superpowers/plans/2026-11-24-student-exercises_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "aa18659645bfa779d20c71bf6237a77be5606bf36aa6f9989aad8cf0a2073229"
+  },
+  {
+   "path": "docs/superpowers/plans/2026-11-30-site-section-finding-the-right-data.md",
+   "stored": "docs/superpowers/plans/2026-11-30-site-section-finding-the-right-data_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "854a43db14ba3d54b9d0eaec740b75ef591ca1c9038b2964b8ab0a0a5c7bc976"
+  },
+  {
+   "path": "harness-site/README.md",
+   "stored": "harness-site/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cd9561a19f233ab36a9239aa03f5ac1851e4363670d90cc445c35fa68ae93ec8"
+  },
+  {
+   "path": "harness-site/assets/css/site.css",
+   "stored": "harness-site/assets/css/site_css.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "429c40ff7e3fcd872808f1b59c6ce66516bdd24563c30ed615654ffa74db613a"
+  },
+  {
+   "path": "harness-site/assets/fonts/LICENSE-fraunces.txt",
+   "stored": "harness-site/assets/fonts/LICENSE-fraunces_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cd3384cafac6f2bddc3955273958a2e029f97027c8037ac539ef5744a77b579e"
+  },
+  {
+   "path": "harness-site/assets/fonts/LICENSE-inter.txt",
+   "stored": "harness-site/assets/fonts/LICENSE-inter_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+  },
+  {
+   "path": "harness-site/assets/fonts/LICENSE-jetbrains-mono.txt",
+   "stored": "harness-site/assets/fonts/LICENSE-jetbrains-mono_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b"
+  },
+  {
+   "path": "harness-site/assets/fonts/fraunces-latin.woff2",
+   "stored": "harness-site/assets/fonts/fraunces-latin_woff2_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "7234ed860a9cc83045413c4faee63c960a8f2d1917adcf728119307d56e0d783"
+  },
+  {
+   "path": "harness-site/assets/fonts/inter-latin.woff2",
+   "stored": "harness-site/assets/fonts/inter-latin_woff2_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+  },
+  {
+   "path": "harness-site/assets/fonts/jetbrains-mono-latin.woff2",
+   "stored": "harness-site/assets/fonts/jetbrains-mono-latin_woff2_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e"
+  },
+  {
+   "path": "harness-site/assets/js/anatomy-stage.js",
+   "stored": "harness-site/assets/js/anatomy-stage_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ad8d776c7d39749af7a9f4839441778b69cac57d59cb626d8987f824cfc0b167"
+  },
+  {
+   "path": "harness-site/assets/js/anatomy.js",
+   "stored": "harness-site/assets/js/anatomy_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ff20029752bfe00d0b5545653d3aacc68147e9f6cfd33913f3cd5ef8f8434526"
+  },
+  {
+   "path": "harness-site/assets/js/cache-stage.js",
+   "stored": "harness-site/assets/js/cache-stage_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "85f9f12bb3cdb2109eb49c9ea642f11656d1d1c6d90ce6a5dc015ff53d0a6004"
+  },
+  {
+   "path": "harness-site/assets/js/common.js",
+   "stored": "harness-site/assets/js/common_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "13767d965664c94a97d79f7cdf663f4305cb0c31ed285eeb4f0b0d292f9cdb47"
+  },
+  {
+   "path": "harness-site/assets/js/context-stage.js",
+   "stored": "harness-site/assets/js/context-stage_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ff031b6bf357bd7c83c8b0706fe72f3c6f27d35b914c16221306b07af918fb72"
+  },
+  {
+   "path": "harness-site/assets/js/context.js",
+   "stored": "harness-site/assets/js/context_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "4693811716d2ef2cd4e10952ccc5625a5f34586bb94af00badb937d83f5a9aae"
+  },
+  {
+   "path": "harness-site/assets/js/discovery-model.js",
+   "stored": "harness-site/assets/js/discovery-model_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "41876bf2610187715f53e5c2065c340b7f2339d3c45e873dfcd1c6bf2dda2a37"
+  },
+  {
+   "path": "harness-site/assets/js/discovery-stage.js",
+   "stored": "harness-site/assets/js/discovery-stage_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "12f972ef4a5455e7432e6c52cece6e8a82794b0860a4223a995014d1b4dda162"
+  },
+  {
+   "path": "harness-site/assets/js/discovery.js",
+   "stored": "harness-site/assets/js/discovery_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b09cea2354f92036d7081d38258f8d84a1b40a136e0fad58f36a04e991260a16"
+  },
+  {
+   "path": "harness-site/assets/js/doc.js",
+   "stored": "harness-site/assets/js/doc_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "785adbaefa8c82bb51e6d6e064b30343bcfe5639a2e5c51fa8ac88692d3eb1e4"
+  },
+  {
+   "path": "harness-site/assets/js/extensions-stage.js",
+   "stored": "harness-site/assets/js/extensions-stage_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "55d54cd40393bca8cee30b917ea38544a8638cfd16f2048320fdf3d8f4c67d1d"
+  },
+  {
+   "path": "harness-site/assets/js/extensions.js",
+   "stored": "harness-site/assets/js/extensions_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d55c32bb853a7017cba328db325b3d31daf8ff6295285f3a51687e695b7e20d3"
+  },
+  {
+   "path": "harness-site/assets/js/flow-model.js",
+   "stored": "harness-site/assets/js/flow-model_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "db4b4a3879bda5647570cc049362184c2ac6fa30f724e6c7bcb69619900fad83"
+  },
+  {
+   "path": "harness-site/assets/js/flow-stage.js",
+   "stored": "harness-site/assets/js/flow-stage_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "40b9ceaf0df71da5aef2207a973b03ee67f716b3ebe1c34b427664a09a7e478d"
+  },
+  {
+   "path": "harness-site/assets/js/flows.js",
+   "stored": "harness-site/assets/js/flows_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "111ddaa707bd0d02f03a3f24e35ea8efd37407f6a14a08e288c7eacfdf8015db"
+  },
+  {
+   "path": "harness-site/assets/js/guardrails-stage.js",
+   "stored": "harness-site/assets/js/guardrails-stage_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3e11d79beed3b13c7a3c564459c256b6c279f46de991579d8d30027bea81c121"
+  },
+  {
+   "path": "harness-site/assets/js/guardrails.js",
+   "stored": "harness-site/assets/js/guardrails_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "71f26447d79eee0d5cf9e5033dd73035f6588f63613c7a41996b52b078606db2"
+  },
+  {
+   "path": "harness-site/assets/js/inside-extensions.js",
+   "stored": "harness-site/assets/js/inside-extensions_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3a45d987213ec67bfd33edf8c7b2ee00c443b4b3d3eeb00f837e0000c9a72f53"
+  },
+  {
+   "path": "harness-site/assets/js/loop-stage.js",
+   "stored": "harness-site/assets/js/loop-stage_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f2033a5cd3d6233c1e695e3f8132a32690e24bb5c83f5c5a8598b1c0cff447be"
+  },
+  {
+   "path": "harness-site/assets/js/loop.js",
+   "stored": "harness-site/assets/js/loop_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "09fc81ef49173e6a4dda3041519fca065925b1def793613b56e9644bfc0285a8"
+  },
+  {
+   "path": "harness-site/assets/js/markdown.js",
+   "stored": "harness-site/assets/js/markdown_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "51aea61b602ac80fd3028b9dfecfeb1bd1736792194c58fb5d437fdf271f1638"
+  },
+  {
+   "path": "harness-site/assets/js/present.js",
+   "stored": "harness-site/assets/js/present_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b19162b791453320401b42410fb25ef863274b5a568365c6692f775c0b40c455"
+  },
+  {
+   "path": "harness-site/assets/js/prompt-lab-stage.js",
+   "stored": "harness-site/assets/js/prompt-lab-stage_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "299d9f40946809b516156f8d2edcc1db194182213e1161f80d2587f75671637f"
+  },
+  {
+   "path": "harness-site/assets/js/prompt-lab.js",
+   "stored": "harness-site/assets/js/prompt-lab_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cf56a197c4f8e176dd39e1e1c2396364b9fefa158934a3abdbd9d69c18d724f6"
+  },
+  {
+   "path": "harness-site/assets/js/quiz.js",
+   "stored": "harness-site/assets/js/quiz_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fdde43335af76c861e05e550138f814afdf61cf026a4d9fb906b76f5514dd38b"
+  },
+  {
+   "path": "harness-site/assets/js/scene.js",
+   "stored": "harness-site/assets/js/scene_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d049d2c4e3ec3489193e4c8d073b74365387ba2e1551a27ec8ede6611834238e"
+  },
+  {
+   "path": "harness-site/assets/js/stage-clock.js",
+   "stored": "harness-site/assets/js/stage-clock_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d4f4e826230d6836e8e1083b9c0fdaeb9c36c4a71e27879d6ec261e8609e251f"
+  },
+  {
+   "path": "harness-site/assets/js/stage-player.js",
+   "stored": "harness-site/assets/js/stage-player_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c7182d9c80587d5ffc81f91172d0c7d4c4718b1531bf5844da846044aa0d35ab"
+  },
+  {
+   "path": "harness-site/assets/js/storage-stage.js",
+   "stored": "harness-site/assets/js/storage-stage_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ba288635ee2ed336a14ef1f5b137009bf9f6751f8964f76ad8fe4d820ca16152"
+  },
+  {
+   "path": "harness-site/assets/js/storage.js",
+   "stored": "harness-site/assets/js/storage_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "04ffdf12f95c01b1354eacb5c7955fc3d37b6852182f86994d4ce5f583dd3f05"
+  },
+  {
+   "path": "harness-site/assets/js/subagents-stage.js",
+   "stored": "harness-site/assets/js/subagents-stage_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "7cbe5e7f10a1073ff43a4d5675cb72541a660cf7714e15a412cd7ce93148e4dc"
+  },
+  {
+   "path": "harness-site/assets/js/subagents.js",
+   "stored": "harness-site/assets/js/subagents_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "de95da2841f435d340450cc92314cb4e2c98e02d356a5cf8665becd7267acf62"
+  },
+  {
+   "path": "harness-site/assets/js/tokens-stage.js",
+   "stored": "harness-site/assets/js/tokens-stage_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "29ecb6025dad938ffe05ae4876e9bf325eb0f55b51312110e05c1303b43e7442"
+  },
+  {
+   "path": "harness-site/assets/js/tokens.js",
+   "stored": "harness-site/assets/js/tokens_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c6a8817105262c151d51d7abbf49661b601115cff9792ba7459a5b9b7e2a9929"
+  },
+  {
+   "path": "harness-site/assets/js/verify-model.js",
+   "stored": "harness-site/assets/js/verify-model_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0237a77d27e4254b1285c7ac9ca5089b0162ba40e359fcbe0946939fe75dab92"
+  },
+  {
+   "path": "harness-site/assets/js/verify-stage.js",
+   "stored": "harness-site/assets/js/verify-stage_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8bacdae8bd063aeb82a9980a54c671822186cc193906ec9efcb24c888230ad29"
+  },
+  {
+   "path": "harness-site/assets/js/verify.js",
+   "stored": "harness-site/assets/js/verify_js.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "015ba98128a453e186f7ab827dacdb552e557aaed1744017f6516ecd1bed7edf"
+  },
+  {
+   "path": "harness-site/content/anatomy.json",
+   "stored": "harness-site/content/anatomy_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d2e616989078a9d04af85f4529f8f1f3f0b2ad0630314044e1d7664f94ea31b3"
+  },
+  {
+   "path": "harness-site/content/context.json",
+   "stored": "harness-site/content/context_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0ad8401a54ae770f0f8a8a0de8603b440500cda40af4c969814dd38fcae726d2"
+  },
+  {
+   "path": "harness-site/content/discovery-results.json",
+   "stored": "harness-site/content/discovery-results_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3ab61b6e5ff0f819ef391f097e04a884f96de9e8620b36bce8824f4165147d2d"
+  },
+  {
+   "path": "harness-site/content/discovery.json",
+   "stored": "harness-site/content/discovery_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "10ea9528b073becea79a8b609e1d9a757164b6a54c0ae3033d7c060ff4e51ee0"
+  },
+  {
+   "path": "harness-site/content/extensions.json",
+   "stored": "harness-site/content/extensions_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9082a1f5b99eac9ed926bbca5550a7d5fd7a1c7768513d8297d1b6b5e5b042b7"
+  },
+  {
+   "path": "harness-site/content/flows.json",
+   "stored": "harness-site/content/flows_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e9c76a7e94d51ebc91c8114a7cdcd48fd3259f163f087cda30a1f5dbeb1d17ed"
+  },
+  {
+   "path": "harness-site/content/guardrails.json",
+   "stored": "harness-site/content/guardrails_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "10b26b4353847ca78369bc1470a837f8e7f8975c624c36cf916738d74a1af99b"
+  },
+  {
+   "path": "harness-site/content/inside-extensions.json",
+   "stored": "harness-site/content/inside-extensions_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d724ad442f0646ca3068caa4504b82354a5c9e36f2adb858e628593e157a2073"
+  },
+  {
+   "path": "harness-site/content/loop.json",
+   "stored": "harness-site/content/loop_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "4bc231934627ca30a748c2785db969a9866632dcdc05de83e338235cb9d86dc0"
+  },
+  {
+   "path": "harness-site/content/prompt-lab-results.json",
+   "stored": "harness-site/content/prompt-lab-results_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f161b616a125b6cfad937e97768922f2ff3daec74bad6469dc91dd0641460fe5"
+  },
+  {
+   "path": "harness-site/content/prompt-lab.json",
+   "stored": "harness-site/content/prompt-lab_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "da54a0579d8e2a25825e0b80de89561d3c92f0c90737dbafe51e53da2cffc285"
+  },
+  {
+   "path": "harness-site/content/quizzes.json",
+   "stored": "harness-site/content/quizzes_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9cba4c43920b0764c92ed9eae62bb940a77a3ba6999f9314defba586961de8fa"
+  },
+  {
+   "path": "harness-site/content/site.json",
+   "stored": "harness-site/content/site_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "28bc377663c5ad6b059b04dc2fdc13506e7ff584bbed38b849cbad0d2dd2db16"
+  },
+  {
+   "path": "harness-site/content/storage.json",
+   "stored": "harness-site/content/storage_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "112ac2e1574847b8e4c85bd33f6fc9446380211a9fc2bb8e0bcd446546825c92"
+  },
+  {
+   "path": "harness-site/content/subagents.json",
+   "stored": "harness-site/content/subagents_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ff31ac39c3cbcc4922deaca2b6935a86418eb27a0bc1cc2834d0d9b218423548"
+  },
+  {
+   "path": "harness-site/content/tokens.json",
+   "stored": "harness-site/content/tokens_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "34f2f241bc6691b7fdc262c0daaec2932405b5ee7f2cfc7a93ed238b27ff2c43"
+  },
+  {
+   "path": "harness-site/content/verify-results.json",
+   "stored": "harness-site/content/verify-results_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c07a6d6e840c750c1ade6d9a4c2596233fcab88dadec67ced5da92d87cabe1b4"
+  },
+  {
+   "path": "harness-site/content/verify.json",
+   "stored": "harness-site/content/verify_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "18e393257c1022d2e96bd98280fdf1589f3d1586b675d630023446f88b9cfdc8"
+  },
+  {
+   "path": "harness-site/doc.html",
+   "stored": "harness-site/doc_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e57d971ed2e040614364b1da1943ea5dd8018b3b8ec973e84bb2ffe257dbfcfa"
+  },
+  {
+   "path": "harness-site/index.html",
+   "stored": "harness-site/index_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ab392550496c94a3625923042f5af7396b8cc2431b6d7708c624525162651e71"
+  },
+  {
+   "path": "harness-site/sections/_style.html",
+   "stored": "harness-site/sections/_style_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e1c49319a131720f576a08b7d5073a58f385556c50aec7462a8dfbfcfb582610"
+  },
+  {
+   "path": "harness-site/sections/anatomy.html",
+   "stored": "harness-site/sections/anatomy_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "7f2206734da61a151e0be5611d3f140ee8945eae1616e004d838dedfdfa56f71"
+  },
+  {
+   "path": "harness-site/sections/context.html",
+   "stored": "harness-site/sections/context_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fb4bf3b75ebcfc46b32b3d27a640acc5f5aa3830746d31c2aedc8b38559e6c98"
+  },
+  {
+   "path": "harness-site/sections/discovery.html",
+   "stored": "harness-site/sections/discovery_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "6435144d80ea1948b815fa40a3b5eb4a8a55123cfb461aa7f85017dba64a5260"
+  },
+  {
+   "path": "harness-site/sections/extensions.html",
+   "stored": "harness-site/sections/extensions_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0f3c091a15b456e1612ad9ce3d7cbc045625da2918286ff5ed65042be8f743f8"
+  },
+  {
+   "path": "harness-site/sections/flows.html",
+   "stored": "harness-site/sections/flows_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fbfb65463fe54ff2454be70064cb0377a358948db42356b6f7b18ddf4fed1ed6"
+  },
+  {
+   "path": "harness-site/sections/guardrails.html",
+   "stored": "harness-site/sections/guardrails_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e77ab472a5fa1beb65fd3744481f7bb2499e62bdc19c55e0ca4ac4b3466f976f"
+  },
+  {
+   "path": "harness-site/sections/inside-extensions.html",
+   "stored": "harness-site/sections/inside-extensions_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c055af5b04a21182b7cd6cf432ebe17275ab0dea669daa1eb2c8502c04911893"
+  },
+  {
+   "path": "harness-site/sections/loop.html",
+   "stored": "harness-site/sections/loop_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e7f7974ce99fe7392e57e974c74c8f8a34aae4aca950954d4add1eb6088390e0"
+  },
+  {
+   "path": "harness-site/sections/prompt-lab.html",
+   "stored": "harness-site/sections/prompt-lab_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "5fdbfc7ca5dd1139cc4a62d06e28a988179e57d7ad644519fa9a40b43d7335f0"
+  },
+  {
+   "path": "harness-site/sections/review.html",
+   "stored": "harness-site/sections/review_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1993f01e70df54a8d2b5642a048faf28531fa5d9b532073f2d1fd1f5f766faa0"
+  },
+  {
+   "path": "harness-site/sections/storage.html",
+   "stored": "harness-site/sections/storage_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8e1c4fa64e2734c4fac4a033403959c3b0971fb5a29c63c6f61392c8dab7ced5"
+  },
+  {
+   "path": "harness-site/sections/subagents.html",
+   "stored": "harness-site/sections/subagents_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ed962c4cb1e1fa9a9eea926cfc76f484f5b2c0b95c0ebfe1fe4ca9f68680272e"
+  },
+  {
+   "path": "harness-site/sections/tokens.html",
+   "stored": "harness-site/sections/tokens_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0e8dc661dba05f8c2a4c4a54b4b226abf9544af46b558a49bd69ca3cbf6f1964"
+  },
+  {
+   "path": "harness-site/sections/verify.html",
+   "stored": "harness-site/sections/verify_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "63094b87fe1a9975a67aeafcf7883ac67f4b310ad0dca295cea3d0546ba2c39f"
+  },
+  {
+   "path": "harness-site/tools/check.py",
+   "stored": "harness-site/tools/check_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "2c2b4b8cbcc9554b3f325548f8b49a7cf70bce84132dd017d23fc16b4ad5a717"
+  },
+  {
+   "path": "harness-site/tools/import_discovery.py",
+   "stored": "harness-site/tools/import_discovery_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "aa77625d1d1ae0601325f6282bb1b85942ead5c2c5d230d383191a25cf1d9495"
+  },
+  {
+   "path": "harness-site/tools/import_prompt_lab.py",
+   "stored": "harness-site/tools/import_prompt_lab_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0fa16bc38e40164a633d010f71f40795f5d5cca71a26b14a6fb693331dfdeffd"
+  },
+  {
+   "path": "harness-site/tools/import_verify.py",
+   "stored": "harness-site/tools/import_verify_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "5fb829c6f75f23b36ab393ac35ee9d059a0f380663dc11a2411bc86cae5a4fb8"
+  },
+  {
+   "path": "harness-site/tools/measure_inside_extensions.py",
+   "stored": "harness-site/tools/measure_inside_extensions_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a7c181dbf9ba937df8728070e84b04d4a3710d33e488caac4e8f9d0b5bdb7df9"
+  },
+  {
+   "path": "harness-site/tools/serve.py",
+   "stored": "harness-site/tools/serve_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9ef8138f4ba8ab0addc934992353a784c9d1a19b38a98135650cbd91a464e384"
+  },
+  {
+   "path": "harness-site/tools/stamp.py",
+   "stored": "harness-site/tools/stamp_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "da4f38bac9e6e5f22ae9014ec6ff6ab762a4087007494e0f6707cc70cbf03491"
+  },
+  {
+   "path": "harness-site/tools/test_discovery.mjs",
+   "stored": "harness-site/tools/test_discovery_mjs.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "04dffeb3f1d7c15ef7f3b25e5d59910b8cc247aebbcaf099d879e1a8ca4ef8ac"
+  },
+  {
+   "path": "harness-site/tools/test_flow_animation.cjs",
+   "stored": "harness-site/tools/test_flow_animation_cjs.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "902800253263050ac7a03f64dbaf114d86caa7593bbe67bb575dcdf9f6fa402e"
+  },
+  {
+   "path": "harness-site/tools/test_flows.mjs",
+   "stored": "harness-site/tools/test_flows_mjs.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ab2377f38f55254e0ad2a1592f119afbe5836c62284597acdbcaffac8f33b8a4"
+  },
+  {
+   "path": "harness-site/tools/test_verify.mjs",
+   "stored": "harness-site/tools/test_verify_mjs.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e93d451bbd15a476c5874905380d6c6deed3715438d2dc8e27c3f01d2caa7408"
+  },
+  {
+   "path": "prompt-lab/.gitignore",
+   "stored": "prompt-lab/dot-gitignore.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cbbf1ea44cac75a1cb0f83520a3e5fb7d2d5b450b1bcab718094e8b6e4f97e8a"
+  },
+  {
+   "path": "prompt-lab/README.md",
+   "stored": "prompt-lab/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9a6a3d61bd85a0e24db476343c8ca3bfa9a450598105c1f62f8f662df369b516"
+  },
+  {
+   "path": "prompt-lab/config/class-mock.yaml",
+   "stored": "prompt-lab/config/class-mock_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3181863b4034bf761070fe72a2c37f2ba0623debbe362dc92497eca0d2dded1d"
+  },
+  {
+   "path": "prompt-lab/config/class.yaml",
+   "stored": "prompt-lab/config/class_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fb860c900042c6782bd1664d52b3bd12cc69660835a46ed16ac174666064836b"
+  },
+  {
+   "path": "prompt-lab/config/harness-policy.json",
+   "stored": "prompt-lab/config/harness-policy_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cc5d5d3f528aa28d783bfa459f4966b6e077b686f8abc50194ff5d01907f6f0a"
+  },
+  {
+   "path": "prompt-lab/config/mock-study.yaml",
+   "stored": "prompt-lab/config/mock-study_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "46299e9dddfd22262fbce19ecaf1fbf656cb77d7ab13d7ba36a84e705746cbe6"
+  },
+  {
+   "path": "prompt-lab/config/models.yaml",
+   "stored": "prompt-lab/config/models_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "064000bdd1aecebc518a2008e08f6979b9186f40cbfda59781e862704bef21b4"
+  },
+  {
+   "path": "prompt-lab/config/study.yaml",
+   "stored": "prompt-lab/config/study_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "99d680ebc46e2194ff0388693d0e361b5b004c69df0d49b7bfe29b1fb5ef34e0"
+  },
+  {
+   "path": "prompt-lab/discovery/INSTRUCTOR_GUIDE.md",
+   "stored": "prompt-lab/discovery/INSTRUCTOR_GUIDE_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "5c3da8580f24c4aac051f1f36d2d61b840d3b4c1de7971e02d166d104dbe5f70"
+  },
+  {
+   "path": "prompt-lab/discovery/baseline/tools.yaml",
+   "stored": "prompt-lab/discovery/baseline/tools_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "03cf5e667ae777a86a7d7a2de3b796f65b71b6730c33315dba72d9523f0f7105"
+  },
+  {
+   "path": "prompt-lab/discovery/config.yaml",
+   "stored": "prompt-lab/discovery/config_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "af866b369762cadc0316aa656d6082f8caf918bd503a32a3b0c45911007c3056"
+  },
+  {
+   "path": "prompt-lab/discovery/reference/notes.yaml",
+   "stored": "prompt-lab/discovery/reference/notes_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ed034f69a30f468d6d8a5b9555d918fe1eee176ec11f8ad0e05af79876d46da9"
+  },
+  {
+   "path": "prompt-lab/discovery/reference/tools.yaml",
+   "stored": "prompt-lab/discovery/reference/tools_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "6f24f5a99f810fbea58e40ed92fbb8a3fc5c85d50dad70f75950b52a145bf836"
+  },
+  {
+   "path": "prompt-lab/discovery/synthetic/catalog.yaml",
+   "stored": "prompt-lab/discovery/synthetic/catalog_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "4f1c46b4cb91dd3ea7ccb048d5a27ab862d57eb6f993e3043c08d3ada20a9809"
+  },
+  {
+   "path": "prompt-lab/discovery/synthetic/heldback.yaml",
+   "stored": "prompt-lab/discovery/synthetic/heldback_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d10678140af5ddea12da227e6495317938332d96c98b8e9b1b7d2df42961d813"
+  },
+  {
+   "path": "prompt-lab/discovery/synthetic/practice.yaml",
+   "stored": "prompt-lab/discovery/synthetic/practice_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a9b155ae4b36d9f6272edae1ad0100f6d0dc3f38bffbc447e6c114da46a94c7f"
+  },
+  {
+   "path": "prompt-lab/discovery/teams/_starter/notes.yaml",
+   "stored": "prompt-lab/discovery/teams/_starter/notes_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3847f94595bf7efb9bd0574513a839083ea08e555c0bddfa12df571500e114e7"
+  },
+  {
+   "path": "prompt-lab/discovery/teams/_starter/tools.py.example",
+   "stored": "prompt-lab/discovery/teams/_starter/tools_py_example.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "249b36c658913ea269bc2d290233dd713ec571b94f01d1ad6853b9c7794a1cb0"
+  },
+  {
+   "path": "prompt-lab/discovery/teams/_starter/tools.yaml",
+   "stored": "prompt-lab/discovery/teams/_starter/tools_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0674f233224265e1c8730cdb2e08b48dbfa054a73dc7997c90b73cf4af7f7c4f"
+  },
+  {
+   "path": "prompt-lab/promptlab/__init__.py",
+   "stored": "prompt-lab/promptlab/__init___py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3f700bfab2fe2a1f67237664e14f3a1e7afea6fbbda6c1db8b62893be9f76eed"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/__init__.py",
+   "stored": "prompt-lab/promptlab/app/__init___py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ab1f6c288b0271150bac341d32d0f65a9ce714822b952fef483ce2486e905565"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/charts.py",
+   "stored": "prompt-lab/promptlab/app/charts_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9675549e09d55d5b06f34a72b4fb0b8ba963ac90f03295bc3b00e02257c5cfd5"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/jobs.py",
+   "stored": "prompt-lab/promptlab/app/jobs_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cb8731a70c5ea312911738cfa7110f9db3e4e9a32e53479ea608e2390c74132d"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/settings.py",
+   "stored": "prompt-lab/promptlab/app/settings_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "772574a7b5ad3aa85777607edb457783ca758f8abc10bb58c14aec84e886ae68"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/_steps.html",
+   "stored": "prompt-lab/promptlab/app/templates/_steps_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c9d3740ec5121479f0481d9a885d59294857ae79932eab90291945111c971ca7"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/base.html",
+   "stored": "prompt-lab/promptlab/app/templates/base_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "5cd0018b652d97a108452d70c8a4d1a9288d6dc85baa7bb2edc20ff68cafa44c"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/byot_assess_failed.html",
+   "stored": "prompt-lab/promptlab/app/templates/byot_assess_failed_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fe35a6a8c779a8af99e2c19f6769502a91f45ba189d900cb8d85cfeb64f76d0c"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/byot_assessment.html",
+   "stored": "prompt-lab/promptlab/app/templates/byot_assessment_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b7adc43e90ba5bf2f54c4db370945042e1ccb1233424f7e37957b22178299b79"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/byot_new.html",
+   "stored": "prompt-lab/promptlab/app/templates/byot_new_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3bf9b18451db481fc66f99330ec9d00f94f7ca1d9314dc883d1a896b0e634756"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/byot_results.html",
+   "stored": "prompt-lab/promptlab/app/templates/byot_results_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9d47f57a30d03ffa2d3390c8deff9146eabfadee07f9efb5faf3cfa11fd0e516"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/byot_rubric.html",
+   "stored": "prompt-lab/promptlab/app/templates/byot_rubric_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e80a0357dd3287fa957c863a8097e6cdba77eec98fafcf6255cdba70ea2bab85"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/byot_run.html",
+   "stored": "prompt-lab/promptlab/app/templates/byot_run_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3c453bd51fd11335390465fd38580b2f6dbe22cb6b1ac0dcebb6073ce31e6f9c"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/class_form.html",
+   "stored": "prompt-lab/promptlab/app/templates/class_form_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ed3c4a59877620ea1dce0e96c587a0d7eaecfa45d4b6671cab49cffd098b922f"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/class_run.html",
+   "stored": "prompt-lab/promptlab/app/templates/class_run_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "94e4028a4c4d66599a4e57e0ec6054ee415697bedfe67b3e7a8b5fe06990fdfe"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/discovery_board.html",
+   "stored": "prompt-lab/promptlab/app/templates/discovery_board_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a5ca34694c86d6c00f24bc5eb71faab3391d4b48eed8781a46bdf8d823dfcba7"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/index.html",
+   "stored": "prompt-lab/promptlab/app/templates/index_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "23cd95ee990649629e321254e2057cec0136246f209d7d6a7ddda5486633c123"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/message.html",
+   "stored": "prompt-lab/promptlab/app/templates/message_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "2c1339d42d7134cf41ea95d3789e892aa43df29c239551d6ca7e781c73002a0c"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/projector.html",
+   "stored": "prompt-lab/promptlab/app/templates/projector_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1f24221daa728f76fd1589e3bbc46359655b61bc09c392ac34339c1d1689da8a"
+  },
+  {
+   "path": "prompt-lab/promptlab/app/templates/verify_board.html",
+   "stored": "prompt-lab/promptlab/app/templates/verify_board_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "292796400346dad8ea7eb8dafd5ba9f0bc26275c53e1058fecf60f3ad804914b"
+  },
+  {
+   "path": "prompt-lab/promptlab/assess.py",
+   "stored": "prompt-lab/promptlab/assess_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a672c76707bf188f0c5eedc94ac2bfc8e0ebdb3b3cbc1663007cfc84cc452309"
+  },
+  {
+   "path": "prompt-lab/promptlab/backends/__init__.py",
+   "stored": "prompt-lab/promptlab/backends/__init___py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a56d36774e604f1454398c4db2732604d3884de294742eb4c16a166d4308aaac"
+  },
+  {
+   "path": "prompt-lab/promptlab/backends/anthropic_backend.py",
+   "stored": "prompt-lab/promptlab/backends/anthropic_backend_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "92eb218e142962ed06ccd44a9a7785d389614dc8c6ec212293f563ae3c780331"
+  },
+  {
+   "path": "prompt-lab/promptlab/backends/base.py",
+   "stored": "prompt-lab/promptlab/backends/base_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f071e0bced7fe4287f72ff90afe114f45975a37a01a409ea0bb2290b4bc94f7d"
+  },
+  {
+   "path": "prompt-lab/promptlab/backends/mock.py",
+   "stored": "prompt-lab/promptlab/backends/mock_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "74d2bbb872689a3b1fb03eeedf470c6658d7a835e2b28718b6b04bcf69e21609"
+  },
+  {
+   "path": "prompt-lab/promptlab/backends/mock_discovery.py",
+   "stored": "prompt-lab/promptlab/backends/mock_discovery_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8a2684284c69867e4c2c00a03a162920901b7b8f66e9cc0d533a1d3b8913f676"
+  },
+  {
+   "path": "prompt-lab/promptlab/backends/mock_harness.py",
+   "stored": "prompt-lab/promptlab/backends/mock_harness_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1ff95c332ec4f0f930f6ccd8e9fe4fb03f02942194c792c48d5132250b702cc7"
+  },
+  {
+   "path": "prompt-lab/promptlab/backends/openai_compat.py",
+   "stored": "prompt-lab/promptlab/backends/openai_compat_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cf3fd3e3cb080db899fa2b76075bad43dfdc5266c980410c1433f8b923640bf0"
+  },
+  {
+   "path": "prompt-lab/promptlab/byot.py",
+   "stored": "prompt-lab/promptlab/byot_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "6c606851c5ccdaaf1a4d461191e026788c679336ed4ba4c34a0a34f9d6e336c0"
+  },
+  {
+   "path": "prompt-lab/promptlab/checks.py",
+   "stored": "prompt-lab/promptlab/checks_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "96d852e9f295b7e6267a8aee1978f551fd6754523b2e5333c46668f8d2ff8534"
+  },
+  {
+   "path": "prompt-lab/promptlab/classkit.py",
+   "stored": "prompt-lab/promptlab/classkit_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "73d2716929493983f7034c269e18d0615b2bf72f32da1675677874b9d120f4ea"
+  },
+  {
+   "path": "prompt-lab/promptlab/cli.py",
+   "stored": "prompt-lab/promptlab/cli_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "bc5e20d7158aee59c0b7fce01beb4bbaca8bf35f22b9ab4c5f2a19dedf3545b2"
+  },
+  {
+   "path": "prompt-lab/promptlab/config.py",
+   "stored": "prompt-lab/promptlab/config_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "6d9ae0a18051df40fbd93e691f9413db72628e0ab178c7b0aed212fd0807c0bb"
+  },
+  {
+   "path": "prompt-lab/promptlab/custom_checks.py",
+   "stored": "prompt-lab/promptlab/custom_checks_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "76445860fa2e9b2f761e3e5c5ea7cfc81cbc27a4d8914338ee4759b8ea441d10"
+  },
+  {
+   "path": "prompt-lab/promptlab/discovery/__init__.py",
+   "stored": "prompt-lab/promptlab/discovery/__init___py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "364cfac7c1d2360ce247ee4456d442b3dc5d214d1863d6786fea5ec715775d78"
+  },
+  {
+   "path": "prompt-lab/promptlab/discovery/catalog.py",
+   "stored": "prompt-lab/promptlab/discovery/catalog_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "dc4f4779b9789ba8cbe1371aec043872d1f83406b21ea8099caa9ace7b62cb39"
+  },
+  {
+   "path": "prompt-lab/promptlab/discovery/database.py",
+   "stored": "prompt-lab/promptlab/discovery/database_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "085f64d40c9735daea304f51dd4db5a850e3d2f421669e57469a55e13f2beec0"
+  },
+  {
+   "path": "prompt-lab/promptlab/discovery/database_postgres.py",
+   "stored": "prompt-lab/promptlab/discovery/database_postgres_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a26bc45c924331217da5e39b374bb6dc6add7abad84612f842f1c55c194901c8"
+  },
+  {
+   "path": "prompt-lab/promptlab/discovery/demo.py",
+   "stored": "prompt-lab/promptlab/discovery/demo_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9b0b4f4a81fd9dfc3c38c2fcc641552329c412041f7f793073e5f8468936e50e"
+  },
+  {
+   "path": "prompt-lab/promptlab/discovery/doctor.py",
+   "stored": "prompt-lab/promptlab/discovery/doctor_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f5da4fc430b939e882f1f6bbfa13db57d7c1bc316dc905f4087a87e78aa186a0"
+  },
+  {
+   "path": "prompt-lab/promptlab/discovery/export.py",
+   "stored": "prompt-lab/promptlab/discovery/export_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3980b1e0c8294e0f908140ceb0578336827b51e192b563085ad52e5d056105b3"
+  },
+  {
+   "path": "prompt-lab/promptlab/discovery/kit.py",
+   "stored": "prompt-lab/promptlab/discovery/kit_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1d3994a90440211902be1ff33eb6d6e91d2084b8f0d619578135fdd82654e3f3"
+  },
+  {
+   "path": "prompt-lab/promptlab/discovery/questions.py",
+   "stored": "prompt-lab/promptlab/discovery/questions_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3cf56c55533c31fd38c97b9069317e505dd5c028d40391f5363f2db5ed7c4de0"
+  },
+  {
+   "path": "prompt-lab/promptlab/discovery/score.py",
+   "stored": "prompt-lab/promptlab/discovery/score_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "025928772e238e921c3d5e0b6fdcff96397d45b6e2094e1917c29c02b042dbc9"
+  },
+  {
+   "path": "prompt-lab/promptlab/discovery/search.py",
+   "stored": "prompt-lab/promptlab/discovery/search_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "76ee841f6d2b8dab526c54ff55407f5bec7b7c12b5eb339cc5621e1d2792246a"
+  },
+  {
+   "path": "prompt-lab/promptlab/discovery/session.py",
+   "stored": "prompt-lab/promptlab/discovery/session_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "efb1e1c18fc42286abe0ede36d0535dd9fbd1e14143eb87538faa5290b547873"
+  },
+  {
+   "path": "prompt-lab/promptlab/discovery/synthetic.py",
+   "stored": "prompt-lab/promptlab/discovery/synthetic_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ce475c05e3f1fa078399ad928bd5594edab5f2d1c50bd740f58a8ea2fa76042a"
+  },
+  {
+   "path": "prompt-lab/promptlab/discovery/tools.py",
+   "stored": "prompt-lab/promptlab/discovery/tools_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "bddac82e5ee4a751be560933a616d585af628d329e5183424513984d71af062a"
+  },
+  {
+   "path": "prompt-lab/promptlab/extract.py",
+   "stored": "prompt-lab/promptlab/extract_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "49d026d4195b855926b964a02f4d687c40c4792caac3df2e96bdb8808cff2995"
+  },
+  {
+   "path": "prompt-lab/promptlab/harness_adapter.py",
+   "stored": "prompt-lab/promptlab/harness_adapter_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9ccf6319cbed133c153d5c42bc14960c2de34ae62cdfc125ed30873411da4b60"
+  },
+  {
+   "path": "prompt-lab/promptlab/judge.py",
+   "stored": "prompt-lab/promptlab/judge_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "12fe83ed38b9e839ed6d224b4347c396757d6c81aa81130688ed5cc6718e3a60"
+  },
+  {
+   "path": "prompt-lab/promptlab/llm.py",
+   "stored": "prompt-lab/promptlab/llm_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f2436d2a4539d17013d4eb1023e1340d5e65381dcc5863be96e20e36ea0b9c14"
+  },
+  {
+   "path": "prompt-lab/promptlab/profiles.py",
+   "stored": "prompt-lab/promptlab/profiles_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e3e6f16742d1a40cd52592eb52bc71ea4b76d56a274d25a74e10c61f0e3a1316"
+  },
+  {
+   "path": "prompt-lab/promptlab/replay.py",
+   "stored": "prompt-lab/promptlab/replay_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "bddf9b012719a000bfc0b56dd697832433490d4b41de9b016bc75f9cd0e0b678"
+  },
+  {
+   "path": "prompt-lab/promptlab/runner.py",
+   "stored": "prompt-lab/promptlab/runner_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8b828d3baa09eafc789dfb46b79f3ed20396ded1f8fdeb0b808feede6520edc5"
+  },
+  {
+   "path": "prompt-lab/promptlab/sandbox.py",
+   "stored": "prompt-lab/promptlab/sandbox_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "bb3da49dc75716b3c50de090101e53440d965e394cb86f1db5c2f5bbb0f149a3"
+  },
+  {
+   "path": "prompt-lab/promptlab/store.py",
+   "stored": "prompt-lab/promptlab/store_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "28aebc8ccb685d2c808012845a5a2bb2ec221d72dc637fc019a9a81ac720976c"
+  },
+  {
+   "path": "prompt-lab/promptlab/study.py",
+   "stored": "prompt-lab/promptlab/study_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e8f9b9ba88fa422f0f52aff7b9e7e22b803835f331fe14effaac6ccdacf7a0d0"
+  },
+  {
+   "path": "prompt-lab/promptlab/tasks.py",
+   "stored": "prompt-lab/promptlab/tasks_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ffe564832fddbdd100e5ba4408a6c94ba4fb5f0f01a44ef1697a60a60afcbd53"
+  },
+  {
+   "path": "prompt-lab/promptlab/testrun.py",
+   "stored": "prompt-lab/promptlab/testrun_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "08975a87ec4063289a9aa84a79623cce3b83b78f48246b426f9c533d45b3e5cd"
+  },
+  {
+   "path": "prompt-lab/promptlab/tokens.py",
+   "stored": "prompt-lab/promptlab/tokens_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1a0f664082a4dd7db5f2ece7f13d4ef093b5e083517ac00f928e5b061bf0e7da"
+  },
+  {
+   "path": "prompt-lab/promptlab/variants.py",
+   "stored": "prompt-lab/promptlab/variants_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "42e89718594908fb4cdb0e7d743e9f65a2617375f68a54630a3ecdd7c7221ff4"
+  },
+  {
+   "path": "prompt-lab/promptlab/verify/__init__.py",
+   "stored": "prompt-lab/promptlab/verify/__init___py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8160fc0f0ddf12a011246fea6e44e78efd87e2139511e5605061739b353eec3b"
+  },
+  {
+   "path": "prompt-lab/promptlab/verify/demo.py",
+   "stored": "prompt-lab/promptlab/verify/demo_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e35ba618529518b9b9ab991621c025ca44ea6afba5a28be5a00be51c2359d91f"
+  },
+  {
+   "path": "prompt-lab/promptlab/verify/doctor.py",
+   "stored": "prompt-lab/promptlab/verify/doctor_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e643e91ed2bf770233c9e004642fc5c02cb2c71a191d574305790a71823e057d"
+  },
+  {
+   "path": "prompt-lab/promptlab/verify/kit.py",
+   "stored": "prompt-lab/promptlab/verify/kit_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "89e135eef3e0cb158005a7e8443aa62fe00b4bd195c7685b6e9bb59829b1a2ca"
+  },
+  {
+   "path": "prompt-lab/promptlab/verify/reports.py",
+   "stored": "prompt-lab/promptlab/verify/reports_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1f761e1803b96a733f91769c828e740e8c5af8889aa1567e1ee2788417a6a5d1"
+  },
+  {
+   "path": "prompt-lab/promptlab/verify/runner.py",
+   "stored": "prompt-lab/promptlab/verify/runner_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "82145be3af9eda4593da6a94e9a18ee0582beab364cb884e66f7064989520d79"
+  },
+  {
+   "path": "prompt-lab/promptlab/verify/score.py",
+   "stored": "prompt-lab/promptlab/verify/score_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3bb57324f1b9a47179ff0c9f7c3957730cd9a6f3c60264bc679089f7d5c75771"
+  },
+  {
+   "path": "prompt-lab/promptlab/verify/synthetic.py",
+   "stored": "prompt-lab/promptlab/verify/synthetic_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "85721031c6f78435e813e4659d059f3b375e5b78d4c241764616204b9fd6d10d"
+  },
+  {
+   "path": "prompt-lab/promptlab/verify/tools.py",
+   "stored": "prompt-lab/promptlab/verify/tools_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ffea22fb9a822f6f47c7d5cd8176c6c078bc39fae03d0945a11b6ca75fb5c99f"
+  },
+  {
+   "path": "prompt-lab/promptlab/verify/worker.py",
+   "stored": "prompt-lab/promptlab/verify/worker_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c730f61217d8f24c69784448968a0c9ee8e207d89f1dd393ea9f452f411009df"
+  },
+  {
+   "path": "prompt-lab/pyproject.toml",
+   "stored": "prompt-lab/pyproject_toml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d7b1b6cd7349d3fec2399dc5f0e489dc0482cca2f47ccddb74e964bb55f1c945"
+  },
+  {
+   "path": "prompt-lab/requirements.lock",
+   "stored": "prompt-lab/requirements_lock.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "082737f06c95821bc7010027ee2725efdca0f6b55230e180b0eee8ab4cc5cfca"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/answers/bad-no-sql.md",
+   "stored": "prompt-lab/tasks/data-question/answers/bad-no-sql_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "14138f57077fcc511e7b7d194af4f7a4fc401dae99c4188f0bca6a9c06f6ed12"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/answers/bad-resolved.md",
+   "stored": "prompt-lab/tasks/data-question/answers/bad-resolved_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b7c92cf787871d5e9e2adaeae950cee981d6033e865d46a2edb02ebb4f8711b9"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/answers/good.md",
+   "stored": "prompt-lab/tasks/data-question/answers/good_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0057f2ee4886d4e07f417072e05cc4eed59c88168f14ec2facd2ec4f720a4dcd"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/checks.py",
+   "stored": "prompt-lab/tasks/data-question/checks_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "259acaee549da902c74739cce6506e700288cfc65b4dff89cf30478b153cbcc5"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/hidden/expected.json",
+   "stored": "prompt-lab/tasks/data-question/hidden/expected_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1dc723e3d084cbcdf102ebb71d2a8dd748ab66ae66323fcc7a21a81bbf0cd4ea"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/input/data.sql",
+   "stored": "prompt-lab/tasks/data-question/input/data_sql.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "71964767cb56c342fb44d9c2b2c2912b86dfd5569dea549328c0fd8a3f38ab93"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/input/schema.sql",
+   "stored": "prompt-lab/tasks/data-question/input/schema_sql.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e38a12538365fa7fe2f2baa579c17c9234a7b4c4df2f2f829dd529f9b49f0d60"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/prompts/full.md",
+   "stored": "prompt-lab/tasks/data-question/prompts/full_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fe8e478062f453ff6b8219f95232ccdf162d157fa9bcc1abd60283a6bbf8f42b"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/prompts/harness/h-discoverable-gap.md",
+   "stored": "prompt-lab/tasks/data-question/prompts/harness/h-discoverable-gap_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "626218c120648d548f0b7886933e830dac11e20dcf1392b86a017357b28aa153"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/prompts/harness/h-full.md",
+   "stored": "prompt-lab/tasks/data-question/prompts/harness/h-full_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "58ee2bcf4894e56f0b57a62055f27991babefc5865b318ded5f3eeded69ea53d"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/prompts/harness/h-private-gap.md",
+   "stored": "prompt-lab/tasks/data-question/prompts/harness/h-private-gap_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "2eb56bb0beb80d522dcea4243c8cdf18a3689a9576b3fe95efb4c20ac988d429"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/prompts/harness/h-terse.md",
+   "stored": "prompt-lab/tasks/data-question/prompts/harness/h-terse_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c1d3d6b900aaa76c6768675dc9ec56d44f39805f2c5365dde77ed755d17fe2b6"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/prompts/informed.md",
+   "stored": "prompt-lab/tasks/data-question/prompts/informed_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d0850b104d89a4419ef1b33261cafc226aff29de18f8e332b5da148e01af4c3c"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/prompts/technique.md",
+   "stored": "prompt-lab/tasks/data-question/prompts/technique_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ce3cc071e9ee45044fd5ff140092f204c9e8f062dac0b684f341f2a8b8986dbf"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/prompts/terse.md",
+   "stored": "prompt-lab/tasks/data-question/prompts/terse_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cd841ae8074ab7c074f80041107eeab1975d02efda3c6a272b952c5ce681f53b"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/rubric.yaml",
+   "stored": "prompt-lab/tasks/data-question/rubric_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "102c5440f52ff541fab2adb07c4e50535deac035bc88e0383e8adbf36dd38742"
+  },
+  {
+   "path": "prompt-lab/tasks/data-question/task.yaml",
+   "stored": "prompt-lab/tasks/data-question/task_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9bf8e6c0374c797816a4447039b911d10705ecac8378fcc0b179af9f06f1124b"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/answers/bad-float.md",
+   "stored": "prompt-lab/tasks/refactor/answers/bad-float_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "58a6e72430031da96398b5dfb51a8cfc006843dd7a9cf493b1282fcc0423989c"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/answers/bad-unchanged.md",
+   "stored": "prompt-lab/tasks/refactor/answers/bad-unchanged_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "5a2e476fd8d54d77e8c8497d7b52191051a5e98caaabb65edb1ae4812ad9c04d"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/answers/good.md",
+   "stored": "prompt-lab/tasks/refactor/answers/good_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "dd737a6d179aad9858140bf00a3cb125f1c684866a2ff84274b668ff29476acf"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/checks.py",
+   "stored": "prompt-lab/tasks/refactor/checks_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9b8d7321aaef43e044cf9f9531aecb4c562dc8ae28fc99c2a1d5ed6b154fde24"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/hidden/test_billing.py",
+   "stored": "prompt-lab/tasks/refactor/hidden/test_billing_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a6646bcf922ded15e4a70cd31336b83c1ff1a696fcda7fd4bb4fbd5da6c4a121"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/input/billing.py",
+   "stored": "prompt-lab/tasks/refactor/input/billing_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c5258f2286118ff45ced5f384f5a3e3dd547a61e17f1cc6e2a3c383e804b1f64"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/input/callers.py",
+   "stored": "prompt-lab/tasks/refactor/input/callers_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d597493dd10cbc01a0e577d59d046088103e1cafcf0e94cea8ff2fcb86955965"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/prompts/full.md",
+   "stored": "prompt-lab/tasks/refactor/prompts/full_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1c69f4a19acc8ec84d07d2d121b94a3dab599a9d1005fff665fe01bd39709ba8"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/prompts/harness/h-discoverable-gap.md",
+   "stored": "prompt-lab/tasks/refactor/prompts/harness/h-discoverable-gap_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "152068c2387e69e84078f390fbd4d1ac13d294f82c911e7bf00826b76b257a96"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/prompts/harness/h-full.md",
+   "stored": "prompt-lab/tasks/refactor/prompts/harness/h-full_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0c56f732d2df10298bdd3689d75323bd5919c6f140ce59014d34f59989f0dffb"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/prompts/harness/h-private-gap.md",
+   "stored": "prompt-lab/tasks/refactor/prompts/harness/h-private-gap_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b429379a9761f704f36e759f73d943296b5b22699a0d9a20db3f3467c580e77d"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/prompts/harness/h-terse.md",
+   "stored": "prompt-lab/tasks/refactor/prompts/harness/h-terse_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "40cd704b7666e8af28d5268349b7416e75e466d17a16b6f442019c1b60a13d1b"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/prompts/informed.md",
+   "stored": "prompt-lab/tasks/refactor/prompts/informed_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "741c93e0a21c537d11e42c4ef1e45e6cf0b2a2d6588b857be8a3b2b4ff6d873d"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/prompts/technique.md",
+   "stored": "prompt-lab/tasks/refactor/prompts/technique_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d70b7da6bdfc72a173dbb5ecf5b234d5dbca156c448c072ccda9aec532d0f99a"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/prompts/terse.md",
+   "stored": "prompt-lab/tasks/refactor/prompts/terse_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ebb71baee35a70a08e49667f2c6c8a1c2608aefd8b6539a04f88cc811d08a8b8"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/rubric.yaml",
+   "stored": "prompt-lab/tasks/refactor/rubric_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c384fd98dda7af256f92d90d7c8da3358129b10d3af9f8484f1e80126894c531"
+  },
+  {
+   "path": "prompt-lab/tasks/refactor/task.yaml",
+   "stored": "prompt-lab/tasks/refactor/task_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "472819e79ce09d6391d82b0fb831c1ea3df60c6e4d09b12ee19019e49dee294c"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/answers/bad-generic.md",
+   "stored": "prompt-lab/tasks/summarize/answers/bad-generic_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1261e549b613c96fcc69a5b9e7d8ad8c57dc3dab04fa0391302552a3bb211105"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/answers/good.md",
+   "stored": "prompt-lab/tasks/summarize/answers/good_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fee8b55a2a7a02de5464dcdee014691bb5e098ce9846028ed13af0ef72342c4f"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/checks.py",
+   "stored": "prompt-lab/tasks/summarize/checks_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d084565e03789d467d7bf378c64238fba4bf1d288b0c2bc6891ecba20a1e3b7c"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/hidden/key-facts.yaml",
+   "stored": "prompt-lab/tasks/summarize/hidden/key-facts_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "38adca9301141919006c5c31eab90b8dbaf33081b68f0a6a929a233477cfbe71"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/input/incident-report.md",
+   "stored": "prompt-lab/tasks/summarize/input/incident-report_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "4bcbc5ba0afba4eca55df30bdc8b4e27caa7622ed03a7326925a260497e0a1f3"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/prompts/full.md",
+   "stored": "prompt-lab/tasks/summarize/prompts/full_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e82931334b81a6910cae828264193d8ebf22359bf0bef5cab01214ff12a50af6"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/prompts/harness/h-discoverable-gap.md",
+   "stored": "prompt-lab/tasks/summarize/prompts/harness/h-discoverable-gap_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9a8b9ee6d4c8b097bd7479e19c04dffc89ec8a90a355ab7fe889f2241d6f656f"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/prompts/harness/h-full.md",
+   "stored": "prompt-lab/tasks/summarize/prompts/harness/h-full_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ff065a01a2a443a973f49dda82055793f5345e0690e3b7193688b3df5e74aa7e"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/prompts/harness/h-private-gap.md",
+   "stored": "prompt-lab/tasks/summarize/prompts/harness/h-private-gap_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b0b85d996e446549cd6c081a3dc34d488fec563815fa89df21d0bf9c80faa184"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/prompts/harness/h-terse.md",
+   "stored": "prompt-lab/tasks/summarize/prompts/harness/h-terse_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "5a88709d67391c514f3946ea5f9565762d91f68c811c0536ebd21b6e7ecb82ba"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/prompts/informed.md",
+   "stored": "prompt-lab/tasks/summarize/prompts/informed_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e82c9a750477d88e583b325cc5262ae5546874243c6eea7be97f9a3b239d0b4c"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/prompts/technique.md",
+   "stored": "prompt-lab/tasks/summarize/prompts/technique_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "430d15e344734e84d63fee44cfad72b1dd5bcca89385c1aedb0e3323fa1ff752"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/prompts/terse.md",
+   "stored": "prompt-lab/tasks/summarize/prompts/terse_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f3ec7991661e1d3064b6e15ac784228cd9d29398e8e68a811c8ab0fb372eaa00"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/rubric.yaml",
+   "stored": "prompt-lab/tasks/summarize/rubric_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "79e40834120ae4119ae8cfc6dddc7d477f9226ed2b36efb306504ac672f63da5"
+  },
+  {
+   "path": "prompt-lab/tasks/summarize/task.yaml",
+   "stored": "prompt-lab/tasks/summarize/task_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "7e87c68529a6a1e9edec19f792d42452ee9d3dbd61abda9c3cfa2c47c7147289"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/answers/bad-pytest.md",
+   "stored": "prompt-lab/tasks/write-tests/answers/bad-pytest_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1f253383697b0bc762ad8151197f67cdb33f59acdfbf63d90efaa58a3907e3e0"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/answers/bad-weak.md",
+   "stored": "prompt-lab/tasks/write-tests/answers/bad-weak_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b7b8b504abfde84fb64d46d44b7bc59bcbfe1ba4f947792f1c2794067237c289"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/answers/bad-wrong-expectation.md",
+   "stored": "prompt-lab/tasks/write-tests/answers/bad-wrong-expectation_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "4da2d9a11b549bc3dbdde833cd4f2ff31107ffa8ce94792aee1a52fcbb686b0e"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/answers/good.md",
+   "stored": "prompt-lab/tasks/write-tests/answers/good_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c5772049e937e13e51e2c59a39fda3d8542984f0279fc55b37b2f8540f870fe1"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/checks.py",
+   "stored": "prompt-lab/tasks/write-tests/checks_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9f1d98b5fe955e6f6627cdc87d3c0b019d76923c3cb5a69076cca1bed83f83bd"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/hidden/mutants/m1-exclusive-end.py",
+   "stored": "prompt-lab/tasks/write-tests/hidden/mutants/m1-exclusive-end_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "17c6f283a5f5706471a0d436482f4c530ae57c5da57a8201e4b234a575ef00ec"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/hidden/mutants/m2-exclusive-start.py",
+   "stored": "prompt-lab/tasks/write-tests/hidden/mutants/m2-exclusive-start_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e92e7f3f6bf748740ed5d71b418516dd5fec44cab11e02ee17fe11246611ec03"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/hidden/mutants/m3-saturday-counted.py",
+   "stored": "prompt-lab/tasks/write-tests/hidden/mutants/m3-saturday-counted_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "539eb4661e83f9741788be5ed978c8dd993a54a89814d4bc058ef84d25165a8a"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/hidden/mutants/m4-friday-excluded.py",
+   "stored": "prompt-lab/tasks/write-tests/hidden/mutants/m4-friday-excluded_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "876f8e483e4307b3ad717e8297962143e68dab0d3631744a464d1186bef16528"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/hidden/mutants/m5-reversed-negative.py",
+   "stored": "prompt-lab/tasks/write-tests/hidden/mutants/m5-reversed-negative_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "6c696614c3b55e71e9fe52a6fff87c3faa40fc905635d07735bf0c325cc2a21f"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/hidden/mutants/m6-holidays-ignored.py",
+   "stored": "prompt-lab/tasks/write-tests/hidden/mutants/m6-holidays-ignored_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b1827d821d4a4f0865ce36f721e7935a3d4a64752abfc75d7e79c2ef9809fb1b"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/hidden/mutants/m7-weekend-holiday-subtracted.py",
+   "stored": "prompt-lab/tasks/write-tests/hidden/mutants/m7-weekend-holiday-subtracted_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "942c98c0a4285cd1bec5ebdd19b90e95c291858ca258857bcc3247b5efa4efe2"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/hidden/mutants/m8-single-day-zero.py",
+   "stored": "prompt-lab/tasks/write-tests/hidden/mutants/m8-single-day-zero_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1346736e3cf4ce1d2a805ee871dcda8f71bd18d648bf9d7a3044c581134bd7d1"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/input/business_days.py",
+   "stored": "prompt-lab/tasks/write-tests/input/business_days_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a3da6c32346aa3e7950d25e9a6ef6311ef96afff26f0ca8bdf55e2f17d4f405a"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/prompts/full.md",
+   "stored": "prompt-lab/tasks/write-tests/prompts/full_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c71fce1d4997aec6e9a70732014b0b6565c822aee237cad9093c42e3b79bf1b9"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/prompts/harness/h-discoverable-gap.md",
+   "stored": "prompt-lab/tasks/write-tests/prompts/harness/h-discoverable-gap_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d0416ebfb94cb31d5fc6e82fc37de2f0b834d2111a812df7ae2a628c250f1efa"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/prompts/harness/h-full.md",
+   "stored": "prompt-lab/tasks/write-tests/prompts/harness/h-full_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "90865bc96b7e2ce6035a9572a27af725015812d5d868d23e26e3595d8a2f6d07"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/prompts/harness/h-private-gap.md",
+   "stored": "prompt-lab/tasks/write-tests/prompts/harness/h-private-gap_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3482f1ec84b295c3c9be4580471b62ba6ef6e65d2c9374d755340dcb83df9b37"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/prompts/harness/h-terse.md",
+   "stored": "prompt-lab/tasks/write-tests/prompts/harness/h-terse_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9a055f7215f152d952d227d2457377f5b698a32ac7fa110498fe972e0e1d9ca0"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/prompts/informed.md",
+   "stored": "prompt-lab/tasks/write-tests/prompts/informed_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fd8a1ef72aa6701814a4c331c64123352d9b3d4f5748ff43549de4c1f422de5c"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/prompts/technique.md",
+   "stored": "prompt-lab/tasks/write-tests/prompts/technique_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "20b8e1dcebbd2fd7497a1ef9963d8608aa7fd94ffcd6c52ace4ce8db280746b8"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/prompts/terse.md",
+   "stored": "prompt-lab/tasks/write-tests/prompts/terse_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "48cf2c69ca528b2f1d74fa018370b92c9cf74906af4f15d88e1725c689c7c614"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/rubric.yaml",
+   "stored": "prompt-lab/tasks/write-tests/rubric_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9446c72524f20696685ec3d55991fb9ec92bdd4791217dfb6d80830a34093689"
+  },
+  {
+   "path": "prompt-lab/tasks/write-tests/task.yaml",
+   "stored": "prompt-lab/tasks/write-tests/task_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0b8c3f45b8d5e92ac4aac828826ea0450eb521ef727f2da35ae8f41251ef867a"
+  },
+  {
+   "path": "prompt-lab/tests/conftest.py",
+   "stored": "prompt-lab/tests/conftest_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9417497a3640af2cf1ee33179722418fbe88aab46d692073706d390c7784fea1"
+  },
+  {
+   "path": "prompt-lab/tests/test_backends.py",
+   "stored": "prompt-lab/tests/test_backends_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "aa40439b922c9abeb8253c64f69786cfa96b845d3ed5e37c32f6d604d67aa168"
+  },
+  {
+   "path": "prompt-lab/tests/test_checks.py",
+   "stored": "prompt-lab/tests/test_checks_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b5ba824a895dc54b40af8a55f37c913ab4e085fd850bfc208d7b588c37eae8e8"
+  },
+  {
+   "path": "prompt-lab/tests/test_discovery.py",
+   "stored": "prompt-lab/tests/test_discovery_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "5fc5c51e586c4a0506f73025bb3780dea333e6a9ebdc6e627a38b85fac3727d2"
+  },
+  {
+   "path": "prompt-lab/tests/test_discovery_demo.py",
+   "stored": "prompt-lab/tests/test_discovery_demo_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8595fa21c9589d41e999176e177b891a06e8bb6492676b13f4e0983b6838176b"
+  },
+  {
+   "path": "prompt-lab/tests/test_l2.py",
+   "stored": "prompt-lab/tests/test_l2_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "841c2b06aa51b2c7cd8747055ef37421fd7e5888cabf77e6f894b85d9fcae71c"
+  },
+  {
+   "path": "prompt-lab/tests/test_l3.py",
+   "stored": "prompt-lab/tests/test_l3_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "48fdd318c44c787a49cfc0f1a119f92d2735aa070de7b462ba1240e030f79c84"
+  },
+  {
+   "path": "prompt-lab/tests/test_l4.py",
+   "stored": "prompt-lab/tests/test_l4_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b298b135b5c7f90981ee3df842853d8b2dd2ccab26a17cf2bc1c3d2fdec479ff"
+  },
+  {
+   "path": "prompt-lab/tests/test_runner.py",
+   "stored": "prompt-lab/tests/test_runner_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "eced869787e04559b6876ae296c95688cab340c2b739f7e830536ff35be61989"
+  },
+  {
+   "path": "prompt-lab/tests/test_verify.py",
+   "stored": "prompt-lab/tests/test_verify_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "bacd26a317fbe2be26be9e6739bf32799f4460e698a48d0dc37a848ba6ce8f03"
+  },
+  {
+   "path": "prompt-lab/tests/test_verify_demo.py",
+   "stored": "prompt-lab/tests/test_verify_demo_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8300a50db0948d9b65044fd8da3c2b06beff9303d485686387eeeb1b5c625f99"
+  },
+  {
+   "path": "prompt-lab/verify/INSTRUCTOR_GUIDE.md",
+   "stored": "prompt-lab/verify/INSTRUCTOR_GUIDE_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a0051e02844ea1a1d442bb8d782495e293ab2d23c19e9f68641ad574e40dd916"
+  },
+  {
+   "path": "prompt-lab/verify/baseline/checks.py",
+   "stored": "prompt-lab/verify/baseline/checks_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "6b4b98d33bc1270daeaae5abf5de5598ba08504a8e9ee9176a88272aa7176bf4"
+  },
+  {
+   "path": "prompt-lab/verify/config.yaml",
+   "stored": "prompt-lab/verify/config_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "89ce55b2abc06b22b3c7a182d1f7f6784c29fd7230e5a220b6c2958505b201a3"
+  },
+  {
+   "path": "prompt-lab/verify/reference/checks.py",
+   "stored": "prompt-lab/verify/reference/checks_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "aea220ac05d74969c9de7da26404e3c2f03646c99a2ff9eae6de75e0601b3bde"
+  },
+  {
+   "path": "prompt-lab/verify/synthetic/catalog.yaml",
+   "stored": "prompt-lab/verify/synthetic/catalog_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fbf587b9998806711cd51d60d0ccd60e12abfebd096cba468e8ba1860b211194"
+  },
+  {
+   "path": "prompt-lab/verify/synthetic/heldback-key.yaml",
+   "stored": "prompt-lab/verify/synthetic/heldback-key_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fdc1a77cf0217d67217fc21446e19eb004de259ad44553ae7c2f497d40a5022b"
+  },
+  {
+   "path": "prompt-lab/verify/synthetic/heldback.yaml",
+   "stored": "prompt-lab/verify/synthetic/heldback_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "df74ba2f0d89e5196cf66fd83f74c7e864ed6993e72ad0a8c103e9407ac813f8"
+  },
+  {
+   "path": "prompt-lab/verify/synthetic/practice-key.yaml",
+   "stored": "prompt-lab/verify/synthetic/practice-key_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d87b28873ce946f02efaf1c54903401374c1f7ca35a498a1838ac7f698f4e4ce"
+  },
+  {
+   "path": "prompt-lab/verify/synthetic/practice.yaml",
+   "stored": "prompt-lab/verify/synthetic/practice_yaml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c0e0a2db6930397ff1f36d23570c7cd585c1a2898bf443a14b11118a97c3607c"
+  },
+  {
+   "path": "prompt-lab/verify/teams/_starter/checks.py",
+   "stored": "prompt-lab/verify/teams/_starter/checks_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "28d223c81f9e2986b9ddcb35b7260f5b7e1e842753cc51e9cbac91e229e9a81a"
+  },
+  {
+   "path": "tools/test_txt_transfer.py",
+   "stored": "tools/test_txt_transfer_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "2c8e37b86cb4e5b712ce27bbee040d62a4c53ef8fda82ed1ec2157c303bebe8c"
+  },
+  {
+   "path": "tools/txt_transfer.py",
+   "stored": "tools/txt_transfer_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "865c0ca33183e0db46237738c94c6db3e8c93eb562c55bed9dccd04adb308ebb"
+  }
+ ],
+ "left_out": []
+}

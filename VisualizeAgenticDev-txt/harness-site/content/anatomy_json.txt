@@ -1,0 +1,217 @@
+{
+  "id": "anatomy",
+  "concept": "The model predicts text; the harness turns text into work.",
+  "module_link": "../course/README.md",
+  "bubble": {
+    "text": "list_emails(\"yesterday\")",
+    "caption": "A request nobody carries out"
+  },
+  "intro": "Select any part of the harness, or the model in the middle, to see what it does.",
+  "model": {
+    "label": "The model",
+    "what": "Takes text in and writes text out. When it wants something done, it writes a request, such as \"call list_emails for yesterday\".",
+    "why": "It cannot open a file, run a command, or remember yesterday. Everything else in this picture is the harness."
+  },
+  "model_only": "Without the harness, the model's output is only text. Its tool requests have no code to match them, no permission check, and nothing to run them, so nothing happens.",
+  "components": [
+    {
+      "id": "instructions",
+      "label": "Instructions",
+      "example": "The hidden system prompt",
+      "what": "A system prompt telling the model how to behave and how to use its tools.",
+      "why": "You usually cannot see it, but it heavily shapes behavior.",
+      "module_title": "Module 1: Build a harness",
+      "module_link": "../course/modules/01-build-a-harness/README.md"
+    },
+    {
+      "id": "tools",
+      "label": "Tools",
+      "example": "Files, shell, search, APIs, MCP servers",
+      "what": "Read and edit files, run shell commands, search, and call APIs or MCP servers, when the model asks.",
+      "why": "More tools means more capability, and more risk.",
+      "module_title": "Module 5: Extending a harness",
+      "module_link": "../course/modules/05-extensibility/README.md"
+    },
+    {
+      "id": "context",
+      "label": "Context",
+      "example": "What fits in the window",
+      "what": "Picks which files and history fit in the model's limited context window.",
+      "why": "A major source of quality differences between tools.",
+      "module_title": "Module 3: Context engineering",
+      "module_link": "../course/modules/03-context-engineering/README.md"
+    },
+    {
+      "id": "permissions",
+      "label": "Permissions",
+      "example": "Approvals, allow-lists, sandboxes",
+      "what": "Approval prompts, allow-lists, and sandboxes that sit between a request and the action.",
+      "why": "Decides who approves a shell command: you, a rule, or nobody.",
+      "module_title": "Module 2: Hard controls",
+      "module_link": "../course/modules/02-hard-controls/README.md"
+    },
+    {
+      "id": "memory",
+      "label": "Memory",
+      "example": "CLAUDE.md, AGENTS.md",
+      "what": "Project files such as CLAUDE.md or AGENTS.md, loaded at the start of each session.",
+      "why": "Models forget everything between sessions without it.",
+      "module_title": "Module 3: Context engineering",
+      "module_link": "../course/modules/03-context-engineering/README.md"
+    },
+    {
+      "id": "interface",
+      "label": "Interface",
+      "example": "Terminal, editor, web, SDK",
+      "what": "Where you work with it: a terminal, an editor, a web page, or an SDK.",
+      "why": "It affects your workflow more than what the tool can do.",
+      "module_title": "Screen walkthrough",
+      "module_link": "../course/ui-walkthrough/README.md"
+    }
+  ],
+  "takeaways": {
+    "title": "What to take away",
+    "points": [
+      "The model only writes text. A tool call is a request written as text; on its own, nothing carries it out.",
+      "The harness does everything else. Six parts surround the model: the interface, instructions, context, tools, permissions and memory.",
+      "One answer usually takes several trips: the request goes in, the model and the harness loop through tool calls, and the answer comes out. The next section follows that loop."
+    ]
+  },
+  "walk": {
+    "scenario": {
+      "heading": "The scenario",
+      "text": "You ask an AI assistant to summarize yesterday's emails. Watch your request travel through the harness, one part at a time, until the answer comes back. The model is the box in the middle. Everything around it is the harness.",
+      "facts": [
+        {
+          "label": "Your request",
+          "value": "\"Summarize yesterday's emails.\""
+        },
+        {
+          "label": "The six parts",
+          "value": "Interface, memory, instructions, context, tools, permissions"
+        },
+        {
+          "label": "What to watch",
+          "value": "Which part has the request, and what it is carrying"
+        },
+        {
+          "label": "Next page",
+          "value": "The same session, request by request"
+        }
+      ]
+    },
+    "world_label": "Your mailbox",
+    "carrying": "Carrying",
+    "source_note": "A simplified pass through a typical harness. The next page follows the same session in full.",
+    "events": [
+      {
+        "path": [
+          "you",
+          "interface"
+        ],
+        "title": "Interface",
+        "carry": "your message",
+        "caption": "You type: Summarize yesterday's emails. The interface is the chat window. It is the only part of the harness you ever see."
+      },
+      {
+        "path": [
+          "interface",
+          "memory"
+        ],
+        "title": "Memory",
+        "carry": "notes from earlier sessions",
+        "caption": "The model remembers nothing from last time. So the harness opens its memory: a file of notes it saved earlier, such as how you like summaries written."
+      },
+      {
+        "path": [
+          "memory",
+          "instructions"
+        ],
+        "title": "Instructions",
+        "carry": "the system prompt",
+        "caption": "The harness writes the system prompt: how the assistant should behave, which tools it may ask for, and the notes from memory. It goes at the top of every request, and you usually never see it."
+      },
+      {
+        "path": [
+          "instructions",
+          "context"
+        ],
+        "title": "Context",
+        "carry": "system prompt, tool list, your message",
+        "caption": "Context puts the request together: the system prompt, the list of tools, and the conversation so far, which is one message. Its job is deciding what fits in the model's limited window."
+      },
+      {
+        "path": [
+          "context",
+          "model"
+        ],
+        "title": "The model",
+        "carry": "request 1",
+        "caption": "The model reads all of it and writes text back. The text is not a summary. It is a request: list yesterday's emails. Writing that is all the model can do. Nothing has happened to your mailbox."
+      },
+      {
+        "path": [
+          "model",
+          "tools"
+        ],
+        "title": "Tools",
+        "carry": "\"list yesterday's emails\"",
+        "caption": "The harness reads the model's text and matches it to code it has: a tool that can list emails. Tools are the only part that reaches outside."
+      },
+      {
+        "path": [
+          "tools",
+          "permissions"
+        ],
+        "title": "Permissions",
+        "carry": "may it list your emails?",
+        "caption": "Before anything runs, the harness checks its rules. This rule says ask, so the chat window shows you a prompt, and you allow it. The harness enforces the rule, whatever the model wrote."
+      },
+      {
+        "path": [
+          "permissions",
+          "tools",
+          "world"
+        ],
+        "title": "Your mailbox",
+        "carry": "list_emails",
+        "caption": "Only now does anything touch your mailbox. The harness fetches the list. The model never connects to anything."
+      },
+      {
+        "path": [
+          "world",
+          "tools",
+          "context"
+        ],
+        "title": "Context",
+        "carry": "12 emails: sender and subject",
+        "caption": "The list comes back as plain text, and context adds it to the conversation."
+      },
+      {
+        "path": [
+          "context",
+          "model"
+        ],
+        "title": "The model",
+        "carry": "request 2: everything so far",
+        "caption": "The harness sends everything again, now with the list. The model could ask for more, and the loop would repeat; the next page follows that. Here it writes a summary and asks for nothing."
+      },
+      {
+        "path": [
+          "model",
+          "interface",
+          "you"
+        ],
+        "title": "The answer",
+        "carry": "the summary",
+        "caption": "A reply with no request in it ends the loop. The chat window shows you the summary. Six parts did the work. The model wrote text twice."
+      },
+      {
+        "alone": true,
+        "title": "The model alone",
+        "carry": "a request nobody carries out",
+        "caption": "Take the harness away and this is what is left: a model writing a request that nobody reads, checks or carries out."
+      }
+    ]
+  }
+}

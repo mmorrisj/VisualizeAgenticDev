@@ -1,0 +1,297 @@
+{
+  "id": "discovery",
+  "concept": "An agent cannot read every dataset. What its tools return decides whether it finds the right one, and what the search costs.",
+  "module_link": "../prompt-lab/README.md",
+  "source_note": "Recorded sessions from the Dataset Discovery Challenge's engine on its synthetic catalogue, imported with tools/import_discovery.py. Each request's input is the total the engine counted against the session limit. Its split into fixed overhead, conversation and tool results is estimated from the request's text at about 4 characters per token, with the small remainder counted as conversation.",
+  "tokens_per_block": 250,
+  "block_scale": "One block = {tokens_per_block} tokens of input. Each request adds its whole input to the session's total. Fixed overhead is the system prompt and the tool definitions; conversation is the question, the agent's messages and its tool calls.",
+  "banner": "The agent in these recordings is a scripted stand-in, not a language model. It takes the dataset a note points it to when a search result shows one, and otherwise the first match. The request sizes, the limits, the tool results and the scoring come from the real engine.",
+  "scope_note": "Synthetic catalogue of {datasets} tables. Three practice questions. Not a benchmark.",
+  "legend": {
+    "fixed": "Fixed overhead",
+    "conversation": "Conversation",
+    "tool_results": "Tool results"
+  },
+  "scene": {
+    "limit": "Session limit: {limit} input tokens",
+    "requests": "{requests} requests",
+    "one_request": "1 request",
+    "no_requests": "Not started",
+    "input": "{input} tokens sent",
+    "running": "In progress",
+    "label": "Total input sent by three sessions on the same question, against the session limit.",
+    "sandbox_label": "Total input sent by the chosen session, against the session limit.",
+    "limit_short": "Limit: {limit}",
+    "input_short": "{input} tokens"
+  },
+  "outcomes": {
+    "correct": "Finished. Answered {answer}: right.",
+    "trap": "Finished. Answered {answer}: wrong.",
+    "wrong": "Finished. Answered {answer}: wrong.",
+    "limit": "Stopped at {limit} input tokens. No answer."
+  },
+  "received": {
+    "heading": "What the agent received",
+    "final_heading": "What the agent answered",
+    "nothing_heading": "What the agent received",
+    "nothing": "Nothing yet. No tool has been called.",
+    "more": "\n[the page shows only the start of this result]",
+    "size": "{chars} characters.",
+    "size_cut": "{chars} characters, the size limit. {removed} more were removed. {listed} of {datasets} datasets arrived."
+  },
+  "narrative": {
+    "question": "p2",
+    "designs": [
+      {
+        "key": "naive",
+        "id": "everything-shown-none",
+        "label": "Design one",
+        "sub": "A search returns every dataset"
+      },
+      {
+        "key": "trap",
+        "id": "few-shown-none",
+        "label": "Design two",
+        "sub": "At most five matches, no notes"
+      },
+      {
+        "key": "right",
+        "id": "few-shown-notes",
+        "label": "Design three",
+        "sub": "At most five matches, with notes"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "text": "The agent is not told which of {datasets} datasets holds the answer. It can search the catalogue, describe a dataset and run a query. A session may send {limit} tokens of input in total.",
+      "state": {
+        "shown": {
+          "naive": 0,
+          "trap": 0,
+          "right": 0
+        },
+        "receive": null
+      }
+    },
+    {
+      "text": "Design one: the search returns every dataset. The result is cut at {result_limit} characters, so only {naive.listed} of {datasets} arrive. Nothing tells the agent whether the one it needs was cut off.",
+      "state": {
+        "shown": {
+          "naive": 2,
+          "trap": 0,
+          "right": 0
+        },
+        "receive": {
+          "design": "naive",
+          "call": 0
+        }
+      }
+    },
+    {
+      "text": "That result stays in the conversation, so every later request sends it again. After {naive.requests} requests the session has sent {naive.input} tokens and stops at the limit with no answer. No single request was larger than {naive.largest} tokens.",
+      "state": {
+        "shown": {
+          "naive": "all",
+          "trap": 0,
+          "right": 0
+        },
+        "receive": {
+          "design": "naive",
+          "final": true
+        }
+      }
+    },
+    {
+      "text": "Design two: the search returns at most five matches. {trap.first} comes first. The dataset that holds the answer, {right_dataset}, is not in the list: nothing in its name or description uses the question's words.",
+      "state": {
+        "shown": {
+          "naive": "all",
+          "trap": 2,
+          "right": 0
+        },
+        "receive": {
+          "design": "trap",
+          "call": 0
+        }
+      }
+    },
+    {
+      "text": "The agent queries {trap.dataset} and answers {trap.answer} in {trap.requests} requests and {trap.input} tokens. The expected answer is {expected}. Cheap, and wrong.",
+      "state": {
+        "shown": {
+          "naive": "all",
+          "trap": "all",
+          "right": 0
+        },
+        "receive": {
+          "design": "trap",
+          "final": true
+        }
+      }
+    },
+    {
+      "text": "Design three: the same search, with notes written by someone who knows the data. {right_dataset} now matches, because its note uses the question's words, and the note on {trap_dataset} says its counts are too high.",
+      "state": {
+        "shown": {
+          "naive": "all",
+          "trap": "all",
+          "right": 2
+        },
+        "receive": {
+          "design": "right",
+          "call": 0
+        }
+      }
+    },
+    {
+      "text": "The agent queries {right.dataset} and answers {right.answer}, the expected value, in {right.requests} requests and {right.input} tokens. Same agent, same three tools. Only what the search returned changed.",
+      "state": {
+        "shown": {
+          "naive": "all",
+          "trap": "all",
+          "right": "all"
+        },
+        "receive": {
+          "design": "right",
+          "final": true
+        }
+      }
+    }
+  ],
+  "predict": {
+    "design": "few-hidden-notes",
+    "question": "p2",
+    "question_text": "Someone who knows the data writes a note for each dataset, including one that says which dataset repeats orders. The search results still show only names and descriptions. On the question above, what does the agent answer?",
+    "choices": [
+      "{expected}, the right answer",
+      "{trap.answer}, the same wrong answer",
+      "Nothing: it stops at the limit"
+    ],
+    "reveal": "It answered {predict.answer}, in {predict.requests} requests and {predict.input} tokens. The notes changed what the search found: {right_dataset} is now in the results. It arrives as a bare name, and the note that says to use it never reaches the agent, so the agent takes {predict.dataset} as before."
+  },
+  "sandbox": {
+    "intro": "Change one setting at a time. Each combination is a recorded session; nothing runs in the browser.",
+    "default": {
+      "question": "p2",
+      "results": "few",
+      "shows_notes": false,
+      "has_notes": false
+    },
+    "controls": {
+      "question": {
+        "label": "Question",
+        "kinds": {
+          "straightforward": "No misleading dataset",
+          "misleading": "A misleading dataset",
+          "two-datasets": "Needs two datasets"
+        }
+      },
+      "results": {
+        "label": "A search returns",
+        "options": [
+          {
+            "value": "few",
+            "label": "At most five matches"
+          },
+          {
+            "value": "everything",
+            "label": "Every dataset"
+          }
+        ]
+      },
+      "shows_notes": {
+        "label": "Each result shows",
+        "options": [
+          {
+            "value": false,
+            "label": "Name and description"
+          },
+          {
+            "value": true,
+            "label": "Name, description and note"
+          }
+        ]
+      },
+      "has_notes": {
+        "label": "Catalogue notes",
+        "options": [
+          {
+            "value": false,
+            "label": "None written"
+          },
+          {
+            "value": true,
+            "label": "Written by someone who knows the data"
+          }
+        ]
+      }
+    },
+    "status": "Request {n} of {requests}: {total} tokens of input.",
+    "readouts": {
+      "outcome": "Outcome",
+      "requests": "Requests",
+      "input": "Input tokens sent",
+      "results": "Of which tool results",
+      "largest": "Largest tool result"
+    },
+    "largest": "{largest_chars} characters",
+    "calls_heading": "Tool calls so far",
+    "no_calls": "None yet.",
+    "call_size": "{chars} characters",
+    "call_cut": "{chars} characters, cut at the size limit",
+    "call_failed": "the call failed",
+    "excerpt_label": "Show the start of what came back",
+    "final_heading": "The agent's last message",
+    "expected": "Expected: {expected}. The scorer's reason: {why}.",
+    "explain": {
+      "correct": "The agent queried {queried} and answered {answer}, the expected value, in {requests} requests and {input} tokens.",
+      "trap": "The agent queried {queried} and answered {answer}. The expected answer is {expected}. The scorer's record of the dataset it used: {trap_why}. The session finished within its budget.",
+      "wrong": "The agent answered {answer}. The expected answer is {expected}.",
+      "limit": "The search result tries to list every dataset and is cut at the size limit. It is sent again with each later request, and the session stops at {limit} input tokens after {requests} requests, with no answer."
+    },
+    "compare": {
+      "now-correct": "The outcome changed: the answer is now right.",
+      "now-trap": "The outcome changed: the session now finishes, with a wrong answer.",
+      "now-wrong": "The outcome changed: the session now finishes, with a wrong answer.",
+      "now-limit": "The outcome changed: the session now stops at the limit.",
+      "unchanged-notes-hidden": "The outcome did not change. The notes are written and the search uses them, but the results do not show them, so nothing tells the agent which dataset to trust.",
+      "unchanged-no-notes": "The outcome did not change. Each result now has a place for a note, but no notes are written, so there is nothing to show.",
+      "unchanged-limit": "The outcome did not change. The search still returns every dataset, so the session spends its budget before this setting can matter.",
+      "unchanged-nothing-to-fix": "The outcome did not change. This question has no misleading dataset: the first match is the right one, with or without notes.",
+      "unchanged": "The outcome did not change."
+    }
+  },
+  "takeaways": {
+    "title": "What to take away",
+    "points": [
+      "An agent sees only what its tools return. Those results stay in the conversation and are sent again on every later request.",
+      "A search that returns everything can spend the session's whole budget before the question is answered.",
+      "A short note on a dataset, saying what it is for and what it is not, is what steers the agent past a plausible wrong table."
+    ]
+  },
+  "scenario": {
+    "heading": "The scenario",
+    "text": "An agent is asked one question about a company's data. It is not told which dataset holds the answer. Three teams each give it a different search tool. Watch what each design costs, and what it answers.",
+    "facts": [
+      {
+        "label": "The question",
+        "value": "\"{question}\""
+      },
+      {
+        "label": "The catalogue",
+        "value": "{datasets} datasets"
+      },
+      {
+        "label": "The budget",
+        "value": "{limit} input tokens for the whole session"
+      }
+    ]
+  },
+  "outcome_short": {
+    "correct": "{answer}: right",
+    "trap": "{answer}: wrong",
+    "wrong": "{answer}: wrong",
+    "limit": "No answer"
+  }
+}

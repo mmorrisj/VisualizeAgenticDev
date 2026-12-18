@@ -1,0 +1,24 @@
+# The Dataset Discovery Challenge as configured for this course (docs/DATASET_DISCOVERY_SPEC.md).
+# This committed file uses the synthetic catalogue, so the exercise runs anywhere.
+# For real data, point catalog, database and questions at your own files.
+catalog: synthetic/catalog.yaml
+database:
+  kind: synthetic              # built on first use into data/discovery-synthetic.db
+questions:
+  practice: synthetic/practice.yaml
+  heldback: synthetic/heldback.yaml    # with real data, keep this file off teams' machines until the scored run
+model: mock-new                # the one model every team's agent uses; override with --model
+repeats: 2                     # sessions per question: models vary between runs
+
+# Limits teams cannot change (spec section 9).
+limits:
+  max_query_rows: 50
+  allow_sample_rows: false     # true lets teams offer sample_rows; rows then reach the model gateway
+  max_sample_rows: 5
+  max_result_chars: 8000
+  statement_timeout_s: 30
+
+# Each session stops at either of these and then counts as a failure.
+session:
+  max_requests: 25
+  max_input_tokens: 60000

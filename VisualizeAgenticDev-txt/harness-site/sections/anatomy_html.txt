@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harness anatomy | Inside the Harness</title>
+  <script>try{var t=localStorage.getItem('harness-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-name" href="../index.html"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="9.5" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="1.5 3" stroke-linecap="round"/><rect x="6.5" y="7.5" width="9" height="7" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.8"/></svg>Inside the Harness</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="../sections/anatomy.html">Harness anatomy</a></li>
+          <li><a href="../sections/loop.html">The agent loop</a></li>
+          <li><a href="../sections/context.html">The context window</a></li>
+          <li><a href="../sections/tokens.html">Token growth</a></li>
+          <li><a href="../sections/extensions.html">Choosing an extension</a></li>
+          <li><a href="../sections/inside-extensions.html">Inside an extension</a></li>
+          <li><a href="../sections/subagents.html">Subagents</a></li>
+          <li><a href="../sections/guardrails.html">Guardrails</a></li>
+          <li><a href="../sections/storage.html">Where your data is kept</a></li>
+          <li><a href="../sections/flows.html">Flow simulations</a></li>
+          <li><a href="../sections/prompt-lab.html">Prompts across models</a></li>
+          <li><a href="../sections/discovery.html">Finding the right data</a></li>
+          <li><a href="../sections/verify.html">Checking the answer</a></li>
+          <li><a href="../sections/review.html">Final review</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="button" id="theme-toggle">Theme</button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <p class="badge">Section 1 of 14</p>
+    <h1>Harness anatomy</h1>
+    <p class="concept" data-content="concept"></p>
+    <p class="note"><span class="badge">Illustrative</span> The request and its steps were written for this page. They are not a recording.</p>
+
+    <section class="scenario" aria-labelledby="walk-scenario-heading">
+      <div>
+        <h2 id="walk-scenario-heading" class="scenario-kicker"></h2>
+        <p id="walk-scenario-text"></p>
+      </div>
+      <dl class="scenario-facts" id="walk-scenario-facts"></dl>
+    </section>
+
+    <!-- One request, followed through the six parts and back. -->
+    <section class="stage" aria-label="One request through the harness">
+      <div class="stage-pin">
+        <div class="stage-inner">
+          <div class="stage-text">
+            <p class="stage-step" id="walk-status"></p>
+            <p class="stage-caption-text" id="walk-caption" aria-live="polite"></p>
+            <p class="stage-motion" id="walk-motion" hidden>Your device asks for reduced motion, so this stays still. <button type="button" class="button">Turn on motion</button></p>
+          </div>
+          <div class="stage-scene" id="walk-scene"></div>
+          <div class="stage-foot">
+            <div class="stage-controls">
+              <ul class="legend">
+                <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5" class="an-dot"/></svg>The request, on its way</li>
+                <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1" y="1" width="10" height="10" rx="5" class="an-swatch-part"/></svg>The part that has it now</li>
+              </ul>
+              <div class="stepper">
+                <button type="button" class="button button-primary" id="walk-play" aria-pressed="false">Play</button>
+                <button type="button" class="button" id="walk-prev">Back</button>
+                <button type="button" class="button" id="walk-next">Next</button>
+              </div>
+              <label class="stage-seek"><span class="visually-hidden">Position in the walkthrough</span>
+                <input type="range" id="walk-seek" min="0" max="12" step="0.01" value="0">
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sandbox: select any part to read what it does. -->
+    <section class="section-block section-after-stage" aria-labelledby="sandbox-heading">
+      <h2 id="sandbox-heading">Explore the parts</h2>
+      <div class="sandbox">
+        <div>
+          <div class="visual-frame" id="sandbox-scene"></div>
+          <div class="stepper">
+            <button type="button" class="button" id="model-only" aria-pressed="false">Show model only</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div aria-live="polite">
+            <h3 id="panel-title"></h3>
+            <p class="stage-label" id="panel-example" hidden></p>
+            <p id="panel-what"></p>
+            <p id="panel-why"></p>
+          </div>
+          <p><a id="panel-link" href="../index.html" hidden>Covered in the course</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block panel finding" data-content="takeaways" aria-labelledby="takeaways-title" hidden>
+      <h2 id="takeaways-title"></h2>
+      <ol></ol>
+    </section>
+
+    <section class="section-block panel quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check your understanding</h2>
+      <div id="quiz" data-quiz="anatomy"></div>
+    </section>
+
+    <p class="section-block"><a href="../index.html" data-content="module-link">Go deeper: the written course, What Is a Harness?</a></p>
+    <p class="note" id="walk-note"></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>Numbers come from running the course harness unless marked illustrative.</span>
+      <span><a href="../index.html">Course map</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="../assets/js/anatomy.js"></script>
+  <script type="module" src="../assets/js/quiz.js"></script>
+</body>
+</html>

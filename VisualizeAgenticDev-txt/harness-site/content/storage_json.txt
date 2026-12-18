@@ -1,0 +1,489 @@
+{
+ "id": "storage",
+ "concept": "The model remembers nothing, but copies are kept in three places: on your machine, by the harness, and by the service that hosts the model. You can clear only the first two.",
+ "module_link": "../course/modules/06-air-gapped-operation/README.md",
+ "source_note": "The course's mini-harness keeps only a usage log (file paths and full commands) and reads AGENTS.md; products such as Claude Code also keep session transcripts and a prompt history on disk. What a hosted model service keeps is set by its operators: this page shows the kinds of store such services can have, not any one service's policy. Module 6 lists the questions to ask about each store.",
+ "scenario": {
+  "heading": "The scenario",
+  "text": "You ask an assistant which customers have overdue invoices. Sensitive content gets in three ways: you paste an account number, the model reads a file, and the model runs a script. Watch where each one is collected, and how many places hold a copy before anyone notices.",
+  "facts": [
+   {
+    "label": "Typed",
+    "value": "An account number you paste into your question"
+   },
+   {
+    "label": "Read",
+    "value": "customers.csv, in the folder the agent was started in"
+   },
+   {
+    "label": "Run",
+    "value": "A Python script that queries the billing database"
+   },
+   {
+    "label": "Red squares",
+    "value": "Copies of sensitive content"
+   }
+  ]
+ },
+ "zones": [
+  {
+   "id": "local",
+   "label": "Your machine",
+   "note": "your files, and what scripts leave"
+  },
+  {
+   "id": "harness",
+   "label": "The harness",
+   "note": "what it writes down as it works"
+  },
+  {
+   "id": "service",
+   "label": "The model service",
+   "note": "kept by the teams that run it"
+  }
+ ],
+ "stores": [
+  {
+   "id": "files",
+   "zone": "local",
+   "label": "Project files",
+   "short": "Project files",
+   "kept": "the working folder",
+   "holds": "Everything under the folder the agent was started in. The agent can read all of it.",
+   "how_long": "Until you delete it.",
+   "cleared_by": "You.",
+   "initial": [
+    true
+   ],
+   "source": true
+  },
+  {
+   "id": "outside",
+   "zone": "local",
+   "label": "Beyond the folder",
+   "short": "Beyond the folder",
+   "kept": "what a script can reach",
+   "holds": "Databases, network shares, environment variables: anything a command run by the agent can reach. The harness's file rules do not cover it.",
+   "how_long": "Not the harness's to keep or clear.",
+   "cleared_by": "Its owner. What you control is what the agent's commands are allowed to reach.",
+   "initial": [
+    true
+   ],
+   "source": true
+  },
+  {
+   "id": "output",
+   "zone": "local",
+   "label": "Files a script wrote",
+   "short": "Script output",
+   "kept": "results and temporary files",
+   "holds": "Whatever a command saved to disk: result files, temporary files, caches. The harness did not write them and does not track them.",
+   "how_long": "Until someone deletes them. Temporary folders are easy to forget.",
+   "cleared_by": "You, once you have found them."
+  },
+  {
+   "id": "instructions",
+   "zone": "local",
+   "label": "Instructions file",
+   "short": "Instructions",
+   "kept": "loaded every session",
+   "holds": "Standing guidance you wrote for the project. The harness puts the whole file in every request.",
+   "how_long": "Until you edit it. Usually committed with the code, so it is in version history too.",
+   "cleared_by": "You, and anyone with the repository.",
+   "initial": [
+    false
+   ]
+  },
+  {
+   "id": "transcript",
+   "zone": "harness",
+   "label": "Transcript",
+   "short": "Transcript",
+   "kept": "the whole conversation",
+   "holds": "The full conversation: everything you typed, the model's replies, and every tool result, including whole files that were read and everything a command printed.",
+   "how_long": "Days to forever, depending on the product's clean-up setting.",
+   "cleared_by": "You or an administrator, by deleting the session files."
+  },
+  {
+   "id": "history",
+   "zone": "harness",
+   "label": "Prompt history",
+   "short": "Prompt history",
+   "kept": "everything you typed",
+   "holds": "Each prompt you typed or pasted, kept so you can recall earlier ones. Usually a separate file from the transcript.",
+   "how_long": "Until deleted. Check whether transcript clean-up covers it.",
+   "cleared_by": "You or an administrator."
+  },
+  {
+   "id": "memory",
+   "zone": "harness",
+   "label": "Memory file",
+   "short": "Memory file",
+   "kept": "loaded every session",
+   "holds": "Notes the harness saved because you or the model asked it to remember something. Loaded at the start of later sessions.",
+   "how_long": "Until someone edits or deletes the note.",
+   "cleared_by": "You. Check it after any spill: it puts its contents back into every new session.",
+   "initial": [
+    false
+   ]
+  },
+  {
+   "id": "usage",
+   "zone": "harness",
+   "label": "Usage log",
+   "short": "Usage log",
+   "kept": "paths and full commands",
+   "holds": "Token counts, timings, tool names. In the course's mini-harness, also file paths and full commands, with their arguments.",
+   "how_long": "Until deleted or rotated.",
+   "cleared_by": "You or an administrator."
+  },
+  {
+   "id": "gateway",
+   "zone": "service",
+   "label": "Gateway log",
+   "short": "Gateway log",
+   "kept": "often request bodies",
+   "holds": "Every request passes through it. Metadata always; often the full request body.",
+   "how_long": "Set by the gateway's logging policy.",
+   "cleared_by": "The team that runs the gateway."
+  },
+  {
+   "id": "endpoint",
+   "zone": "service",
+   "label": "Request log",
+   "short": "Request log",
+   "kept": "may hold whole requests",
+   "holds": "The whole request and the reply: system prompt, what you typed, files read, command output. Whether bodies are logged, or only counts and timings, depends on the service.",
+   "how_long": "Set by the service's logging policy.",
+   "cleared_by": "The team that runs the model service."
+  },
+  {
+   "id": "cache",
+   "zone": "service",
+   "label": "Prompt cache",
+   "short": "Prompt cache",
+   "kept": "minutes, then expires",
+   "holds": "The start of a recent request, kept by the service so the next request is cheaper and faster.",
+   "how_long": "Minutes. It expires by itself.",
+   "cleared_by": "Nobody needs to: it expires. It is not a place to recover data from, either."
+  },
+  {
+   "id": "review",
+   "zone": "service",
+   "label": "Review copies",
+   "short": "Review copies",
+   "kept": "flagged requests, kept longer",
+   "holds": "Requests that an automated check flagged. A copy is set aside for people to review, often for longer than the ordinary request log.",
+   "how_long": "Set by the service's policy. Often longer than the request log.",
+   "cleared_by": "The team that runs the model service, under its own procedure."
+  },
+  {
+   "id": "telemetry",
+   "zone": "service",
+   "label": "Telemetry",
+   "short": "Telemetry",
+   "kept": "counts; content if enabled",
+   "holds": "Token counts and tool names. Prompts, commands and raw request bodies only if those options are switched on.",
+   "how_long": "Set by the collector's retention.",
+   "cleared_by": "The team that runs the collector."
+  },
+  {
+   "id": "backups",
+   "zone": "service",
+   "label": "Backups",
+   "short": "Backups",
+   "kept": "copies of the logs",
+   "holds": "Scheduled copies of the logs above. Deleting a log entry does not remove it from a backup that was already taken.",
+   "how_long": "Until the backup rotates out, which can be months.",
+   "cleared_by": "The service's operators. Ask whether a deletion request reaches backups."
+  }
+ ],
+ "context": {
+  "label": "Context window",
+  "note": "what the model can see right now"
+ },
+ "counter": "Places holding sensitive content",
+ "events": [
+  {
+   "caption": "A session starts. The model remembers nothing from last time. The harness reads the instructions file and the memory file and puts both in the context. That is all \"memory\" is: files, loaded again.",
+   "moves": [
+    {
+     "from": "instructions",
+     "to": "context"
+    },
+    {
+     "from": "memory",
+     "to": "context"
+    }
+   ]
+  },
+  {
+   "caption": "Typed. You ask your question and paste one customer's account number into it. What you type goes into the context, the transcript, and the prompt history the harness keeps so you can recall earlier prompts.",
+   "moves": [
+    {
+     "from": "you",
+     "to": "context",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "transcript",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "history",
+     "sensitive": true
+    }
+   ]
+  },
+  {
+   "caption": "Read. The model asks to read customers.csv. You needed one column; the whole file goes into the context and, word for word, into the transcript. The usage log records the path.",
+   "moves": [
+    {
+     "from": "files",
+     "to": "context",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "transcript",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "usage"
+    }
+   ]
+  },
+  {
+   "caption": "Run. The model runs a Python script. It queries the billing database, which no file rule covers, prints forty rows and saves them to a file. The printed rows enter the context and the transcript.",
+   "moves": [
+    {
+     "from": "outside",
+     "to": "context",
+     "sensitive": true
+    },
+    {
+     "from": "outside",
+     "to": "output",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "transcript",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "usage"
+    }
+   ]
+  },
+  {
+   "caption": "From here the three are treated alike. To get an answer the harness sends the whole context to the model service. The gateway on the way often logs request bodies, and the service may log them too.",
+   "moves": [
+    {
+     "from": "context",
+     "to": "gateway",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "endpoint",
+     "sensitive": true
+    }
+   ]
+  },
+  {
+   "caption": "The service keeps more than a log. A prompt cache holds the start of the request for a few minutes. If an automated check flags the request, a copy is set aside for people to review. Telemetry gets counts.",
+   "moves": [
+    {
+     "from": "context",
+     "to": "cache",
+     "sensitive": true
+    },
+    {
+     "from": "endpoint",
+     "to": "review",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "telemetry"
+    }
+   ]
+  },
+  {
+   "caption": "The model answers. You say: remember that for next time. The harness writes a note to the memory file, and the note quotes a line from the file.",
+   "moves": [
+    {
+     "from": "context",
+     "to": "memory",
+     "sensitive": true
+    }
+   ]
+  },
+  {
+   "caption": "That night the gateway and the service back up their logs. Nothing happened on your machine and nobody asked you. Those copies now follow a schedule you do not control.",
+   "moves": [
+    {
+     "from": "gateway",
+     "to": "backups",
+     "sensitive": true
+    },
+    {
+     "from": "endpoint",
+     "to": "backups",
+     "sensitive": true
+    }
+   ]
+  },
+  {
+   "caption": "The conversation gets long, so the harness compacts it: old messages are replaced by a short summary. The context shrinks. Nothing on disk or at the service changed.",
+   "compact": true
+  },
+  {
+   "caption": "You close the session. The context is gone, and so is everything the model \"knew\". Minutes later the cache entry expires, the only store here that cleans itself up. Every other store still has what it was given.",
+   "close": true,
+   "clears": [
+    "cache"
+   ]
+  },
+  {
+   "caption": "Next day, a new session. The harness loads the memory file again, so the quoted line is back in the context, and it goes out again with the next request.",
+   "open": true,
+   "moves": [
+    {
+     "from": "instructions",
+     "to": "context"
+    },
+    {
+     "from": "memory",
+     "to": "context",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "gateway",
+     "sensitive": true
+    },
+    {
+     "from": "context",
+     "to": "endpoint",
+     "sensitive": true
+    }
+   ]
+  },
+  {
+   "caption": "Now someone notices. Clearing the conversation removes one copy. Sensitive content is in {places} places: the context, one file a script left, three files the harness wrote, and four stores only the service's teams can clear.",
+   "highlight": true
+  }
+ ],
+ "routes": {
+  "title": "Three ways in",
+  "intro": "How content enters decides what is collected on your machine and by the harness, and which control can stop it.",
+  "columns": [
+   "How it enters",
+   "Left on your machine",
+   "Written by the harness",
+   "What makes it risky"
+  ],
+  "rows": [
+   {
+    "route": "Typed or pasted into the prompt",
+    "example": "an account number, a key, a paragraph from a document",
+    "local": "Nothing new from the paste itself. If you typed it at the shell instead, for example as an environment variable, the shell's own history has it.",
+    "harness": "The context, the transcript and the prompt history.",
+    "risk": "It feels temporary and is not. No file rule or sandbox stands between you and your own typing; the only control is not pasting it."
+   },
+   {
+    "route": "Read from a file",
+    "example": "the model's read tool opens customers.csv",
+    "local": "The file was already there. If the agent edits it, some harnesses also keep a backup of the earlier version.",
+    "harness": "The whole file in the context and the transcript; its path in the usage log.",
+    "risk": "You asked about one line and the whole file was collected. A deny rule on the path is the control that holds."
+   },
+   {
+    "route": "Printed by a script or command",
+    "example": "a Python script, a database query, a search",
+    "local": "Whatever the script saved: result files, temporary files, caches. The harness does not track them.",
+    "harness": "Everything it printed, in the context and the transcript; the full command line, arguments included, in the usage log.",
+    "risk": "A script reaches what file rules do not cover: databases, network shares, environment variables. And a password passed as an argument is logged as plain text."
+   }
+  ],
+  "after": "Once content is in the context, the way it got there no longer matters. Every later request sends it to the model service, where the gateway log, the request log, any review copy and the backups treat all three the same."
+ },
+ "table": {
+  "title": "Where things are kept",
+  "intro": "The same stores as the picture, grouped by who holds them. For your own harness and service, fill in the last two columns before you need them.",
+  "columns": [
+   "Store",
+   "What it holds",
+   "How long",
+   "Who can clear it"
+  ]
+ },
+ "ask": {
+  "title": "What to ask the people who run the model service",
+  "intro": "You cannot see inside the service, so the answers have to come from its owners. These are the questions; the answers are a policy, and they differ between services.",
+  "questions": [
+   "Are request and reply bodies logged, or only counts and timings? At the gateway as well as at the service?",
+   "How long is each log kept, and does deleting an entry also remove it from backups?",
+   "Who can read the logs, and is that access itself recorded?",
+   "Are flagged requests set aside for people to review? For how long, and who are the reviewers?",
+   "Is anything from requests used to train, tune or evaluate a model?",
+   "Does the service store anything on request, such as uploaded files, batch jobs or saved conversations, and how is that removed?",
+   "If something spills, who do I tell, and what can they delete?"
+  ]
+ },
+ "spill": {
+  "title": "If something spills",
+  "intro": "A spill is content landing somewhere it is not approved for. Your organization's procedure comes first; this is the order of thinking that the picture suggests.",
+  "steps": [
+   {
+    "title": "Stop the session.",
+    "text": "Every further request sends the whole context out again, and makes another copy in the gateway log and the service's request log."
+   },
+   {
+    "title": "Do not ask the agent to clean up.",
+    "text": "A request to \"delete what you read\" is itself a request containing what it read. It also changes the evidence."
+   },
+   {
+    "title": "Report it before deleting anything.",
+    "text": "The people who handle spills may need the transcript and logs to work out what went where. Follow their instructions on what to remove and when."
+   },
+   {
+    "title": "List every store, in all three places.",
+    "text": "On your machine: files a script wrote, temporary folders. In the harness: transcript, prompt history, memory file, usage log, any summary or handoff note. At the service: gateway log, request log, review copies, telemetry, and backups of each."
+   },
+   {
+    "title": "Each store is cleared by its owner.",
+    "text": "You can remove what is on your machine and what the harness wrote. Everything at the service is cleared by the teams that run it, on their procedure and their schedule."
+   },
+   {
+    "title": "Check what gets loaded at session start.",
+    "text": "A line in the memory file or the instructions file goes back into every new session until it is removed."
+   }
+  ],
+  "prevent_title": "Making a spill smaller before it happens",
+  "prevent": [
+   "Start the agent in the narrowest folder that contains the task. Everything under it can be read, and everything read is sent and saved.",
+   "Add deny rules for paths the agent must never read (Module 2). A rule in the harness holds; a sentence in the instructions file is a request.",
+   "Limit what the agent's commands can reach: database accounts, network shares, environment variables. A script's output is collected like any file.",
+   "Do not paste what the system is not approved for. Typing is the one route no rule checks.",
+   "Know where your harness keeps its transcript and prompt history, and set the clean-up period on purpose.",
+   "Leave content logging off in telemetry unless you have decided where that content may live.",
+   "Get the answers to the questions above before you need them."
+  ]
+ },
+ "takeaways": {
+  "title": "What to take away",
+  "points": [
+   "The model keeps nothing. Memory is files the harness loads again at the start of each session.",
+   "Typed, read from a file, or printed by a script: all three are copied into the context, the transcript, and every request sent to the model service.",
+   "Copies sit in three places: your machine, the harness's files, and the model service. You can clear the first two. The third belongs to the teams that run it.",
+   "Clearing or compacting changes the context only. A prompt cache expires in minutes; logs, review copies and backups stay until their owner removes them."
+  ]
+ }
+}
