@@ -23,12 +23,12 @@ python3 tools/txt_transfer.py revert ../harness-txt              # on the other 
 python3 tools/txt_transfer.py revert ../harness-txt ../somewhere # or name the folder yourself
 ```
 
-- Text files are copied unchanged with `.txt` added to the name (`site.css` becomes `site.css.txt`).
-- Other files, such as fonts, are written as base64 text (`font.woff2` becomes `font.woff2.b64.txt`).
+- Every name in the copy has one dot, the one before `txt`, because some transfer filters reject a name that merely contains `.js` or `.py`. Other dots become underscores, in folder names too: `site.css` becomes `site_css.txt`, `README.md` becomes `README_md.txt`.
+- Text files are copied unchanged. Other files, such as fonts, are written as base64 text (`font.woff2` becomes `font_woff2_b64.txt`).
 - If the transfer route rejects base64 files, add `--text-only` to `convert`. Files that are not text are then left out and listed. In this repository those are the site's three font files; without them the site uses the fonts already on the machine.
 - Hidden names lose their leading dot: `.github/` becomes `dot-github/` and `.gitignore` becomes `dot-gitignore.txt`. `revert` restores the real names.
-- `TXT_MANIFEST.json.txt` lists every file with its checksum. `revert` checks them all and writes nothing if any file is missing or changed.
+- `TXT_MANIFEST.txt` lists every file with its real name, its name in the copy and its checksum. `revert` restores the real names, checks every file, and writes nothing if any file is missing or changed. If two files would get the same name in the copy, the second gets `_2` added; the manifest keeps them apart. Copies made by the earlier version (names like `site.css.txt`) still revert.
 - The source folder is never changed, and the destination must be a new or empty folder.
 - `convert` carries the files git tracks plus new files git does not ignore. It does not carry git history.
 
-Take `tools/txt_transfer.py` across too (it is in the copy as `tools/txt_transfer.py.txt`; rename that one file by hand to run it).
+Take `tools/txt_transfer.py` across too (it is in the copy as `tools/txt_transfer_py.txt`; rename that one file to `txt_transfer.py` by hand to run it).

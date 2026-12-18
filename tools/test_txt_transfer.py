@@ -49,12 +49,12 @@ def test_every_converted_file_is_txt_and_text(tree, tmp_path):
     assert files and all(p.suffix == ".txt" for p in files)
     assert all(tt.is_text(p.read_bytes()) for p in files)
     names = {p.relative_to(tmp_path / "txt").as_posix() for p in files}
-    assert {"notes.txt.txt", "a/page.html.txt", "a/b/font.woff2.b64.txt", tt.MANIFEST} <= names
+    assert {"notes_txt.txt", "a/page_html.txt", "a/b/font_woff2_b64.txt", tt.MANIFEST} <= names
 
 
 def test_revert_refuses_a_changed_file_and_writes_nothing(tree, tmp_path):
     tt.convert(tree, tmp_path / "txt")
-    (tmp_path / "txt" / "notes.txt.txt").write_text("edited in transit\n")
+    (tmp_path / "txt" / "notes_txt.txt").write_text("edited in transit\n")
     with pytest.raises(tt.TransferError):
         tt.revert(tmp_path / "txt", tmp_path / "back")
     assert not (tmp_path / "back").exists()
@@ -62,7 +62,7 @@ def test_revert_refuses_a_changed_file_and_writes_nothing(tree, tmp_path):
 
 def test_revert_refuses_a_missing_file(tree, tmp_path):
     tt.convert(tree, tmp_path / "txt")
-    (tmp_path / "txt" / "a" / "page.html.txt").unlink()
+    (tmp_path / "txt" / "a" / "page_html.txt").unlink()
     with pytest.raises(tt.TransferError):
         tt.revert(tmp_path / "txt", tmp_path / "back")
 
@@ -98,14 +98,54 @@ def test_no_hidden_names_in_the_copy(tree, tmp_path):
     tt.convert(tree, tmp_path / "txt")
     names = {p.relative_to(tmp_path / "txt").as_posix() for p in (tmp_path / "txt").rglob("*")}
     assert not [n for n in names if any(part.startswith(".") for part in n.split("/"))]
-    assert {"dot-hidden.txt", "dot-github/workflows/ci.yml.txt", "a/dot-keep.bin.b64.txt"} <= names
+    assert {"dot-hidden.txt", "dot-github/workflows/ci_yml.txt", "a/dot-keep_bin_b64.txt"} <= names
 
 
-def test_convert_refuses_two_files_that_would_share_a_name(tree, tmp_path):
+def test_files_that_would_share_a_name_both_survive(tree, tmp_path):
     (tree / "dot-hidden").write_text("clash")
-    with pytest.raises(tt.TransferError, match="dot-hidden"):
-        tt.convert(tree, tmp_path / "txt")
-    assert not (tmp_path / "txt").exists()
+    (tree / "a" / "page_html").write_text("another clash")
+    (tree / "v1.2").mkdir()
+    (tree / "v1.2" / "page.html").write_text("folder with a dot")
+    (tree / "v1_2").mkdir()
+    (tree / "v1_2" / "page.html").write_text("folder that becomes the same name")
+    tt.convert(tree, tmp_path / "txt")
+    names = {p.relative_to(tmp_path / "txt").as_posix() for p in (tmp_path / "txt").rglob("*") if p.is_file()}
+    assert {"dot-hidden.txt", "dot-hidden_2.txt", "a/page_html.txt", "a/page_html_2.txt",
+            "v1_2/page_html.txt", "v1_2/page_html_2.txt"} <= names
+    tt.revert(tmp_path / "txt", tmp_path / "back")
+    want = snapshot(tree)
+    del want["__pycache__/x.pyc"]
+    assert snapshot(tmp_path / "back") == want
+
+
+def test_every_name_has_one_dot_before_txt(tree, tmp_path):
+    """Some transfer filters reject a name that merely contains ".js", ".py" or ".yml"."""
+    tt.convert(tree, tmp_path / "txt")
+    for path in (tmp_path / "txt").rglob("*"):
+        rel = path.relative_to(tmp_path / "txt")
+        for part in rel.parts[:-1] if path.is_file() else rel.parts:
+            assert "." not in part, rel
+        if path.is_file():
+            assert path.name.count(".") == 1 and path.name.endswith(".txt"), rel
+
+
+def test_revert_reads_a_copy_made_by_the_earlier_version(tree, tmp_path):
+    tt.convert(tree, tmp_path / "txt")
+    copy = tmp_path / "txt"
+    manifest = json.loads((copy / tt.MANIFEST).read_text())
+    # Lay the copy out the old way: original names plus .txt, manifest as TXT_MANIFEST.json.txt.
+    for entry in manifest["files"]:
+        old = entry["path"] + (".txt" if entry["encoding"] == "text" else ".b64.txt")
+        old = "/".join("dot-" + p[1:] if p.startswith(".") else p for p in old.split("/"))
+        (copy / old).parent.mkdir(parents=True, exist_ok=True)
+        (copy / entry["stored"]).rename(copy / old)
+        entry["stored"] = old
+    (copy / tt.MANIFEST).unlink()
+    (copy / tt.OLD_MANIFEST).write_text(json.dumps(manifest))
+    assert tt.revert(copy, tmp_path / "back") == 0
+    want = snapshot(tree)
+    del want["__pycache__/x.pyc"]
+    assert snapshot(tmp_path / "back") == want
 
 
 def test_convert_without_a_destination_writes_beside_the_source(tree, tmp_path):
@@ -131,7 +171,7 @@ def test_revert_without_a_destination_writes_beside_the_copy(tree, tmp_path):
 def test_text_only_leaves_out_files_that_are_not_text(tree, tmp_path, capsys):
     assert tt.main(["convert", str(tmp_path / "txt"), "--src", str(tree), "--text-only"]) == 0
     names = [p.name for p in (tmp_path / "txt").rglob("*") if p.is_file()]
-    assert names and not [n for n in names if n.endswith(".b64.txt")]
+    assert names and not [n for n in names if n.endswith("_b64.txt")]
     manifest = json.loads((tmp_path / "txt" / tt.MANIFEST).read_text())
     assert manifest["left_out"] == ["a/.keep.bin", "a/b/font.woff2"]
     assert tt.revert(tmp_path / "txt", tmp_path / "back") == 0
