@@ -4,7 +4,8 @@
   The stage plays by itself when most of it is on screen and stops when it
   leaves. Pause, Back, Next, the arrow keys and the scrub bar hand control
   to the reader. With reduced motion nothing plays; a note offers to turn
-  motion on.
+  motion on. A Present button (present.js) shows the stage full screen and
+  steps it once per clicker press; while presenting it never plays by itself.
 
   runStagePlayer({
     section,                 the .stage element
@@ -21,6 +22,8 @@
   and play that one event; and destroy(): stop and let go of the controls, so
   a new player can take them over.
 */
+
+import { addPresentMode, isPresenting } from "./present.js";
 
 const EPS = 0.001;
 
@@ -131,6 +134,8 @@ export function runStagePlayer({ section, els, mount, caption, status, rate = ()
     setPlaying(true);
   }, { signal });
 
+  addPresentMode(section, { play, prev, next });
+
   const first = Math.min(last, Math.max(0, startAt));
   stage.snapTo(reduced() ? first + 1 : first);
   show(first);
@@ -140,7 +145,7 @@ export function runStagePlayer({ section, els, mount, caption, status, rate = ()
   if ("IntersectionObserver" in window) {
     observers[0] = new IntersectionObserver(([entry]) => {
       const inView = entry.intersectionRatio >= 0.55;
-      if (inView && !playing && !userPaused && !reduced()) setPlaying(true);
+      if (inView && !playing && !userPaused && !reduced() && !isPresenting(section)) setPlaying(true);
       if (!inView && playing) setPlaying(false);
     }, { threshold: [0, 0.55, 1] });
     observers[0].observe(watch);

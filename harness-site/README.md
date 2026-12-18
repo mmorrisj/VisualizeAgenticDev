@@ -40,6 +40,7 @@ Each section ends with a short knowledge check adapted from the matching module'
 
 ### Suggested use in class
 
+- **Present with a clicker.** Every animation has a **Present** button next to Next (hidden on phones). It shows that animation full screen and stops it playing by itself; each clicker press then steps it once, like a build in a slide deck. Clickers act as keyboards, and the usual keys are handled: <kbd>Page Down</kbd> or <kbd>Right</kbd> for next, <kbd>Page Up</kbd> or <kbd>Left</kbd> for back, <kbd>B</kbd> or <kbd>.</kbd> to blank the screen (<kbd>W</kbd> or <kbd>,</kbd> for white), <kbd>Esc</kbd> to leave. A press while a step is still moving finishes that step. Test your own clicker before class: if it sends a key not listed here, it will not step.
 - **Demo, then explore.** Play the guided walkthrough on a projector, then give students time in the sandbox below it. Walkthroughs step with the keyboard, so you can stop on any frame to discuss it.
 - **Use the prediction prompt.** The agent loop asks students to predict before revealing. Ask the room first, then reveal.
 - **Knowledge checks are self-checks.** They are not graded and nothing is sent anywhere. A finished check marks its card "Completed" on the course map, stored only in that browser (`localStorage` key `harness-progress`). Clearing site data resets it. On machines that block storage, the site works normally and simply does not remember progress.
@@ -52,6 +53,7 @@ Each section ends with a short knowledge check adapted from the matching module'
 | Harness anatomy animation | <kbd>Left</kbd> <kbd>Right</kbd> step |
 | Agent loop, context replay, token growth, cost ledger, finding the right data, checking the answer | <kbd>Left</kbd> <kbd>Right</kbd> step |
 | Inside an extension lenses | <kbd>Space</kbd> play or pause, <kbd>Left</kbd> <kbd>Right</kbd> step; scrub bar across all four lenses |
+| Any animation, after pressing **Present** | <kbd>Page Down</kbd> <kbd>Right</kbd> <kbd>Down</kbd> <kbd>Space</kbd> <kbd>N</kbd> next; <kbd>Page Up</kbd> <kbd>Left</kbd> <kbd>Up</kbd> <kbd>P</kbd> back; <kbd>B</kbd> <kbd>.</kbd> black, <kbd>W</kbd> <kbd>,</kbd> white (any key returns); <kbd>Esc</kbd> leave |
 | Diagram parts and tabs | <kbd>Tab</kbd> to reach, <kbd>Enter</kbd> or <kbd>Space</kbd> to select, <kbd>Left</kbd> <kbd>Right</kbd> between tabs |
 
 ### Where the numbers come from
