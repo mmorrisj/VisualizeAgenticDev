@@ -8,6 +8,7 @@ Visual, interactive training material for agentic development concepts.
 - [`docs/PROMPT_LAB_SPEC.md`](docs/PROMPT_LAB_SPEC.md): spec for the Prompt Lab, which measures prompt quality and model generation against results and token cost.
 - [`prompt-lab/`](prompt-lab/): the Prompt Lab itself (phase L1: engine, tasks, checks; see its README).
 - [`docs/AGENT_PLAYBOOK.md`](docs/AGENT_PLAYBOOK.md): how to add lessons in the same style; written for coding agents.
+- [`docs/ENTERPRISE_REBUILD.md`](docs/ENTERPRISE_REBUILD.md): start here when rebuilding or extending the repository on the enterprise network after the `.txt` transfer; it maps every part and says what the transfer leaves out.
 - [`docs/SITE_REBUILD_BRIEF.md`](docs/SITE_REBUILD_BRIEF.md): how the site was built, in one self-contained file, for an agent that has to rebuild it from scratch.
 
 **Preview:** https://mmorrisj.github.io/VisualizeAgenticDev/ (published from `main` by `.github/workflows/pages.yml`).
