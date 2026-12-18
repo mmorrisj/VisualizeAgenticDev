@@ -13,18 +13,24 @@ from such a copy, byte for byte.
     python3 tools/txt_transfer.py revert SRC DEST         # a converted copy -> DEST
 
 How a file is stored:
-  - A text file (valid UTF-8, no NUL bytes) is copied unchanged, with ".txt"
-    added to its name: site.css -> site.css.txt, notes.txt -> notes.txt.txt.
-  - Any other file is written as base64 text, with ".b64.txt" added:
-    font.woff2 -> font.woff2.b64.txt.
+  - Every name in the copy has exactly one dot, the one before "txt", because
+    some transfer filters reject a file whose name merely contains ".js" or
+    ".py". Other dots become underscores, in folder names too:
+    site.css -> site_css.txt, notes.txt -> notes_txt.txt.
+  - A text file (valid UTF-8, no NUL bytes) is copied unchanged.
+  - Any other file is written as base64 text, with "_b64" added:
+    font.woff2 -> font_woff2_b64.txt.
     With --text-only these files are left out instead, for transfer routes
     that reject encoded content. The manifest lists what was left out.
   - A name that starts with a dot is hidden on most systems, so in the copy the
     dot becomes "dot-": .github/ -> dot-github/, .gitignore -> dot-gitignore.txt.
-    `revert` puts the real names back.
-  - TXT_MANIFEST.json.txt at the top of the copy lists every file with its
-    original path, permission bits and SHA-256. `revert` rebuilds from that
-    list and checks every checksum.
+  - If two files would get the same name (a.js and a_js, say), the second gets
+    "_2" added. Nothing is lost: the manifest maps every stored name back.
+  - TXT_MANIFEST.txt at the top of the copy lists every file with its
+    original path, its name in the copy, permission bits and SHA-256. `revert`
+    rebuilds from that list, so it restores the real names, and checks every
+    checksum. Copies made by earlier versions (TXT_MANIFEST.json.txt, names
+    like site.css.txt) revert the same way.
 
 The source folder is never changed. DEST must be empty or not exist yet.
 Without DEST, `convert` writes next to the source folder, in <its name>-txt,
@@ -45,7 +51,8 @@ import stat
 import subprocess
 import sys
 
-MANIFEST = "TXT_MANIFEST.json.txt"
+MANIFEST = "TXT_MANIFEST.txt"
+OLD_MANIFEST = "TXT_MANIFEST.json.txt"  # written by earlier versions; `revert` still reads it
 FORMAT = 1
 HIDDEN_PREFIX = "dot-"
 DEFAULT_SUFFIX = "-txt"
@@ -88,9 +95,27 @@ def is_text(data: bytes) -> bool:
     return True
 
 
-def visible(rel: pathlib.PurePosixPath) -> pathlib.PurePosixPath:
-    """The same path with no hidden (dot-first) folder or file names."""
-    return pathlib.PurePosixPath(*(HIDDEN_PREFIX + part[1:] if part.startswith(".") else part for part in rel.parts))
+def plain(part: str) -> str:
+    """One folder or file name with no dots: a leading dot becomes "dot-", any other dot "_"."""
+    if part.startswith("."):
+        part = HIDDEN_PREFIX + part[1:]
+    return part.replace(".", "_")
+
+
+def stored_name(rel: pathlib.PurePosixPath, text: bool) -> pathlib.PurePosixPath:
+    """Where rel goes in the copy: no dots anywhere except the final ".txt"."""
+    *folders, name = (plain(part) for part in rel.parts)
+    return pathlib.PurePosixPath(*folders, name + ("" if text else "_b64") + ".txt")
+
+
+def unique(stored: pathlib.PurePosixPath, taken: set[str]) -> pathlib.PurePosixPath:
+    """stored, or stored with _2, _3 ... added, whichever no other file has (ignoring case)."""
+    candidate, n = stored, 1
+    while str(candidate).lower() in taken:
+        n += 1
+        candidate = stored.with_name(f"{stored.stem}_{n}.txt")
+    taken.add(str(candidate).lower())
+    return candidate
 
 
 def require_empty(dest: pathlib.Path) -> None:
@@ -128,20 +153,17 @@ def convert(src: pathlib.Path, dest: pathlib.Path | None = None, text_only: bool
     require_empty(dest)
 
     files = list_files(src)
-    if pathlib.PurePosixPath(MANIFEST) in files:
+    if pathlib.PurePosixPath(MANIFEST) in files or pathlib.PurePosixPath(OLD_MANIFEST) in files:
         raise TransferError(f"{src} is already a converted copy (it has {MANIFEST}). Use `revert`.")
-    # Read and name everything first, so a name clash leaves no half-built copy.
-    planned, left_out, taken = [], [], {MANIFEST.lower(): MANIFEST}
+    # Read and name everything first, so a problem leaves no half-built copy.
+    planned, left_out, taken = [], [], {MANIFEST.lower()}
     for rel in files:
         data = (src / rel).read_bytes()
         text = is_text(data)
         if text_only and not text:
             left_out.append(str(rel))
             continue
-        stored = visible(rel.with_name(rel.name + (".txt" if text else ".b64.txt")))
-        other = taken.setdefault(str(stored).lower(), str(rel))
-        if other != str(rel):
-            raise TransferError(f"{rel} and {other} would both be stored as {stored}. Rename one of them.")
+        stored = unique(stored_name(rel, text), taken)
         planned.append((rel, stored, data, text))
 
     entries = []
@@ -177,6 +199,8 @@ def revert(src: pathlib.Path, dest: pathlib.Path | None = None) -> int:
     src = src.resolve()
     dest = default_restore_dest(src) if dest is None else dest.resolve()
     manifest_path = src / MANIFEST
+    if not manifest_path.is_file():
+        manifest_path = src / OLD_MANIFEST
     if not manifest_path.is_file():
         raise TransferError(f"{src} has no {MANIFEST}, so it is not a converted copy.")
     try:
