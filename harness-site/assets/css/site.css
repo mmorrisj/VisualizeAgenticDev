@@ -1240,9 +1240,9 @@ section.finding li::before { content: counter(takeaway); display: block; font: 5
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
 @media print { .reveal { opacity: 1; transform: none; } }
 
-/* ==========================================================================
+/* --------------------------------------------------------------------------
    9. Stage: a full-width pinned scene for a section's signature walkthrough
-   ========================================================================== */
+   -------------------------------------------------------------------------- */
 
 /*
   The stage follows the site theme. In the light theme it is a warm paper

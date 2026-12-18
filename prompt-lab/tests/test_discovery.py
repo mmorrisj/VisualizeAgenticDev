@@ -530,7 +530,7 @@ def test_commands_end_to_end(kit_dir, tmp_path, capsys):
     assert run("check", "--team", "ghost")[0] == 2
 
 
-# === Phase D3: the leaderboard, the doctor, catalogue export, PostgreSQL ====================================
+# === Phase D3: the leaderboard, the doctor, catalogue export, PostgreSQL ------------------------------------
 
 import os  # noqa: E402
 import sys  # noqa: E402
