@@ -550,6 +550,7 @@ Requires `database.kind: postgres` and the URL variable set. Lists tables (plus 
 | `PROMPTLAB_COLLECTOR=1` | Environment of `prompt-lab serve` | Enables `/discovery` and `/discovery/submit` (404 otherwise) |
 | `PROMPTLAB_DB_URL` / `--db` | Environment / CLI | The run store (default `data/lab.db`) |
 | `--models` | CLI | Alternative `models.yaml` |
+| `PROMPTLAB_HELDBACK_DIR` | Environment (CLI and `serve`) | Held-back questions read from `<dir>/discovery/heldback.yaml` (outside the repository) instead of the config; `synth` writes the held-back file there; `doctor` reports the source and fails if the folder is inside the repository (`promptlab/__init__.py`, `discovery/kit.py` `question_path`) |
 
 `Kit.database`: `postgres` → `PostgresDatabase(url, blocked=catalog.blocked(), timeout_s=statement_timeout_s, schema=...)`; `synthetic` → `LAB_ROOT/data/discovery-synthetic.db`, built if missing; `sqlite` → `root/database.path`.
 
@@ -907,6 +908,7 @@ The reference's perfect score is flattering: the same author wrote the faults an
 | `verify/config.yaml` | C5.1 | `--config` overrides |
 | `database.kind` | config | `synthetic` → `LAB_ROOT/data/verify-synthetic.db` (built if missing); `sqlite` → `root/path`; `postgres` → `PostgresDatabase` with URL from `database.url_env` (default `DISCOVERY_DATABASE_URL`), `timeout_s = budget.statement_timeout_s` |
 | `PROMPTLAB_VERIFY_CONFIG` | Environment of `serve` | The config (and therefore the key) the leaderboard scores with; default `verify/config.yaml` |
+| `PROMPTLAB_HELDBACK_DIR` | Environment (CLI and `serve`) | Held-back reports and key read from `<dir>/verify/` (outside the repository) instead of the config; `synth` writes its held-back files there; `doctor` reports the source and fails if the folder is inside the repository (`promptlab/__init__.py`, `verify/kit.py` `set_paths`) |
 | `PROMPTLAB_VERIFY_REVEAL=1` | Environment of `serve` | Shows per-report results on `/verify` (debrief only) |
 | `PROMPTLAB_COLLECTOR=1` | Environment of `serve` | Enables `/verify` and `/verify/submit` |
 | `--model`, `--models` | CLI | The model `tools.ask` reaches |
@@ -976,9 +978,9 @@ Not covered: PostgreSQL for verification; a real reviewing model; Windows proces
 
 ## 10. Gaps, ambiguities and decisions an agent must not make alone
 
-1. **Spec layout differs from the code.** `docs/DATASET_DISCOVERY_SPEC.md` section 11.1 shows `discovery/catalog.yaml` and `discovery/questions/` with `heldback.yaml` "not committed". In the code, catalogue and both question sets live in `discovery/synthetic/`, and the synthetic `heldback.yaml` is committed. With real data the held-back file must be kept off student machines; the code does not enforce it.
-2. **A committed results file reveals the synthetic held-back verdicts.** `prompt-lab/verify/results/reference--heldback.json` holds the reference verifier's findings, with evidence text, on all ten held-back reports. `verify/results/` is not git-ignored, and `verify run` writes into it. Whether these files should be committed, and whether `results/` should be ignored, is a course-owner decision. Do not delete them without asking.
-3. **Synthetic held-back key is committed** (`verify/synthetic/heldback-key.yaml`), so the synthetic pack cannot be used as a scored exercise (the guide says so). Any student copy must exclude it.
+1. **Spec layout differs from the code.** `docs/DATASET_DISCOVERY_SPEC.md` section 11.1 shows `discovery/catalog.yaml` and `discovery/questions/` with `heldback.yaml` "not committed". In the code, catalogue and both question sets live in `discovery/synthetic/`, and the synthetic `heldback.yaml` is committed. The committed held-back sets are public demonstration sets. For a scored session, `PROMPTLAB_HELDBACK_DIR` points both challenges at an instructor folder outside the repository (held-back files are then read only from there; `synth` and `doctor` refuse a folder inside the repository). Keeping that folder off student machines is still the instructor's job.
+2. **Results files are not committed.** `prompt-lab/verify/results/` is ignored by git (root `.gitignore`), so files such as `reference--heldback.json` that `verify run` writes stay on the machine that ran them and are not carried by a commit or the `.txt` transfer. Keep it that way: they contain verdicts on held-back reports.
+3. **Synthetic held-back key is committed** (`verify/synthetic/heldback-key.yaml`), so the synthetic pack cannot be used as a scored exercise (the guide says so). Any student copy must exclude it. For a scored session, use new held-back sets through `PROMPTLAB_HELDBACK_DIR` instead.
 4. **Stale generated databases.** `data/*.db` are built only when missing; nothing detects a database older than the generator. Not determined from the code whether this was intended.
 5. **No blocked datasets in the synthetic catalogue.** Blocking is exercised only by tests that pass a `blocked` set directly; the doctor's blocked-dataset checks run zero times on the committed setup.
 6. **One environment variable for both challenges.** Verification reuses `DatabaseConfig` with default `url_env: DISCOVERY_DATABASE_URL`. A separate variable would be a design change.

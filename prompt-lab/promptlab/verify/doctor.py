@@ -10,7 +10,7 @@ Every query here goes through the same read-only guard a team's checks use.
 from __future__ import annotations
 
 from ..discovery.database import QueryRefused
-from ..discovery.doctor import Check
+from ..discovery.doctor import Check, heldback_source
 from .kit import SetupError, VerifyKit
 
 TOLERANCE = 1e-6          # relative: a reported value this close to another counts as the same number
@@ -48,6 +48,8 @@ def run_checks(kit: VerifyKit) -> list[Check]:
     checks.append(Check("the budget lets a check query at all", budget.queries > 0 and budget.query_rows > 0,
                         "queries and query_rows must be above 0"))
 
+    if "heldback" in kit.report_sets():
+        checks.append(heldback_source("verify", "reports"))
     for set_name in kit.report_sets():
         try:
             reports = kit.reports(set_name)

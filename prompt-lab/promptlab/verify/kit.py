@@ -15,7 +15,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, ConfigDict
 
-from .. import LAB_ROOT
+from .. import HELDBACK_ENV, LAB_ROOT, heldback_dir
 from ..discovery.catalog import Catalog, load_catalog
 from ..discovery.database import SQLiteDatabase
 from ..discovery.kit import DatabaseConfig
@@ -99,16 +99,25 @@ class VerifyKit:
             raise SetupError(f"there is no report set '{name}' (have: {', '.join(self.report_sets())})")
         return self.config.reports[name]
 
+    def set_paths(self, name: str) -> tuple[Path, Path | None]:
+        """Where a report set and its key are read from: the held-back set comes from the
+        instructor's folder when one is set."""
+        entry = self._set(name)
+        folder = heldback_dir("verify") if name == "heldback" else None
+        if folder:
+            return folder / "heldback.yaml", folder / "heldback-key.yaml"
+        return self.root / entry.reports, (self.root / entry.key if entry.key else None)
+
     def reports(self, name: str) -> list[Report]:
-        path = self.root / self._set(name).reports
+        path, _ = self.set_paths(name)
         if not path.is_file():
-            raise SetupError(f"the '{name}' reports are not on this machine yet ({path.name})")
+            where = f" (looked in {HELDBACK_ENV})" if name == "heldback" and heldback_dir("verify") else ""
+            raise SetupError(f"the '{name}' reports are not on this machine yet ({path.name}){where}")
         return load_reports(path)
 
     def key(self, name: str) -> dict[str, KeyEntry] | None:
         """The key, or None when it is not on this machine: held-back keys stay with the instructor."""
-        entry = self._set(name)
-        path = self.root / entry.key if entry.key else None
+        _, path = self.set_paths(name)
         return load_key(path) if path and path.is_file() else None
 
     def team_folder(self, team: str) -> Path:

@@ -17,7 +17,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, Field
 
-from .. import LAB_ROOT
+from .. import HELDBACK_ENV, LAB_ROOT, heldback_dir
 from ..config import ModelConfig
 from ..harness_adapter import Limits
 from ..runner import run_parallel
@@ -97,12 +97,18 @@ class Kit:
     def question_sets(self) -> list[str]:
         return sorted(self.config.questions)
 
-    def questions(self, name: str) -> list[Question]:
+    def question_path(self, name: str) -> Path:
+        """Where a question set is read from: the held-back set comes from the instructor's folder when one is set."""
         if name not in self.config.questions:
             raise DesignError(f"there is no question set '{name}' (have: {', '.join(self.question_sets())})")
-        path = self.root / self.config.questions[name]
+        folder = heldback_dir("discovery") if name == "heldback" else None
+        return folder / "heldback.yaml" if folder else self.root / self.config.questions[name]
+
+    def questions(self, name: str) -> list[Question]:
+        path = self.question_path(name)
         if not path.is_file():
-            raise DesignError(f"the '{name}' questions are not on this machine yet ({path.name}). "
+            where = f" (looked in {HELDBACK_ENV})" if name == "heldback" and heldback_dir("discovery") else ""
+            raise DesignError(f"the '{name}' questions are not on this machine yet ({path.name}){where}. "
                               "The instructor hands them out for the scored run.")
         return load_questions(path)
 

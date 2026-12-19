@@ -334,6 +334,7 @@ Credentials and URLs never go in files. `config/models.yaml` names, per model, t
 | `PROMPTLAB_COLLECTOR`, `PROMPTLAB_COLLECTOR_URL` | App | Turn on `/collect` and the projector chart; where "submit" sends results |
 | `PROMPTLAB_CONCURRENCY` | App | Requests at once per student (default 2) |
 | `PROMPTLAB_VERIFY_CONFIG`, `PROMPTLAB_VERIFY_REVEAL` | App, Verification | Its setup file; reveal per-report results (debrief only) |
+| `PROMPTLAB_HELDBACK_DIR` | Both challenges (CLI and app) | Folder outside the repository holding the held-back sets for a scored session (`discovery/heldback.yaml`, `verify/heldback.yaml`, `verify/heldback-key.yaml`). Unset: the committed public demonstration sets |
 | `DISCOVERY_DATABASE_URL` | Discovery on PostgreSQL | The PostgreSQL estate the challenge runs against (read-only role) |
 | `DISCOVERY_TEST_POSTGRES_URL` | Tests | An admin URL that enables the three PostgreSQL tests |
 | `MINI_HARNESS_API_KEY` | `course/mini-harness` | Key for a real model in the harness |
@@ -371,7 +372,7 @@ Both are in-person team exercises run by an instructor, built on the Prompt Lab 
 
 - **Dataset Discovery Challenge** (`prompt-lab/discovery/`): teams design four tools (`search_catalog`, `describe_dataset`, `sample_rows`, `run_query`) that let an agent find which of about 200 datasets answers each question, within a fixed budget. Runs on a synthetic SQLite catalogue (`prompt-lab discovery synth`) or a real PostgreSQL estate through `DISCOVERY_DATABASE_URL` with a read-only role. `prompt-lab discovery doctor` checks the setup.
 - **Verification Challenge** (`prompt-lab/verify/`): teams write checks that tell right agent-produced analyses from confidently wrong ones, on sixteen synthetic reports. `prompt-lab verify doctor` checks the setup.
-- Both have `teams/_starter/` templates, baseline and reference designs, practice and held-back sets, and a leaderboard in the web app. Held-back sets and answer keys are instructor-only (section 2). `teams/*` other than `_starter` is ignored by git on purpose: team work is not committed.
+- Both have `teams/_starter/` templates, baseline and reference designs, practice and held-back sets, and a leaderboard in the web app. Held-back sets and answer keys are instructor-only (section 2). The committed ones are public demonstration sets; for a scored session, keep new ones outside the repository and set `PROMPTLAB_HELDBACK_DIR` (each challenge's `INSTRUCTOR_GUIDE.md`, section "Keep held-back sets outside the repository"); `doctor` reports which set is in use. `teams/*` other than `_starter` is ignored by git on purpose: team work is not committed.
 
 ---
 
@@ -460,7 +461,7 @@ Known at the time of writing:
 | Browser support beyond Chromium untested (Safari, Firefox; Present mode's full screen differs in Safari) | Site | None | Agent can test, if browsers are available |
 | Class timings not validated with a real class | Course | Rough guidance in `harness-site/README.md` | Course owner |
 | Open questions listed at the end of each specification | All | As each spec says | Course owner |
-| Held-back questions, answer keys and `verify/results/reference--heldback.json` are committed, so every repository copy carries them | Challenges | None in code; keep the repository away from students | Course owner (move them out of the repository, or accept and control access) |
+| The committed held-back questions and keys are public (the repository was public, and the synthetic generators contain them) | Challenges | Treat them as demonstration sets for practice. For a scored session, write new held-back sets in a folder outside the repository and set `PROMPTLAB_HELDBACK_DIR` (section 8) | Course owner (writing the new sets) |
 | `course/README.md` has inline "Instructor notes" blocks, and it is published with the site (only files named `*INSTRUCTOR*` are removed) | Course, site | None | Course owner |
 | Study results export some hidden task material (expected values, hidden test names, fact ids) in `checks.details` | Prompt Lab | Review a results file before importing it into the site | Course owner; agent can filter, with review |
 | The Prompt Lab app has no authentication, CSRF protection, rate or size limits; leaderboard entries can be replaced by anyone who can reach it | Prompt Lab | Classroom network only | Security team |

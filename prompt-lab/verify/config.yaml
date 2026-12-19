@@ -11,7 +11,7 @@ reports:
     key: synthetic/practice-key.yaml
   heldback:
     reports: synthetic/heldback.yaml
-    key: synthetic/heldback-key.yaml       # with real data, this file stays on the instructor's machine
+    key: synthetic/heldback-key.yaml       # public demonstration set; for a scored run set PROMPTLAB_HELDBACK_DIR (INSTRUCTOR_GUIDE)
 model: mock-new                # the model tools.ask reaches; override per run
 
 # Per report, for all of a team's checks together. Teams cannot change these.
