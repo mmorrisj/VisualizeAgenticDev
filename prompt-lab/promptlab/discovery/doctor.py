@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .. import HELDBACK_ENV, heldback_dir, inside_repository
 from .database import QueryRefused, SQLiteDatabase
 from .kit import Kit
 
@@ -43,6 +44,16 @@ def _quick(database):
     clone.__dict__.update(database.__dict__)
     clone.timeout_s = 0.3
     return clone
+
+
+def heldback_source(challenge: str, items: str) -> Check:
+    """Say where the held-back set is read from: the committed one is a public demonstration set."""
+    folder = heldback_dir(challenge)
+    if folder is None:
+        return Check(f"held-back {items}: the committed demonstration set (public; fine for practice, "
+                     f"set {HELDBACK_ENV} for a scored session)", True)
+    return Check(f"held-back {items}: read from {HELDBACK_ENV}, outside the repository", not inside_repository(folder),
+                 f"{folder} is inside the repository, where a commit or a transfer would carry it: move it out")
 
 
 def run_checks(kit: Kit) -> list[Check]:
@@ -89,6 +100,8 @@ def run_checks(kit: Kit) -> list[Check]:
     for problem in getattr(database, "role_problems", lambda: [])():
         checks.append(Check("the database role is read-only", False, problem))
 
+    if "heldback" in kit.question_sets():
+        checks.append(heldback_source("discovery", "questions"))
     for set_name in kit.question_sets():
         try:
             questions = kit.questions(set_name)

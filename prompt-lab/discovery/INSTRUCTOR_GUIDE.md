@@ -105,6 +105,20 @@ For each question record the answer, every acceptable set of datasets, your own 
 
 Put three in a practice file (one straightforward, one misleading, one two-dataset) and five in a held-back file. **Keep the held-back file off teams' machines until the scored run.**
 
+### Keep held-back sets outside the repository
+
+The held-back questions committed under `prompt-lab/discovery/synthetic/` are a public demonstration set: the repository has been public, so assume teams can read them. Use them for practice and rehearsal only.
+
+For a scored session, keep the held-back set in a folder of your own outside the repository, and point the lab at it:
+
+```bash
+export PROMPTLAB_HELDBACK_DIR=/path/outside/the/repository     # holds discovery/heldback.yaml
+python -m promptlab.cli discovery synth       # optional: writes the demonstration questions there as a template to replace
+python -m promptlab.cli discovery doctor      # says where the held-back questions come from, and checks them
+```
+
+With the variable set, the held-back questions are read only from that folder; practice questions still come from the config. `synth` and `doctor` refuse a folder inside the repository, where a commit or a transfer would carry it. Set the same variable on the leaderboard's machine.
+
 ### 4. Check it
 
 ```bash

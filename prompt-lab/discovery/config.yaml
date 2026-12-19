@@ -6,7 +6,7 @@ database:
   kind: synthetic              # built on first use into data/discovery-synthetic.db
 questions:
   practice: synthetic/practice.yaml
-  heldback: synthetic/heldback.yaml    # with real data, keep this file off teams' machines until the scored run
+  heldback: synthetic/heldback.yaml    # public demonstration set; for a scored run set PROMPTLAB_HELDBACK_DIR (INSTRUCTOR_GUIDE)
 model: mock-new                # the one model every team's agent uses; override with --model
 repeats: 2                     # sessions per question: models vary between runs
 

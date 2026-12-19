@@ -351,11 +351,14 @@ def render(synthetic: Synthetic) -> dict[str, str]:
     }
 
 
-def write_files(folder: Path, synthetic: Synthetic | None = None) -> list[Path]:
+def write_files(folder: Path, synthetic: Synthetic | None = None, *, heldback_folder: Path | None = None) -> list[Path]:
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     written = []
     for name, text in render(synthetic or build()).items():
-        (folder / name).write_text(text, encoding="utf-8")
-        written.append(folder / name)
+        # With an instructor's folder, the held-back files go there and the committed demo ones are left alone.
+        target = heldback_folder if heldback_folder and name.startswith("heldback") else folder
+        target.mkdir(parents=True, exist_ok=True)
+        (target / name).write_text(text, encoding="utf-8")
+        written.append(target / name)
     return written

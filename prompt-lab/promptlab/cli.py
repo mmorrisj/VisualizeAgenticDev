@@ -138,9 +138,7 @@ def cmd_discovery(args) -> int:
     from .discovery.tools import DesignError
 
     if args.action == "synth":
-        for path in synthetic.write_files(SYNTHETIC_DIR):
-            print(f"wrote {path.relative_to(SYNTHETIC_DIR.parent.parent)}")
-        return 0
+        return synth("discovery", synthetic, SYNTHETIC_DIR)
     try:
         kit = load_kit(args.config)
         if args.action == "doctor":
@@ -238,6 +236,24 @@ def cmd_discovery(args) -> int:
         return 2
 
 
+def synth(challenge: str, synthetic, synthetic_dir: Path) -> int:
+    """Regenerate the synthetic files. With PROMPTLAB_HELDBACK_DIR set, the held-back files go to the
+    instructor's folder as a template to replace with new items, and the committed demo ones are left alone."""
+    from . import HELDBACK_ENV, heldback_dir, inside_repository
+
+    folder = heldback_dir(challenge)
+    if folder and inside_repository(folder):
+        print(f"{HELDBACK_ENV} points inside the repository ({folder}). Held-back sets must live outside it, "
+              "where no commit or transfer carries them.", file=sys.stderr)
+        return 2
+    for path in synthetic.write_files(synthetic_dir, heldback_folder=folder):
+        print(f"wrote {path}")
+    if folder:
+        print(f"The held-back files in {folder} are copies of the public demonstration set. "
+              "Replace their questions with new ones before a scored session, then run doctor.")
+    return 0
+
+
 def cmd_verify(args) -> int:
     from .verify import SYNTHETIC_DIR, synthetic
     from .verify.kit import SetupError, load_kit
@@ -245,9 +261,7 @@ def cmd_verify(args) -> int:
     from .verify.score import format_explain, format_run, format_scored, submission
 
     if args.action == "synth":
-        for path in synthetic.write_files(SYNTHETIC_DIR):
-            print(f"wrote {path.relative_to(SYNTHETIC_DIR.parent.parent)}")
-        return 0
+        return synth("verify", synthetic, SYNTHETIC_DIR)
     try:
         kit = load_kit(args.config)
         if args.action == "doctor":

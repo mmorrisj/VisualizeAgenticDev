@@ -144,6 +144,20 @@ python -m promptlab.cli verify run --team reference --reports heldback --config 
 
 Note both scores and how long the held-back run takes. If the baseline catches nearly everything, your wrong reports are too easy to spot by reading. If the reference misses most, read `explain` for each miss: its checks read SQL with simple patterns and stay silent on queries they cannot parse.
 
+### Keep held-back sets outside the repository
+
+The held-back reports committed under `prompt-lab/verify/synthetic/` are a public demonstration set: the repository has been public, so assume teams can read them. Use them for practice and rehearsal only.
+
+For a scored session, keep the held-back set in a folder of your own outside the repository, and point the lab at it:
+
+```bash
+export PROMPTLAB_HELDBACK_DIR=/path/outside/the/repository     # holds verify/heldback.yaml and verify/heldback-key.yaml
+python -m promptlab.cli verify synth       # optional: writes the demonstration reports there as a template to replace
+python -m promptlab.cli verify doctor      # says where the held-back reports come from, and checks them
+```
+
+With the variable set, the held-back reports are read only from that folder; practice reports still come from the config. `synth` and `doctor` refuse a folder inside the repository, where a commit or a transfer would carry it. Set the same variable on the leaderboard's machine: it scores with the key in that folder.
+
 ### 8. What teams receive
 
 Everything in `verify/` except the held-back files:

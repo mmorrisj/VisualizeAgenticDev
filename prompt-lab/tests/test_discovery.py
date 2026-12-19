@@ -799,3 +799,48 @@ def test_postgres_end_to_end(kit_dir, pg_reader, models, store, monkeypatch):
     exported = export_catalog(pg_reader.replace("postgresql://", "postgresql+psycopg://", 1), "public")
     # The export lists what exists, whether or not this role may read it.
     assert exported.names() == kit.catalog.names()
+
+
+# --- Held-back questions from the instructor's folder, outside the repository ---------------------
+
+def test_heldback_questions_come_from_the_instructors_folder_when_set(kit, tmp_path, monkeypatch):
+    from promptlab.discovery.doctor import heldback_source
+    demo = kit.questions("heldback")
+    assert heldback_source("discovery", "questions").ok                     # the demo set: allowed, and said so
+    folder = tmp_path / "instructor"
+    monkeypatch.setenv("PROMPTLAB_HELDBACK_DIR", str(folder))
+    with pytest.raises(DesignError, match="PROMPTLAB_HELDBACK_DIR"):
+        kit.questions("heldback")                                           # set, but nothing there yet
+    (folder / "discovery").mkdir(parents=True)
+    import yaml
+    data = yaml.safe_load((SYNTHETIC_DIR / "heldback.yaml").read_text())
+    data["questions"] = data["questions"][:2]                               # a different set from the demo one
+    (folder / "discovery" / "heldback.yaml").write_text(yaml.safe_dump(data))
+    assert [q.id for q in kit.questions("heldback")] == [q.id for q in demo[:2]]
+    assert len(kit.questions("practice")) == 3                              # practice still comes from the kit
+    source = heldback_source("discovery", "questions")
+    assert source.ok and "PROMPTLAB_HELDBACK_DIR" in source.name
+
+
+def test_synth_writes_heldback_questions_only_to_the_instructors_folder(tmp_path, monkeypatch, capsys):
+    from promptlab import cli
+    from promptlab.discovery import synthetic as synth_module
+    committed = (SYNTHETIC_DIR / "heldback.yaml").read_bytes()
+    written = []
+    monkeypatch.setattr(synth_module, "write_files", lambda folder, synthetic=None, *, heldback_folder=None:
+                        written.append((folder, heldback_folder)) or [])
+    monkeypatch.setenv("PROMPTLAB_HELDBACK_DIR", str(tmp_path / "instructor"))
+    assert cli.main(["discovery", "synth"]) == 0
+    assert written == [(SYNTHETIC_DIR, (tmp_path / "instructor" / "discovery").resolve())]
+    assert "public demonstration set" in capsys.readouterr().out
+    monkeypatch.setenv("PROMPTLAB_HELDBACK_DIR", str(DISCOVERY_DIR / "instructor"))
+    assert cli.main(["discovery", "synth"]) == 2                            # never inside the repository
+    assert len(written) == 1 and not (DISCOVERY_DIR / "instructor").exists()
+    assert (SYNTHETIC_DIR / "heldback.yaml").read_bytes() == committed
+
+
+def test_write_files_puts_heldback_questions_in_the_given_folder(world, tmp_path):
+    paths = synthetic.write_files(tmp_path / "kit", world[0], heldback_folder=tmp_path / "instructor")
+    assert sorted(p.relative_to(tmp_path).as_posix() for p in paths) == [
+        "instructor/heldback.yaml", "kit/catalog.yaml", "kit/practice.yaml"]
+    assert (tmp_path / "instructor" / "heldback.yaml").read_text() == (SYNTHETIC_DIR / "heldback.yaml").read_text()

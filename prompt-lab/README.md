@@ -233,6 +233,7 @@ Team folders are ignored by git, except the starter.
 - `discovery submit --to URL` sends a team's score to the leaderboard at `/discovery` in the app (with `PROMPTLAB_COLLECTOR=1`). Only counts and dataset names are sent.
 - `discovery/baseline/` is the naive design and `discovery/reference/` a good one. Run the reference before a session to know your timings.
 - With real data, keep the held-back question file off teams' machines until the scored run. `run --questions heldback` then says the file is not there yet.
+- The committed held-back questions are a public demonstration set. For a scored session, keep your own outside the repository and set `PROMPTLAB_HELDBACK_DIR` to that folder (it holds `discovery/heldback.yaml`); `discovery synth` writes a template there and `discovery doctor` says which set is in use. See `discovery/INSTRUCTOR_GUIDE.md`.
 - `tools.py` is team-written code and runs on the machine that runs the session. It receives copies of catalogue entries and of rows the limits already allowed, and its output still passes the size limit, but it is ordinary Python: run sessions on the team's own machine, not a shared one.
 - `discovery synth` regenerates the synthetic catalogue and its questions; a test fails if the committed files drift from the generator.
 
@@ -267,6 +268,7 @@ python -m promptlab.cli verify doctor                      # instructors: is the
 - `verify doctor` checks every report and key against the database: each right report is right, each wrong one is wrong, and each set is half and half.
 - The companion site's "Checking the answer" page draws ten recorded checks on the practice reports. After changing the engine, the pack or the reference checks, regenerate it: `python -m promptlab.verify.demo OUT.json`, then `python3 ../harness-site/tools/import_verify.py --results OUT.json`. A test fails if it has drifted.
 - `verify synth` regenerates the synthetic pack; a test fails if the committed files drift from the generator.
+- The committed held-back reports and key are a public demonstration set. For a scored session, keep your own outside the repository and set `PROMPTLAB_HELDBACK_DIR` (it holds `verify/heldback.yaml` and `verify/heldback-key.yaml`), on the leaderboard's machine too. See `verify/INSTRUCTOR_GUIDE.md`.
 
 ## The tasks
 

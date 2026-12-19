@@ -688,3 +688,43 @@ def test_baseline_says_so_when_model_calls_are_off(kit_dir, capsys):
     assert cli.main(["verify", "baseline", "--config", str(config)]) == 2
     out = capsys.readouterr().out
     assert "model_calls: 0" in out and "approved" not in out
+
+
+# --- Held-back reports and key from the instructor's folder, outside the repository ---------------
+
+def test_heldback_reports_and_key_come_from_the_instructors_folder_when_set(kit, tmp_path, monkeypatch):
+    from promptlab.verify.doctor import run_checks
+    demo_ids = [r.id for r in kit.reports("heldback")]
+    folder = tmp_path / "instructor"
+    monkeypatch.setenv("PROMPTLAB_HELDBACK_DIR", str(folder))
+    with pytest.raises(SetupError, match="PROMPTLAB_HELDBACK_DIR"):
+        kit.reports("heldback")                                             # set, but nothing there yet
+    assert kit.key("heldback") is None                                      # and no key: it stays with the instructor
+    (folder / "verify").mkdir(parents=True)
+    for name in ("heldback.yaml", "heldback-key.yaml"):
+        shutil.copy(SYNTHETIC_DIR / name, folder / "verify" / name)
+    assert [r.id for r in kit.reports("heldback")] == demo_ids
+    assert set(kit.key("heldback")) == set(demo_ids)
+    assert len(kit.reports("practice")) == 6                                # practice still comes from the kit
+    checks = {c.name: c for c in run_checks(kit)}
+    source = checks["held-back reports: read from PROMPTLAB_HELDBACK_DIR, outside the repository"]
+    assert source.ok and all(c.ok for c in checks.values())
+
+
+def test_doctor_refuses_an_instructors_folder_inside_the_repository(kit, monkeypatch):
+    from promptlab.verify.doctor import run_checks
+    monkeypatch.setenv("PROMPTLAB_HELDBACK_DIR", str(LAB_ROOT / "verify" / "instructor"))
+    failed = {c.name: c.detail for c in run_checks(kit) if not c.ok}
+    assert "inside the repository" in failed["held-back reports: read from PROMPTLAB_HELDBACK_DIR, outside the repository"]
+
+
+def test_synth_writes_heldback_reports_only_to_the_instructors_folder(pack, tmp_path, monkeypatch):
+    paths = synthetic.write_files(tmp_path / "kit", pack, heldback_folder=tmp_path / "instructor")
+    assert sorted(p.relative_to(tmp_path).as_posix() for p in paths) == [
+        "instructor/heldback-key.yaml", "instructor/heldback.yaml",
+        "kit/catalog.yaml", "kit/practice-key.yaml", "kit/practice.yaml"]
+    committed = (SYNTHETIC_DIR / "heldback-key.yaml").read_bytes()
+    monkeypatch.setenv("PROMPTLAB_HELDBACK_DIR", str(LAB_ROOT / "verify" / "instructor"))
+    assert cli.main(["verify", "synth"]) == 2                               # never inside the repository
+    assert not (LAB_ROOT / "verify" / "instructor").exists()
+    assert (SYNTHETIC_DIR / "heldback-key.yaml").read_bytes() == committed
