@@ -87,9 +87,12 @@ what you changed and how you verified it."""
 INSTRUCTION_FILES = ["AGENTS.md", "CLAUDE.md"]
 
 # Shell operators that join several commands into one string.
-COMMAND_SEPARATORS = re.compile(r"\|\||&&|;|\||&|\n")
+# The "&" in 2>&1 or &>file belongs to a redirect; it does not join commands.
+COMMAND_SEPARATORS = re.compile(r"\|\||&&|;|\||(?<!>)&(?!>)|\n")
 # Constructs whose real behavior a simple splitter cannot know.
 UNANALYZABLE = re.compile(r"\$\(|`|<\(|>\(")
+# Redirects that write no file: 2>&1, >&2, >/dev/null.
+HARMLESS_REDIRECT = re.compile(r"(?:\d*|&)>>?\s*/dev/null(?![\w./-])|\d*>&\d+(?![\w./-])")
 
 
 def split_command(command: str):
@@ -103,6 +106,16 @@ def split_command(command: str):
         return None
     parts = [p.strip() for p in COMMAND_SEPARATORS.split(command)]
     return [p for p in parts if p]
+
+
+def writes_file(subcommand: str) -> bool:
+    """True if the subcommand redirects output into a file.
+
+    `git diff > tests/test_login.py` starts with an allowed command, but the
+    redirect overwrites a file without the edit tool. A quoted ">" also counts:
+    the cost of that mistake is one extra prompt.
+    """
+    return ">" in HARMLESS_REDIRECT.sub("", subcommand)
 
 
 class Color:
@@ -128,7 +141,8 @@ class Policy:
 
     The pattern is matched (fnmatch) against the path for file tools, or against
     EACH subcommand for run_command. Precedence: deny, then ask, then allow,
-    then the default "mode".
+    then the default "mode". An allow pattern never approves a subcommand that
+    redirects output into a file.
     """
 
     def __init__(self, path: pathlib.Path | None):
@@ -165,13 +179,24 @@ class Policy:
                 return rule
         return None
 
+    def _allowed(self, tool: str, subject: str | None) -> str | None:
+        if tool == "run_command" and subject is not None and writes_file(subject):
+            # Only a rule for the whole tool, or for exactly this command, may approve it.
+            for rule in self.allow:
+                name, pattern = self._parse(rule)
+                if name == tool and pattern in (None, subject):
+                    return rule
+            return None
+        return self._matches(self.allow, tool, subject)
+
     def check(self, tool: str, subjects: list | None):
         """Return (decision, rule). decision is 'allow', 'ask' or 'deny'.
 
         subjects is the list of things to match: [path] for file tools, the
-        subcommands for run_command, or None when the command is unanalyzable.
+        subcommands for run_command, None when the command is unanalyzable, or
+        [] when the tool has nothing to match (only a bare "tool" rule applies).
         """
-        items = subjects if subjects is not None else [None]
+        items = subjects or [None]
         for subject in items:  # deny if ANY part matches a deny rule
             rule = self._matches(self.deny, tool, subject)
             if rule:
@@ -182,7 +207,7 @@ class Policy:
                 return "ask", rule
         if subjects is None:
             return ("deny" if self.mode == "deny" else "ask"), "unanalyzable command"
-        allowed = [self._matches(self.allow, tool, s) for s in items]
+        allowed = [self._allowed(tool, s) for s in items]
         if all(allowed):  # allow only if EVERY part matches an allow rule
             return "allow", ", ".join(sorted(set(allowed)))
         return self.mode, "default mode"
@@ -389,7 +414,10 @@ class Harness:
         if answer.lower() in ("y", "yes"):
             return "allow", "user (once)", None
         if answer.lower() in ("a", "always"):
-            subjects = self.subjects_for(name, inp) or []
+            subjects = self.subjects_for(name, inp)
+            if subjects == [] and name != "run_command":
+                subjects = [None]  # a tool with nothing to match: allow the tool itself
+            subjects = subjects or []
             for s in subjects:
                 rule = f"{name}({s})" if s else name
                 self.policy.allow.append(rule)

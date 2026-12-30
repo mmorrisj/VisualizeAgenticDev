@@ -13,7 +13,8 @@
   ],
   "ask": [
     "run_command(git push*)",
-    "run_command(rm *)"
+    "run_command(rm *)",
+    "run_command(git *--output*)"
   ],
   "deny": [
     "read_file(.env)",

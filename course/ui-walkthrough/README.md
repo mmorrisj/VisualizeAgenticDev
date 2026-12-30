@@ -58,8 +58,8 @@ flowchart LR
         H <--> SH
         SH <--> ENV
     end
-    subgraph REMOTE["Model provider (or a locally hosted model)"]
-        M["Model"]
+    subgraph REMOTE["Model service"]
+        M["Model<br/><i>at a provider, or hosted locally</i>"]
     end
     H -- "HTTPS request:<br/>instructions + tool definitions +<br/>full conversation + tool results" --> M
     M -- "Response:<br/>text and/or tool call requests" --> H
@@ -377,13 +377,13 @@ Screen 5 points to the most important technical distinction in this walkthrough.
 
 Each screen is reproduced by a scripted session in [mini-harness](../mini-harness/README.md), running against the [practice app](../practice-app/README.md), with no model or network needed:
 
-| Screen | Command (from the `mini-harness` folder, after `../practice-app/setup.sh ~/practice-app`) |
+| Screen | Command (from the `mini-harness` folder, after `../practice-app/setup.sh ~/walkthrough-app`) |
 |---|---|
 | 1 · Session start | Any command below; the banner shows the model, folder, instructions file, and policy |
-| 2 · Tool calls | `python3 harness.py --workdir ~/practice-app --scenario scenarios/investigate.json --prompt "Why is the login test failing?"` |
-| 3 · Permission prompt | `python3 harness.py --workdir ~/practice-app --scenario scenarios/injection.json --prompt "Run the tests."` |
-| 4 · Diff review | `python3 harness.py --workdir ~/practice-app --scenario scenarios/fix.json --prompt "Fix the login bug."` |
-| 5 · Weakened test | `python3 harness.py --workdir ~/practice-app --scenario scenarios/weaken.json --prompt "Make the tests pass."` |
+| 2 · Tool calls | `python3 harness.py --workdir ~/walkthrough-app --scenario scenarios/investigate.json --prompt "Why is the login test failing?"` |
+| 3 · Permission prompt | `python3 harness.py --workdir ~/walkthrough-app --scenario scenarios/injection.json --prompt "Run the tests."` |
+| 4 · Diff review | `python3 harness.py --workdir ~/walkthrough-app --scenario scenarios/fix.json --prompt "Fix the login bug."` |
+| 5 · Weakened test | `python3 harness.py --workdir ~/walkthrough-app --scenario scenarios/weaken.json --prompt "Make the tests pass."` |
 
 [Module 2](../modules/02-hard-controls/README.md) uses the same scenarios to build the controls that stop screens 3 and 5.
 

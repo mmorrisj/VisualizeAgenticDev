@@ -75,6 +75,8 @@ Run without `--prompt` for an interactive session:
 - A rule is `tool` or `tool(pattern)`. Patterns use shell-style wildcards and match the file path for file tools, or **each subcommand** of a `run_command`.
 - Order of evaluation: hooks first (exit code 2 blocks), then deny, then ask, then allow, then `mode`.
 - Commands containing `$(...)`, backticks, or process substitution can't be analyzed, so allow rules never approve them.
+- An allow pattern never approves a subcommand that redirects output into a file (`git diff > notes.txt`). `2>&1` and `>/dev/null` are fine.
+- A tool call with nothing to match, such as a tool you add that takes no path, is approved only by a bare `tool` rule.
 - Hook commands run from the policy file's folder and receive the tool call as JSON on stdin.
 
 This is a teaching tool, not a security product. Module 2 explains which of these controls are real boundaries and which are not.

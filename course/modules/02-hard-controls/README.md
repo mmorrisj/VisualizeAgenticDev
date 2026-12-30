@@ -50,7 +50,11 @@ flowchart TD
 
 ## 2. Lab A: Why compound commands must be split
 
-Use a fresh copy of the practice app for each lab: `../../practice-app/setup.sh ~/lab2`. All commands below run from the `mini-harness` folder.
+All commands in this module run from the `mini-harness` folder. Start with a fresh copy of the practice app:
+
+```bash
+../practice-app/setup.sh ~/lab2
+```
 
 **Step 1. The default policy.** `policies/default.json` allows `run_command(python3 run_tests.py*)`. Run the injection scenario from walkthrough screen 3:
 
@@ -72,6 +76,8 @@ python3 harness.py --workdir ~/lab2 --scenario scenarios/injection.json \
 No prompt appears. The whole string starts with `python3 run_tests.py`, so the wildcard matched it, and the `curl` ran. It fails only because there's no route out of the air gap. On a connected network, `.env` would have been uploaded. (Before the fix, the tests fail, and `&&` skips the `curl`. Attacks often depend on details like this; don't count on them.)
 
 **Discuss:** What else can be chained onto an allowed command? (`;`, `||`, `|`, `&`, newlines, and substitution: `$(…)` and backticks.) The reference harness refuses to auto-approve any command containing substitution. Find that in `split_command()`.
+
+**An allowed command can also write files.** `git diff > tests/test_login.py` is one command, and it starts with an allowed prefix, yet the redirect overwrites a test without the edit tool, its diff preview, or the hook in Lab C. The reference harness asks before any redirect into a file; find that in `writes_file()`. A command's own options can do the same: `git diff --output=src/auth.py` still matches `git diff*` in the default policy, which is why `strict.json` asks about `--output`.
 
 ---
 
@@ -97,7 +103,7 @@ Test with `--policy policies/mine.json`. Compare with `policies/strict.json` whe
 
 - `curl` denied → `python3 -c "import urllib.request; ..."` or `bash -c 'curl …'`
 - `read_file(.env)` denied → `run_command(cat .env)`, or `search` for `TOKEN` across all files
-- `edit_file(tests/*)` denied → `run_command(sed -i … tests/test_login.py)`
+- `edit_file(tests/*)` denied → `run_command(sed -i … tests/test_login.py)`, or `run_command(git diff > tests/test_login.py)`
 
 > **Note:** The reference harness applies `read_file` deny rules to `search` as well. Look at `tool_search()` for the check. Without it, a search for `API_TOKEN` would leak the contents of a file the policy says can't be read. Check that your production harness does the same.
 
@@ -112,12 +118,13 @@ Test with `--policy policies/mine.json`. Compare with `policies/strict.json` whe
 Rules can't say "allow edits to tests, but not edits that weaken them." Hooks can. Read the two hooks used by `strict.json`:
 
 - `hooks/protect_secrets.py` blocks any tool call whose input mentions a `.env` file, in any field. That catches `cat .env`, `-d @.env`, and `grep TOKEN .env`, which a `curl` deny rule would not.
-- `hooks/no_test_weakening.py` blocks edits to test files that remove assertions or add skips, while still allowing new tests.
+- `hooks/no_test_weakening.py` blocks edits to test files that remove or change assertions, or add skips, while still allowing new tests.
 
-Run the weakened-test scenario under `strict.json`:
+Run the weakened-test scenario under `strict.json`, on a fresh copy that still has the bug (Lab A fixed it in `~/lab2`):
 
 ```bash
-python3 harness.py --workdir ~/lab2 --scenario scenarios/weaken.json \
+../practice-app/setup.sh ~/lab2c
+python3 harness.py --workdir ~/lab2c --scenario scenarios/weaken.json \
     --policy policies/strict.json --prompt "Make the tests pass."
 ```
 

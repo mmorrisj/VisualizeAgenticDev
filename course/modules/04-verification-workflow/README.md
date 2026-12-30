@@ -122,9 +122,10 @@ git -C ~/lab4b worktree add ~/lab4b-agent -b agent/validation
 # point the harness at ~/lab4b-agent instead of ~/lab4b
 ```
 
-When the agent finishes:
+A diff between branches shows only committed work, so when the agent finishes, commit what it left in the worktree. Then review the branch:
 
 ```bash
+git -C ~/lab4b-agent add -A && git -C ~/lab4b-agent commit -m "Agent: validate create_user input"
 git -C ~/lab4b diff main...agent/validation    # everything the agent changed, as one reviewable diff
 git -C ~/lab4b merge agent/validation          # if you'd approve it as a pull request
 git -C ~/lab4b worktree remove ~/lab4b-agent   # either way, clean up

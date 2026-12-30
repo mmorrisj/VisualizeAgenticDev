@@ -93,8 +93,8 @@ models:
     api_key_env: PROMPTLAB_ANTHROPIC_KEY
     max_tokens: 16000
     notes: >-
-      Deprecated on Anthropic's API; retires 2026-11-30. Check the gateway
-      still serves it before the study.
+      Retired from Anthropic's API on 2026-11-30; requests there fail. Use it
+      only if the gateway still serves it; otherwise replace it.
 
   - id: opus-5
     display: Claude Opus 5

@@ -77,7 +77,7 @@
       "id": "prompt-lab",
       "page": "sections/prompt-lab.html",
       "title": "Prompts across models",
-      "summary": "Prompt technique, missing information, and token cost, measured on old and new models.",
+      "summary": "How prompt technique, missing information and token cost will be compared across models. Sample data for now.",
       "activity": "Compare models and prompts"
     },
     {

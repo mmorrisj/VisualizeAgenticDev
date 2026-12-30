@@ -54,7 +54,7 @@ python -m promptlab.cli summary
 
 A request that fails is stored as `error` with the reason (a missing URL, missing credentials, or an HTTP error), never dropped.
 
-**Sonnet 4.5 retires on Anthropic's API on 30 November 2026.** Check that your gateway still serves it before the study.
+**Sonnet 4.5 was retired from Anthropic's API on 30 November 2026,** and requests to it there return an error. Check whether your gateway still serves it. If not, replace it in `config/models.yaml` and `config/study.yaml` before the study.
 
 ## Commands
 

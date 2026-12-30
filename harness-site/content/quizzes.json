@@ -635,7 +635,7 @@
     {
       "id": "lab-technique",
       "section": "prompt-lab",
-      "prompt": "On the newest models, which change to a terse prompt is most likely to raise the score?",
+      "prompt": "A terse prompt leaves out facts the task depends on. Which change gives the model something it could not work out for itself?",
       "choices": [
         "Adding a role, numbered steps, and a strict output template",
         "Repeating the request in capital letters to stress it",
@@ -643,7 +643,7 @@
         "Asking the model to think step by step before it answers"
       ],
       "answer": 2,
-      "explanation": "The study predicts that technique matters less with each model generation, while information still matters: a newer model can follow a plain request, but it cannot guess facts it was never given."
+      "explanation": "Technique changes how a request is worded; it adds no facts. A model can follow a plain request, but it cannot guess facts it was never given. How much technique still helps on newer models is what the study is designed to measure."
     },
     {
       "id": "lab-private-gap",

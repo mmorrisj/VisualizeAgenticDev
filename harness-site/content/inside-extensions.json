@@ -361,7 +361,7 @@
       "blocked_example": {
         "file": "tests/test_login.py",
         "exit_code": 2,
-        "stderr": "Blocked: this edit removes assertions from ~/practice-app/tests/test_login.py. Fix the code under test instead."
+        "stderr": "Blocked: this edit removes or changes assertions in ~/practice-app/tests/test_login.py. Fix the code under test instead."
       },
       "source": "modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/hooks/no_test_weakening.py"
     },
@@ -438,14 +438,14 @@
     ],
     "claude_code_reported": {
       "source": "modules/05-extensibility/README.md, Lab D (claude plugin details)",
-      "always_on": 119,
+      "always_on": 82,
       "skill": {
-        "always_on": 80,
-        "on_invoke": 190
+        "always_on": 50,
+        "on_invoke": 140
       },
       "subagent": {
-        "always_on": 40,
-        "on_invoke": 130
+        "always_on": 30,
+        "on_invoke": 90
       },
       "note": "Claude Code's own count; it excludes the MCP tool schemas."
     }
