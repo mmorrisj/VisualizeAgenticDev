@@ -346,7 +346,7 @@
      "after": 1213
     },
     "call": "run_command python3 run_tests.py",
-    "caption": "Before sending request 9 the harness compacts: every tool result except the latest is replaced with \"[removed during compaction]\". The files the model read first are gone. Only its own short comments about them remain."
+    "caption": "Before sending request 9 the harness compacts: every tool result except the latest two is replaced with \"[removed during compaction]\". The files the model read first are gone. Only its own short comments about them remain."
    },
    {
     "n": 10,

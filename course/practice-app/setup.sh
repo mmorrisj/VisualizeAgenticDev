@@ -19,8 +19,10 @@ mv "$TARGET/dot-gitignore" "$TARGET/.gitignore"
 cd "$TARGET"
 git init -q
 git symbolic-ref HEAD refs/heads/main   # same branch name on every git version
+git config user.name "trainee"             # this copy only, so labs can commit on any machine
+git config user.email "trainee@localhost"
 git add .
-git -c user.name="trainee" -c user.email="trainee@localhost" commit -q -m "Starting point"
+git commit -q -m "Starting point"
 
 echo "practice-app ready at: $TARGET"
 echo "Clean baseline committed. Undo any changes with: git checkout . && git clean -fd"

@@ -358,9 +358,9 @@ def measure(course, ext, plugin, skill_md, agent_md, failures_py, hook_py, lab, 
         "wire": wire,
         "claude_code_reported": {
             "source": "modules/05-extensibility/README.md, Lab D (claude plugin details)",
-            "always_on": 119,
-            "skill": {"always_on": 80, "on_invoke": 190},
-            "subagent": {"always_on": 40, "on_invoke": 130},
+            "always_on": 82,
+            "skill": {"always_on": 50, "on_invoke": 140},
+            "subagent": {"always_on": 30, "on_invoke": 90},
             "note": "Claude Code's own count; it excludes the MCP tool schemas.",
         },
     }

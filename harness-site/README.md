@@ -152,6 +152,7 @@ Links to the written course (`module_link`, `written_course_link`) are relative 
 index.html             landing page
 sections/              one page per section, plus _style.html (design language)
 assets/css/site.css    design tokens and layout
+assets/diagrams/       the written course's Mermaid diagrams, drawn as SVG; made by tools/build_diagrams.cjs
 assets/fonts/          bundled fonts and their licences (no network needed)
 assets/js/common.js    theme, content loading, progress
 assets/js/scene.js     the shared visual world and token-block primitives
@@ -159,7 +160,7 @@ assets/js/quiz.js      knowledge checks; finishing one marks the section complet
 assets/js/<section>.js one module per section page
 content/               all editable text and defaults
 tools/                 serve.py, check.py, stamp.py, measure_inside_extensions.py, import_prompt_lab.py,
-                       import_discovery.py (Python standard library only)
+                       import_discovery.py (Python standard library only); build_diagrams.cjs (Node, development only)
 ```
 
 `sections/_style.html` is the reference for how the model, the harness, and each content role are drawn. Review visual changes there first. It is not linked from the student pages.

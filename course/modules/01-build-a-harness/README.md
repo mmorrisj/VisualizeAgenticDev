@@ -47,13 +47,13 @@ The exercise uses the [mini-harness](../../mini-harness/README.md) folder and th
 ### Step 1: Set up
 
 ```bash
-cd practice-app && ./setup.sh ~/practice-app && cd ../mini-harness
+cd practice-app && ./setup.sh ~/lab1 && cd ../mini-harness
 ```
 
 ### Step 2: Run the unfinished loop
 
 ```bash
-python3 exercise/loop.py ~/practice-app scenarios/investigate.json
+python3 exercise/loop.py ~/lab1 scenarios/investigate.json
 ```
 
 You'll see 20 requests, all the **same size**, and no tools running. The request size is your first diagnostic: if it never grows, the history isn't being sent back.
@@ -73,7 +73,7 @@ Open `exercise/loop.py`. Each TODO is one or two lines:
 ### Step 4: Run it again
 
 ```bash
-python3 exercise/loop.py ~/practice-app scenarios/investigate.json
+python3 exercise/loop.py ~/lab1 scenarios/investigate.json
 ```
 
 Expected output (abridged):
@@ -109,7 +109,7 @@ Answer these from the output before moving on:
 The reference harness can print every request it sends:
 
 ```bash
-python3 harness.py --workdir ~/practice-app --scenario scenarios/investigate.json \
+python3 harness.py --workdir ~/lab1 --scenario scenarios/investigate.json \
     --show-requests --prompt "Why is the login test failing?"
 ```
 
@@ -147,7 +147,7 @@ If your environment has a model endpoint (see your environment setup lesson for 
 
 ```bash
 export MINI_HARNESS_API_KEY=<your key>
-python3 harness.py --workdir ~/practice-app \
+python3 harness.py --workdir ~/lab1 \
     --backend openai --base-url <endpoint>/v1 --model <model-name> \
     --prompt "The login test is failing. Find out why, but don't change anything yet."
 ```

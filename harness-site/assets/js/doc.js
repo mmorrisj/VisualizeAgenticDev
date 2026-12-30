@@ -24,6 +24,37 @@ function allowed(target) {
   return url;
 }
 
+// Written files that a published copy leaves out, or that are for instructors.
+const PUBLISHED = /^(harness-site\/|course\/|prompt-lab\/README\.md$)/;
+
+/** FNV-1a, 32 bits: names a diagram after its source. tools/build_diagrams.cjs uses the same. */
+function sourceKey(source) {
+  let h = 0x811c9dc5;
+  for (const byte of new TextEncoder().encode(source)) h = Math.imul(h ^ byte, 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, "0");
+}
+
+/** A drawn Mermaid diagram, with its source underneath. If the drawing is missing, the source opens. */
+function diagram(source) {
+  const figure = document.createElement("figure");
+  figure.className = "doc-diagram";
+  const image = document.createElement("img");
+  image.src = new URL(`assets/diagrams/${sourceKey(source)}.svg`, siteRoot()).href;
+  image.alt = "Diagram, opens at full size. Its text is in the source below.";
+  const details = document.createElement("details");
+  details.append(Object.assign(document.createElement("summary"), { textContent: "Diagram source" }));
+  const pre = document.createElement("pre");
+  pre.append(Object.assign(document.createElement("code"), { textContent: source }));
+  details.append(pre);
+  const full = document.createElement("a"); // wide diagrams are easier to read at full size
+  full.href = image.src;
+  full.title = "Open the diagram at full size";
+  full.append(image);
+  image.addEventListener("error", () => { full.remove(); details.open = true; });
+  figure.append(full, details);
+  return figure;
+}
+
 function fail(article, message) {
   const box = document.createElement("p");
   box.className = "load-error";
@@ -71,10 +102,16 @@ async function main() {
     const target = new URL(href, url);
     if (!allowed(target.href)) return null;
     if (target.pathname.endsWith("/")) return null;
+    const file = target.pathname.slice(BASE.pathname.length);
+    if (!PUBLISHED.test(file) || /instructor/i.test(file)) return null;
     if (target.pathname === url.pathname) return { href: target.hash || "#" };
     return TEXT.test(target.pathname) ? { href: readerLink(target) } : { href: target.href };
   };
-  article.replaceChildren(renderMarkdown(source, { link }));
+  article.replaceChildren(renderMarkdown(source, { link, diagram }));
+  // Notes for the person teaching stay in the file, not on the student page.
+  for (const quote of article.querySelectorAll("blockquote")) {
+    if (/^\s*Instructor notes/.test(quote.textContent)) quote.remove();
+  }
 
   const title = article.querySelector("h1");
   document.title = `${title ? title.textContent : name} | Inside the Harness`;

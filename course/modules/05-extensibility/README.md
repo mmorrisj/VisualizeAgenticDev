@@ -135,11 +135,11 @@ Two components from the example plugin solve the "weakened test" problem in diff
 | Type | Subagent | Hook |
 | When it acts | When the model (or you) delegates a review | Before **every** `Edit` or `Write` |
 | How it decides | Model judgment, in a fresh context that hasn't seen the conversation | Fixed rules in code |
-| Catches | Subtle weakening a regex can't see (a looser comparison, a changed fixture) | Only the patterns it encodes |
-| Can be skipped? | Yes, if nobody delegates to it | No |
+| Catches | Weakening a pattern can't see (a changed fixture, a new test that checks nothing) | Only the patterns it encodes: assertions removed or changed, skips added |
+| Can be skipped? | Yes, if nobody delegates to it | Not for `Edit` and `Write`. A shell command that rewrites the file never reaches it |
 | Tools | `Read`, `Grep`, `Glob` only: it can't change anything | Not applicable |
 
-Use both: the hook as a guarantee for the obvious cases, the subagent as a reviewer for the rest. Restricting the subagent to read-only tools is least privilege: a reviewer has no reason to edit.
+Use both: the hook to stop the obvious cases every time the edit tools are used, the subagent as a reviewer for the rest. Restricting the subagent to read-only tools is least privilege: a reviewer has no reason to edit.
 
 ---
 
@@ -176,7 +176,7 @@ Ask the harness what the plugin will cost before you use it:
 claude plugin details practice-toolkit
 ```
 
-Abridged output from our test install:
+Abridged output from our test install (Claude Code 2.1.358; the estimates change between versions):
 
 ```text
   Agents (1)  test-reviewer
@@ -184,14 +184,14 @@ Abridged output from our test install:
   MCP servers (1)  practice-db  (tool schemas resolved at runtime; not counted)
 
 Projected token cost
-  Always-on:   ~119 tok   added to every session
+  Always-on:   ~82 tok   added to every session
 
   component             always-on  on-invoke
-  practice-test-triage        ~80       ~190
-  test-reviewer               ~40       ~130
+  practice-test-triage        ~50       ~140
+  test-reviewer               ~30        ~90
 ```
 
-That's the progressive disclosure from Lab B, measured: about 80 tokens for the skill's description on every request, and the 190-token body only when it runs. The hook costs no context at all.
+That's the progressive disclosure from Lab B, measured: about 50 tokens for the skill's description on every request, and the 140-token body only when it runs. The hook costs no context at all.
 
 Then, in a session inside a practice-app copy:
 

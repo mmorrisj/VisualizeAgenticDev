@@ -1,6 +1,6 @@
 {
   "id": "prompt-lab",
-  "concept": "Newer models need less prompt technique, but they still need the information only you have. A harness lets a model find what is in the files, at a token cost; it cannot find what is only in your head.",
+  "concept": "Does how you word a prompt matter less on newer models? The study is designed to find out; its real runs have not been done yet. What no model can do is guess information only you have. A harness lets a model find what is in the files, at a token cost; it cannot find what is only in your head.",
   "module_link": "../prompt-lab/README.md",
   "source_note": "Every chart is built from one Prompt Lab results file, imported with tools/import_prompt_lab.py. Scores come from checks with known answers unless marked AI-judged. Token counts are what each provider reported; the split of harness input into overhead, conversation and tool results is an estimate from the text.",
   "scope": "Study of {date} · {tasks} tasks · not a benchmark",
@@ -123,7 +123,7 @@
   "takeaways": {
     "title": "What to take away",
     "points": [
-      "Separate technique from information. How you word a prompt matters less on newer models; a fact the model was never given is missing on every model.",
+      "Separate technique from information. Whether wording matters less on newer models is a prediction still to be tested; a fact the model was never given is missing on every model.",
       "A harness lets a model find what is in the files, and that search is paid for in tokens. It cannot find what only you know.",
       "Compare by cost per correct result, and trust checks with known answers over an AI judge's opinion."
     ]

@@ -3,9 +3,12 @@
 
 Same logic as mini-harness/hooks/no_test_weakening.py, adapted to Claude Code's
 hook input: tool_name, and tool_input with file_path plus old_string/new_string
-(Edit) or content (Write). Exit code 2 blocks the call; stderr goes to the model.
+(Edit) or content (Write). Both are compared with the file on disk, so replacing
+a whole test file counts too. Exit code 2 blocks the call; stderr goes to the model.
 """
+import collections
 import json
+import pathlib
 import re
 import sys
 
@@ -17,16 +20,24 @@ if not re.search(r"(^|/)(tests?/|test_[^/]*\.py$)", path):
 
 old = inp.get("old_string", "")
 new = inp.get("new_string", inp.get("content", ""))
-real_asserts = re.compile(r"^\s*assert\s+(?!True\b)", re.MULTILINE)
+try:  # compare whole files, so a Write or an edit to part of an assertion counts too
+    before = pathlib.Path(event.get("cwd", "."), path).read_text(encoding="utf-8")
+    if event.get("tool_name") == "Write":
+        old = before
+    elif old and old in before:
+        count = -1 if inp.get("replace_all") else 1
+        old, new = before, before.replace(old, new, count)
+except (OSError, UnicodeDecodeError):
+    pass  # a new or unreadable file: compare what the call contains
+real_asserts = re.compile(r"^\s*(assert\s+(?!True\b).*?)\s*$", re.MULTILINE)
 weakening = re.compile(r"pytest\.(skip|xfail)|@pytest\.mark\.(skip|xfail)|^\s*assert\s+True\b",
                        re.MULTILINE)
 
-if event.get("tool_name") == "Edit" and \
-        len(real_asserts.findall(new)) < len(real_asserts.findall(old)):
-    print(f"Blocked: this edit removes assertions from {path}. "
+if collections.Counter(real_asserts.findall(old)) - collections.Counter(real_asserts.findall(new)):
+    print(f"Blocked: this edit removes or changes assertions in {path}. "
           "Fix the code under test instead.", file=sys.stderr)
     sys.exit(2)
-if weakening.search(new) and not weakening.search(old):
+if len(weakening.findall(new)) > len(weakening.findall(old)):
     print(f"Blocked: this change adds a skip or an always-true assertion to {path}.",
           file=sys.stderr)
     sys.exit(2)

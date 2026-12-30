@@ -8,6 +8,7 @@
 
   renderMarkdown(source, { link }) returns a DocumentFragment. `link(href)`
   maps a link target to { href } or null (null renders the text unlinked).
+  `diagram(source)` may return a node to show in place of a Mermaid block.
 */
 
 const make = (tag, textValue) => {
@@ -16,7 +17,7 @@ const make = (tag, textValue) => {
   return node;
 };
 
-export const slug = (s) => s.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
+export const slug = (s) => s.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s/g, "-"); // one hyphen per space, as GitHub does
 
 const INLINE = new RegExp([
   "(`+)(.+?)\\1",                               // 1,2 code
@@ -37,6 +38,13 @@ function inline(parent, source, opts) {
     if (m[2] !== undefined) parent.append(make("code", m[2]));
     else if (m[3] !== undefined) {
       const target = opts.link ? opts.link(m[4]) : { href: m[4] };
+      if (m[0].startsWith("!") && target && !target.external) {
+        const image = make("img");
+        image.src = target.href;
+        image.alt = m[3];
+        parent.append(image);
+        continue;
+      }
       const node = target ? make("a") : make("span");
       if (target) {
         node.href = target.href;
@@ -78,9 +86,11 @@ function blocks(parent, lines, opts) {
         i += 1;
       }
       i += 1;
+      const lang = fence[3];
+      const drawn = lang === "mermaid" && opts.diagram ? opts.diagram(body.join("\n")) : null;
+      if (drawn) { parent.append(drawn); continue; }
       const figure = make("figure");
       figure.className = "doc-code";
-      const lang = fence[3];
       if (lang) figure.append(make("figcaption", lang === "mermaid" ? "Diagram source (Mermaid)" : lang));
       figure.appendChild(make("pre")).append(make("code", body.join("\n")));
       parent.append(figure);

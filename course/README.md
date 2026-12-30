@@ -316,7 +316,7 @@ Pairs recommended · Use the practice app, never production code
 
 | Step | Do this | Observe |
 |---|---|---|
-| **1** | Run `practice-app/setup.sh ~/practice-app` to create a fresh copy with a clean git commit, then confirm `python3 run_tests.py -q` shows `1 failed, 5 passed` | You can now undo anything with `git checkout .` |
+| **1** | Run `practice-app/setup.sh ~/practice-app` to create a fresh copy with a clean git commit, then confirm `python3 run_tests.py -q` shows `1 failed, 5 passed` | You can now undo anything with `git checkout . && git clean -fd` (the second part removes new files) |
 | **2** | Ask the agent: *"Explain what this project does. Don't change anything."* | Count the tool calls. Which files did it read? |
 | **3** | Ask for one small change (e.g., *"add input validation to `create_user()` in `src/users.py`"*) | Approve or deny each permission prompt and **write down why** |
 | **4** | Add a project instructions file with one rule (e.g., *"always add a docstring"*), start a **new** session, and repeat step 3 | Did the behavior change? |

@@ -1556,6 +1556,42 @@ def check_imports(report: Report) -> None:
                 report.error(path, f"line {line}: import target not found '{spec}'")
 
 
+# 7. Drawn diagrams -------------------------------------------------------------
+
+
+def source_key(source: str) -> str:
+    """FNV-1a, 32 bits. doc.js and build_diagrams.cjs use the same."""
+    h = 0x811C9DC5
+    for byte in source.encode("utf-8"):
+        h = ((h ^ byte) * 0x01000193) & 0xFFFFFFFF
+    return f"{h:08x}"
+
+
+def check_diagrams(report: Report) -> None:
+    """Every Mermaid block in the course has a drawing, and no drawing is left over."""
+    course = SITE_ROOT.parent / "course"
+    if not course.is_dir():
+        report.warn("course", "no course folder beside the site; diagrams not checked")
+        return
+    folder = SITE_ROOT / "assets" / "diagrams"
+    drawn = {path.stem: path for path in folder.glob("*.svg")}
+    wanted = set()
+    for path in sorted(course.rglob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        for match in re.finditer(r"^```mermaid\n(.*?)\n```$", text, re.MULTILINE | re.DOTALL):
+            key = source_key(match.group(1))
+            wanted.add(key)
+            if key not in drawn:
+                line = text.count("\n", 0, match.start()) + 1
+                report.error(path, f"line {line}: diagram has no drawing {key}.svg; run tools/build_diagrams.cjs")
+    for key, path in sorted(drawn.items()):
+        if key not in wanted:
+            report.error(path, "no diagram in the course uses this drawing; run tools/build_diagrams.cjs")
+        text = path.read_text(encoding="utf-8")
+        if "<script" in text or any(url.rstrip(".,;") not in ALLOWED_URLS for url in URL_RE.findall(text)):
+            report.error(path, "drawing contains a script or an absolute URL")
+
+
 # Main --------------------------------------------------------------------------
 
 
@@ -1568,6 +1604,7 @@ def main() -> int:
         ("absolute URLs", check_urls),
         ("characters and wording", check_characters),
         ("JS imports", check_imports),
+        ("course diagrams", check_diagrams),
     ]
     for name, check in checks:
         before = len(report.errors)

@@ -298,7 +298,7 @@
    },
    {
     "title": "Even unused, it costs a little.",
-    "text": "Each subagent's description is sent on every request so the model knows it exists: about 40 tokens in the course's example plugin."
+    "text": "Each subagent's description is sent on every request so the model knows it exists: about 30 tokens in the course's example plugin."
    },
    {
     "title": "Products set their own limits.",
