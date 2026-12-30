@@ -47,7 +47,7 @@
     [
       {
         "type": "text",
-        "text": "The test suite has one failure, in tests/test_login.py."
+        "text": "That's the end of my check. The result of the last command is above."
       }
     ]
   ]

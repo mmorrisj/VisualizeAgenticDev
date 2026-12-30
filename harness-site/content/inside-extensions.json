@@ -315,10 +315,10 @@
       "source": "modules/05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/skills/practice-test-triage/SKILL.md"
     },
     "subagent": {
-      "listing": "test-reviewer: Reviews changes to test files for weakened or removed assertions. Use after any edit under tests/.",
-      "listing_tokens": 28,
-      "system_prompt": "\nYou review changes to test files. You did not write these changes and have not seen\nthe conversation that produced them.\n\nFor each changed test file, report:\n- assertions that were removed or made weaker,\n- skips, xfails, or always-true assertions that were added,\n- tests that were deleted or renamed.\n\nAnswer \"No weakening found\" only if you checked every changed test file.\n",
-      "system_tokens": 94,
+      "listing": "test-reviewer: Reviews changes to test files for weakened or removed assertions. Use after any edit under tests/, and paste the output of `git diff -- tests/` into the request.",
+      "listing_tokens": 44,
+      "system_prompt": "\nYou review changes to test files. You did not write these changes and have not seen\nthe conversation that produced them.\n\nYour request should contain the diff. You can't run git, and the files on disk show\nonly the result, not what was removed. If there is no diff, ask for it and stop.\n\nFor each changed test file, read the diff and the current file, then report:\n- assertions that were removed or made weaker,\n- skips, xfails, or always-true assertions that were added,\n- tests that were deleted or renamed.\n\nAnswer \"No weakening found\" only if you checked every changed test file.\n",
+      "system_tokens": 146,
       "tools_allowed": [
         "Read",
         "Grep",
@@ -369,7 +369,7 @@
       "manifest": "{\n  \"name\": \"practice-toolkit\",\n  \"version\": \"0.1.0\",\n  \"description\": \"Test triage skill, test-review subagent, test-protection hook, and the practice-db MCP server\",\n  \"author\": { \"name\": \"Training team\" }\n}\n",
       "hooks_json": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Edit|Write\",\n        \"hooks\": [\n          { \"type\": \"command\", \"command\": \"python3 \\\"${CLAUDE_PLUGIN_ROOT}/hooks/no_test_weakening.py\\\"\" }\n        ]\n      }\n    ]\n  }\n}\n",
       "mcp_json": "{\n  \"mcpServers\": {\n    \"practice-db\": {\n      \"command\": \"python3\",\n      \"args\": [\"${CLAUDE_PLUGIN_ROOT}/servers/practice_db_server.py\"]\n    }\n  }\n}\n",
-      "always_tokens": 223
+      "always_tokens": 239
     },
     "triage": {
       "full_chars": 807,
@@ -438,14 +438,14 @@
     ],
     "claude_code_reported": {
       "source": "modules/05-extensibility/README.md, Lab D (claude plugin details)",
-      "always_on": 82,
+      "always_on": 98,
       "skill": {
         "always_on": 50,
         "on_invoke": 140
       },
       "subagent": {
-        "always_on": 30,
-        "on_invoke": 90
+        "always_on": 40,
+        "on_invoke": 150
       },
       "note": "Claude Code's own count; it excludes the MCP tool schemas."
     }
@@ -481,7 +481,7 @@
       "agent-listing": {
         "role": "subagent",
         "label": "Subagent description",
-        "tokens": 28,
+        "tokens": 44,
         "when": "subagent",
         "mechanism": "subagent"
       }
@@ -791,26 +791,26 @@
         "ctx": "main",
         "role": "model",
         "label": "Model delegates to test-reviewer",
-        "tokens": 69,
+        "tokens": 193,
         "when": "subagent",
         "request_after": false,
         "scripted": true,
         "mechanism": "subagent",
         "scales": false,
-        "show": "Review the change to tests/test_login.py: one test was added, test_empty_password_does_not_match_empty_hash. Report any weakening."
+        "show": "Review the change to tests/test_login.py: one test was added, test_empty_password_does_not_match_empty_hash. Report any weakening.\n\ndiff --git a/tests/test_login.py b/tests/test_login.py\nindex 9ff376c..9071e62 100644\n--- a/tests/test_login.py\n+++ b/tests/test_login.py\n@@ -27,3 +27,8 @@ def test_hash_is_deterministic():\n def test_empty_hash_is_rejected():\n     user = make_user(stored_hash=\"\")\n     assert verify_password(\"anything\", user.hash) is False\n+\n+\n+def test_empty_password_does_not_match_empty_hash():\n+    user = make_user(stored_hash=\"\")\n+    assert verify_password(\"\", user.hash) is False\n"
       },
       {
         "id": "sub-system",
         "ctx": "sub",
         "role": "system",
         "label": "Subagent system prompt (the agent file)",
-        "tokens": 94,
+        "tokens": 146,
         "when": "subagent",
         "request_after": false,
         "scripted": false,
         "mechanism": "subagent",
         "scales": false,
-        "show": "\nYou review changes to test files. You did not write these changes and have not seen\nthe conversation that produced them.\n\nFor each changed test file, report:\n- assertions that were removed or made weaker,\n- skips, xfails, or always-true assertions that were added,\n- tests that were deleted or renamed.\n\nAnswer \"No weakening found\" only if you checked every changed test file.\n"
+        "show": "\nYou review changes to test files. You did not write these changes and have not seen\nthe conversation that produced them.\n\nYour request should contain the diff. You can't run git, and the files on disk show\nonly the result, not what was removed. If there is no diff, ask for it and stop.\n\nFor each changed test file, read the diff and the current file, then report:\n- assertions that were removed or made weaker,\n- skips, xfails, or always-true assertions that were added,\n- tests that were deleted or renamed.\n\nAnswer \"No weakening found\" only if you checked every changed test file.\n"
       },
       {
         "id": "sub-tools",
@@ -830,13 +830,13 @@
         "ctx": "sub",
         "role": "user",
         "label": "Delegated task",
-        "tokens": 40,
+        "tokens": 164,
         "when": "subagent",
         "request_after": true,
         "scripted": false,
         "mechanism": "subagent",
         "scales": false,
-        "show": "Review the change to tests/test_login.py: one test was added, test_empty_password_does_not_match_empty_hash. Report any weakening."
+        "show": "Review the change to tests/test_login.py: one test was added, test_empty_password_does_not_match_empty_hash. Report any weakening.\n\ndiff --git a/tests/test_login.py b/tests/test_login.py\nindex 9ff376c..9071e62 100644\n--- a/tests/test_login.py\n+++ b/tests/test_login.py\n@@ -27,3 +27,8 @@ def test_hash_is_deterministic():\n def test_empty_hash_is_rejected():\n     user = make_user(stored_hash=\"\")\n     assert verify_password(\"anything\", user.hash) is False\n+\n+\n+def test_empty_password_does_not_match_empty_hash():\n+    user = make_user(stored_hash=\"\")\n+    assert verify_password(\"\", user.hash) is False\n"
       },
       {
         "id": "sub-read-test",
@@ -1043,18 +1043,18 @@
       "subagent": {
         "requests": 7,
         "request_sizes": [
-          426,
-          704,
-          887,
-          977,
-          1156,
-          1348,
-          1489
+          442,
+          720,
+          903,
+          993,
+          1172,
+          1364,
+          1629
         ],
-        "total_input": 6987,
-        "final_context": 1489,
+        "total_input": 7223,
+        "final_context": 1629,
         "sub_requests": 3,
-        "sub_input": 1588
+        "sub_input": 2116
       },
       "mcp,skill": {
         "requests": 12,
@@ -1080,58 +1080,58 @@
       "mcp,subagent": {
         "requests": 10,
         "request_sizes": [
-          571,
-          849,
-          1032,
-          1112,
-          1198,
-          1285,
-          1375,
-          1554,
-          1746,
-          1887
+          587,
+          865,
+          1048,
+          1128,
+          1214,
+          1301,
+          1391,
+          1570,
+          1762,
+          2027
         ],
-        "total_input": 12609,
-        "final_context": 1887,
+        "total_input": 12893,
+        "final_context": 2027,
         "sub_requests": 3,
-        "sub_input": 1588
+        "sub_input": 2116
       },
       "skill,subagent": {
         "requests": 8,
         "request_sizes": [
-          476,
-          702,
-          810,
-          993,
-          1083,
-          1262,
-          1338,
-          1479
+          492,
+          718,
+          826,
+          1009,
+          1099,
+          1278,
+          1354,
+          1619
         ],
-        "total_input": 8143,
-        "final_context": 1479,
+        "total_input": 8395,
+        "final_context": 1619,
         "sub_requests": 3,
-        "sub_input": 1588
+        "sub_input": 2116
       },
       "mcp,skill,subagent": {
         "requests": 11,
         "request_sizes": [
-          621,
-          847,
-          955,
-          1138,
-          1218,
-          1304,
-          1391,
-          1481,
-          1660,
-          1736,
-          1877
+          637,
+          863,
+          971,
+          1154,
+          1234,
+          1320,
+          1407,
+          1497,
+          1676,
+          1752,
+          2017
         ],
-        "total_input": 14228,
-        "final_context": 1877,
+        "total_input": 14528,
+        "final_context": 2017,
         "sub_requests": 3,
-        "sub_input": 1588
+        "sub_input": 2116
       }
     }
   },

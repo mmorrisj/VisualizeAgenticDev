@@ -135,11 +135,13 @@ Two components from the example plugin solve the "weakened test" problem in diff
 | Type | Subagent | Hook |
 | When it acts | When the model (or you) delegates a review | Before **every** `Edit` or `Write` |
 | How it decides | Model judgment, in a fresh context that hasn't seen the conversation | Fixed rules in code |
-| Catches | Weakening a pattern can't see (a changed fixture, a new test that checks nothing) | Only the patterns it encodes: assertions removed or changed, skips added |
+| Catches | Weakening a pattern can't see (a changed fixture, a new test that checks nothing) | Only the patterns it encodes: assertions removed or changed, skips added, tests removed or renamed, a `return` added inside a test |
 | Can be skipped? | Yes, if nobody delegates to it | Not for `Edit` and `Write`. A shell command that rewrites the file never reaches it |
 | Tools | `Read`, `Grep`, `Glob` only: it can't change anything | Not applicable |
 
 Use both: the hook to stop the obvious cases every time the edit tools are used, the subagent as a reviewer for the rest. Restricting the subagent to read-only tools is least privilege: a reviewer has no reason to edit.
+
+That restriction has a cost: the subagent can't run `git diff`, and the file on disk doesn't show what was removed. Whoever delegates has to put the diff in the request, and the agent's description says so. A subagent knows only what its brief and its tools give it.
 
 ---
 
@@ -184,11 +186,11 @@ Abridged output from our test install (Claude Code 2.1.358; the estimates change
   MCP servers (1)  practice-db  (tool schemas resolved at runtime; not counted)
 
 Projected token cost
-  Always-on:   ~82 tok   added to every session
+  Always-on:   ~98 tok   added to every session
 
   component             always-on  on-invoke
   practice-test-triage        ~50       ~140
-  test-reviewer               ~30        ~90
+  test-reviewer               ~40       ~150
 ```
 
 That's the progressive disclosure from Lab B, measured: about 50 tokens for the skill's description on every request, and the 140-token body only when it runs. The hook costs no context at all.
