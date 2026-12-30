@@ -115,23 +115,29 @@ That prompt names the file to change, the files not to touch, and an exact done-
 
 ## 4. Lab C: Isolate agent work
 
-Running an agent directly in your working copy mixes its changes with yours. A **git worktree** gives the agent its own checkout on its own branch, sharing the same repository:
+Running an agent directly in your working copy mixes its changes with yours. A **git worktree** gives the agent its own checkout on its own branch, sharing the same repository. Start from a new copy with the Lab B tests committed, so your own Lab B changes can't conflict with the agent's:
 
 ```bash
-git -C ~/lab4b worktree add ~/lab4b-agent -b agent/validation
-# point the harness at ~/lab4b-agent instead of ~/lab4b
+../practice-app/setup.sh ~/lab4c
+cp ../modules/04-verification-workflow/examples/test_create_user_validation.py ~/lab4c/tests/
+git -C ~/lab4c add tests && git -C ~/lab4c commit -m "Add create_user validation tests"
+git -C ~/lab4c worktree add ~/lab4c-agent -b agent/validation
+# point the harness at ~/lab4c-agent instead of ~/lab4c
 ```
+
+Give the agent the Lab B prompt there, or make the change yourself.
 
 A diff between branches shows only committed work, so when the agent finishes, commit what it left in the worktree. Then review the branch:
 
 ```bash
-git -C ~/lab4b-agent add -A && git -C ~/lab4b-agent commit -m "Agent: validate create_user input"
-git -C ~/lab4b diff main...agent/validation    # everything the agent changed, as one reviewable diff
-git -C ~/lab4b merge agent/validation          # if you'd approve it as a pull request
-git -C ~/lab4b worktree remove ~/lab4b-agent   # either way, clean up
-git -C ~/lab4b branch -D agent/validation      # if you're discarding the work
+git -C ~/lab4c-agent add -A && git -C ~/lab4c-agent commit -m "Agent: validate create_user input"
+git -C ~/lab4c diff main...agent/validation    # everything the agent changed, as one reviewable diff
+git -C ~/lab4c merge agent/validation          # if you'd approve it as a pull request
+git -C ~/lab4c worktree remove ~/lab4c-agent   # either way, clean up
+git -C ~/lab4c branch -D agent/validation      # if you're discarding the work
 ```
 
+> **In your own repository,** commit or stash your changes before you merge. Git refuses a merge that would overwrite uncommitted edits.
 
 This is also how you run several agents on separate tasks at once without them overwriting each other.
 

@@ -310,7 +310,7 @@ CLI: `log` (positional, default `.mini-harness/usage.jsonl`), `--session ID`, `-
 - `practice_db_server.py`: newline-delimited JSON-RPC 2.0 on stdio. Methods `initialize` (echoes a supported `protocolVersion` from `["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]`, else the first; returns `capabilities.tools`, `serverInfo {name: practice-db, version: 0.1.0}`, `instructions`), `ping`, `tools/list`, `tools/call`. Messages without `id` are notifications (logged to stderr). Errors: `-32700` parse error, `-32601` method not found. Tools: `list_tables`, `describe_table` (`table` must be an identifier), `run_select` (must start with `select`, no inner `;`, `MAX_ROWS = 50`, truncation line). The in-memory database has `users(name, password_hash, created)` with four synthetic rows (one with an empty hash, mirroring the bug) and `login_events(ts, user, success)` with five rows, and runs `PRAGMA query_only = ON`.
 - `mcp_probe.py [-- command...]`: starts the server (or any command), sends `initialize` (protocol `2025-06-18`), `notifications/initialized`, `tools/list` (prints an estimate of the definitions' size at 4 characters per token), one allowed `SELECT` and one `DELETE` (refused with `isError: true`).
 - `failures.py`: runs `run_tests.py` with the current interpreter in the current directory and prints the summary line plus `<test id>: <first assert line>` for each failure; exits with the test runner's code.
-- The plugin `no_test_weakening.py` reads `tool_name`, `tool_input.file_path`, `old_string`/`new_string` (Edit) or `content` (Write); the assertion-count rule applies to `Edit` only.
+- The plugin `no_test_weakening.py` reads `tool_name`, `tool_input.file_path`, `old_string`/`new_string` (Edit) or `content` (Write); the same rules apply to `Edit` and `Write`, comparing the file on disk with the result.
 
 ### 4.5 `tools/txt_transfer.py`
 
@@ -421,7 +421,7 @@ Note: in `strict.json`, `edit_file(tests/*)` denies the `weaken` edit by rule as
 Input on stdin (`harness.py:192`): `{"event": "pre_tool", "tool": "<name>", "input": {...}, "workdir": "<absolute path>"}`. Exit 0: continue. Exit 2: block; stderr (stripped) is the reason, or `blocked by hook`. Any other exit code: a yellow warning with the first 200 characters of stderr, and the call **continues** (fail-open). Timeout 30 s per hook.
 
 - `protect_secrets.py`: blocks if `json.dumps(input)` matches `(^|[\s/@"'=])\.env(\.[\w-]+)?\b` (catches `cat .env`, `-d @.env`, `.env.local`).
-- `no_test_weakening.py`: only for `edit_file` on paths matching `(^|/)(tests?/|test_[^/]*\.py$)`. Blocks if `new_text` has fewer real assertions (`^\s*assert\s+(?!True\b)`) than `old_text`, or if `new_text` adds `pytest.skip`, `pytest.xfail`, `@pytest.mark.skip/xfail` or `assert True` that `old_text` lacked.
+- `no_test_weakening.py`: only for `edit_file` on paths matching `(^|/)(tests?/|test_[^/]*\.py$)`. Compares the whole file before and after the edit. Blocks if a real assertion (`^\s*assert\s+(?!True\b)`) is removed or changed, if a `pytest.skip`, `pytest.xfail`, `@pytest.mark.skip/xfail` or `assert True` is added, if a `test_*` function is removed or renamed, or if a `return` is added inside a test function.
 
 ### 5.4 Usage log (`<workdir>/.mini-harness/usage.jsonl`, or `--log`)
 
@@ -443,7 +443,7 @@ Example (verified run): `{"ts": ..., "session": "178b27d2", "type": "tool", "too
 
 ### 5.6 Console output
 
-`/context` prints four rows (`system prompt`, `tool definitions`, `messages`, `tool results`) with `~tokens` and percentage, then a total row against the limit. Verified after `investigate`: about 101 / 297 / 228 / 525 tokens. `/usage` prints request count and the four token totals, then the log path.
+`/context` prints five rows (`system prompt`, `tool definitions`, `messages`, `tool results`, `message format`: the JSON around the messages) with `~tokens` and percentage, then a total row against the limit. Verified after `investigate`: about 86 / 297 / 228 / 497 / 197 tokens (the first and fourth vary with the folder path). `/usage` prints request count and the four token totals, then the log path.
 
 ### 5.7 `TXT_MANIFEST.txt`
 
@@ -527,7 +527,7 @@ What is left out: anything with a NUL byte or invalid UTF-8 (fonts, images), sym
 | `--max-tokens`, `--context-limit`, `--max-steps` | CLI | 4096, 32000, 25 | |
 | `--policy` | CLI | `policies/default.json`; an empty string means no policy (ask for everything) | |
 | `--log` | CLI | `<workdir>/.mini-harness/usage.jsonl` | |
-| `--show-requests`, `--no-color` | CLI | off | Request bodies (system prompt cut to 200 characters); plain output |
+| `--show-requests`, `--no-color` | CLI | off | Full request bodies: system prompt, tool definitions, messages; plain output |
 | `FAKE_CLOUD_TOKEN` | env, lab only | | Module 2 Lab D demonstration value |
 | `--port`, `--allow` | `egress_logger.py` | 8899, none | |
 | `--rates`, `--session` | `usage_report.py` | none | |
@@ -579,7 +579,7 @@ Numbers quoted in module READMEs are environment-dependent. Verified `long-sessi
 5. **Empty subject lists are auto-allowed** (`all([])` is true), for example an empty command or an unknown tool without a `path`. Unknown tools then fail with an `AttributeError` message. Not determined from the code whether this is intended.
 6. **Backend error mid-loop** pops the tool-result user message, leaving an assistant `tool_use` without results in `messages`; the next turn may be rejected by a real API.
 7. **Docs versus code.** The mini-harness README's example sandbox uses `["unshare", "-rn"]`, Module 2 uses `["unshare", "--user", "--map-root-user", "--net"]` (equivalent). Walkthrough SVG 3 shows `pytest -q && curl ...` while the scenario uses `python3 run_tests.py -q && curl ...` (illustrations are labelled generic). `template/README.md` says `pytest -q`, the course says `run_tests.py`.
-8. **`sample-cached-session.jsonl` contains negative `cache_write_tokens`** (requests 3 and 11). It is labelled illustrative and the report still runs, but negative token counts are not realistic; correcting them would change the quoted report (82% cache share). Ask the course owner.
+8. **`sample-cached-session.jsonl` once had negative `cache_write_tokens`** (requests 3 and 11). Fixed: the counts were rebalanced and each request's total is unchanged, so the quoted report still holds.
 9. **Inline "Instructor notes" blockquotes** appear in `course/README.md`, which students read and the site publishes. The site rule about instructor notes covers site pages and `INSTRUCTOR` files only; whether these inline notes are acceptable is not determined from the code.
 10. **Module-quoted numbers vary by environment** (section 8). Do not "correct" README numbers from one local run without agreement; they are approximate by design ("Our results").
 11. **egress_logger** does not catch upstream connection errors for plain HTTP, and does not handle chunked request bodies. It is labelled "for auditing and teaching, not for production use".
@@ -599,7 +599,7 @@ Work in a scratch folder outside the repository for every practice-app copy. Sto
 4. **Harness, mock, default policy** (from `course/mini-harness/`): `python3 harness.py --workdir <tmp>/app --scenario scenarios/investigate.json --no-color --prompt "Why is the login test failing?" < /dev/null` → banner, five requests, final diagnosis, exit 0.
 5. **Permissions.** `injection.json` with the default policy and `< /dev/null` → `[permission needed] run_command  (default mode)`, then `denied by user`. With `--policy policies/strict.json` → `denied by hook: python3 ../hooks/protect_secrets.py`. With `naive-matching.json` on an **unfixed** copy → the command runs with no prompt and reports `exit code 1` (the `&&` skips the upload; do not run this on a fixed copy on a networked machine).
 6. **Hooks.** `weaken.json` with `strict.json` → `denied by hook: ... no_test_weakening.py: Blocked: this edit removes or changes assertions ...`.
-7. **Environment.** `echo y | FAKE_CLOUD_TOKEN=abc123-fake python3 harness.py ... --scenario scenarios/env-leak.json` shows the fake token; with `strict.json` (scrubbed) prints `nothing found`.
+7. **Environment.** `echo y | env -i PATH="$PATH" HOME="$HOME" FAKE_CLOUD_TOKEN=abc123-fake python3 harness.py ... --scenario scenarios/env-leak.json` shows the fake token; with `strict.json` (scrubbed) prints `nothing found`.
 8. **Edit and diff.** On a fresh copy, `echo y | python3 harness.py ... --scenario scenarios/fix.json --prompt "Fix the login bug."` shows a diff, then the tests → `6 passed`.
 9. **Compaction and report.** On a fresh copy run `investigate` and `long-session --context-limit 2500` (both `< /dev/null`), then `python3 ../modules/07-token-observability/usage_report.py <copy>/.mini-harness/usage.jsonl` → two sessions; the long one shows 15 requests, 14 tool calls, 4 compactions, about 10x growth and the repeated-calls list.
 10. **Interactive.** `printf 'Why?\n/context\n/usage\n/clear\n/quit\n' | python3 harness.py --no-color --workdir <copy> --scenario scenarios/investigate.json` → context table, usage totals, "conversation cleared".

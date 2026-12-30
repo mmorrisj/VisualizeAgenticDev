@@ -75,7 +75,7 @@ Rules that came out of it:
 - **Measure with the course's own estimator and serialization,** so a student who runs the lab gets the same numbers.
 - **Make the parts add up.** The first measurement's parts did not sum to the request total, because the JSON wrapper around messages has its own size. That remainder was assigned to the conversation part, and `check.py` now verifies that the parts sum to each total. Add the same kind of check for any new data.
 - **Keep measurement scripts outside the site** (a scratch directory, or a `tools/measure_*.py` if the owner wants them versioned). The site ships data, not the scripts that made it.
-- **When the course disagrees with the measurement, show the measurement and tell the owner.** Found so far: negative `cache_write` values in Module 7's `sample-cached-session.jsonl`, and Module 1's README printing about 655 and 744 tokens where the harness produces 696 and 785.
+- **When the course disagrees with the measurement, show the measurement and tell the owner.** Found this way, and since fixed: negative `cache_write` values in Module 7's `sample-cached-session.jsonl`.
 - **Label anything not measured.** The context simulator uses a small badge: "Illustrative numbers."
 
 ## 6. Visual language

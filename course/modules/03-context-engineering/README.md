@@ -109,7 +109,7 @@ python3 harness.py --workdir ~/lab3b --scenario scenarios/long-session.json --co
 > /context
 ```
 
-`/context` shows how much of the window is system prompt, tool definitions, messages, and tool results. In most real sessions, tool results dominate.
+`/context` shows how much of the window is system prompt, tool definitions, messages, tool results, and the JSON format around them. The total is close to the one in the status line; it is a little larger because it includes the final answer. In most real sessions, tool results dominate.
 
 **What compaction costs you:**
 

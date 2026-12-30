@@ -116,7 +116,7 @@ python3 harness.py --workdir ~/lab1 --scenario scenarios/investigate.json \
 Look at the last request printed. Find:
 
 - the **system prompt** (instructions, environment details, and any `AGENTS.md` contents),
-- the **tool list** (sent every time, even if unused),
+- the **tool list**, with every definition (sent every time, even if unused),
 - each **tool_result**, with the full contents of every file read so far.
 
 That last request is the most important artifact in this module. It is *everything* the model knows. Nothing outside it exists for the model.

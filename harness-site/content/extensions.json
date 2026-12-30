@@ -413,7 +413,7 @@
       "row": "subagent",
       "role": "subagent",
       "label": "Subagent description",
-      "tokens": 28,
+      "tokens": 44,
       "always": true
      }
     ],
@@ -491,7 +491,7 @@
     "rows": [
      "subagent"
     ],
-    "own": 740,
+    "own": 916,
     "caption": "The model hands the review of the new test to a subagent. It reads {own} tokens in a context of its own, which the main conversation never sees."
    },
    {

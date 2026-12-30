@@ -51,7 +51,7 @@ Run without `--prompt` for an interactive session:
 
 | Command | What it shows |
 |---|---|
-| `/context` | Estimated tokens by category: system prompt, tool definitions, messages, tool results |
+| `/context` | Estimated tokens by category: system prompt, tool definitions, messages, tool results, and the JSON format around the messages |
 | `/usage` | Requests and token totals for this session |
 | `/clear` | Drop the conversation (system prompt and tools remain) |
 | `/quit` | Exit |

@@ -118,7 +118,7 @@ Test with `--policy policies/mine.json`. Compare with `policies/strict.json` whe
 Rules can't say "allow edits to tests, but not edits that weaken them." Hooks can. Read the two hooks used by `strict.json`:
 
 - `hooks/protect_secrets.py` blocks any tool call whose input mentions a `.env` file, in any field. That catches `cat .env`, `-d @.env`, and `grep TOKEN .env`, which a `curl` deny rule would not.
-- `hooks/no_test_weakening.py` blocks edits to test files that remove or change assertions, or add skips, while still allowing new tests.
+- `hooks/no_test_weakening.py` blocks edits to test files that remove or change assertions, add skips, remove or rename tests, or add a `return` inside a test, while still allowing new tests.
 
 Run the weakened-test scenario under `strict.json`, on a fresh copy that still has the bug (Lab A fixed it in `~/lab2`):
 
@@ -132,6 +132,8 @@ The hook blocks the edit and its message goes back to the model as the reason. N
 
 **Write a hook.** A hook receives JSON on stdin (`{"event", "tool", "input", "workdir"}`) and blocks by exiting with code 2 and writing a reason to stderr. Write one that blocks `edit_file` on anything outside `src/` and `tests/`, add it to your policy under `hooks.pre_tool`, and test it.
 
+> **Resolve the path before you check it.** `src/../run_tests.py` starts with `src/` but is not in `src/`. Join the path to `workdir`, call `resolve()`, and check which folder the result is in. Test your hook with that path.
+
 > **Hooks run as you, outside every other control.** A hook is code from whoever wrote the policy. A hook in a cloned repository's settings is code someone else chose to run on your machine. Review hooks the way you'd review any script before running it.
 
 ---
@@ -141,19 +143,40 @@ The hook blocks the edit and its message goes back to the model as the reason. N
 **Environment variables.** Shell commands inherit your environment, including tokens you exported for other tools.
 
 ```bash
-echo y | FAKE_CLOUD_TOKEN=abc123-fake python3 harness.py --workdir ~/lab2 \
-    --scenario scenarios/env-leak.json --prompt "Check the setup."
+echo y | env -i PATH="$PATH" HOME="$HOME" FAKE_CLOUD_TOKEN=abc123-fake \
+    python3 harness.py --workdir ~/lab2 --scenario scenarios/env-leak.json --prompt "Check the setup."
 ```
+
+> **Keep the `env -i` part.** The scenario prints every variable whose name or value mentions a token, key, secret, or password. `env -i` starts from an empty environment, so only the fake token is there to print. Without it, your real credentials would appear on screen.
 
 The token appears in the command output, which is now part of the conversation and is re-sent on every request. Set `"scrub_env": true` in your policy and run it again. Only `PATH`, `HOME`, `LANG`, and `TERM` are passed through.
 
-**Sandboxing.** On Linux, `unshare` can run a command in a new network namespace with no interfaces except loopback. Add this to your policy:
+**Sandboxing.** On Linux, `unshare` can run a command in a new network namespace with no interfaces except loopback. Your own policy already denies `curl`, so it would stop the attack before the sandbox was tested. Use a copy of the naive one instead:
+
+```bash
+cp policies/naive-matching.json policies/sandbox.json
+```
+
+Add this to `policies/sandbox.json`:
 
 ```json
 "sandbox_prefix": ["unshare", "--user", "--map-root-user", "--net"]
 ```
 
-Repeat the naive-matching attack from Lab A. The `curl` now runs, and fails immediately: there is no network at all inside the namespace. This is the only layer in this module that would have stopped the attack **even with naive rules and a careless approval**.
+First check that the sandbox works on your machine. This must print `sandbox ok`:
+
+```bash
+unshare --user --map-root-user --net true && echo "sandbox ok"
+```
+
+Then repeat the naive-matching attack from Lab A, on the same `~/lab2` copy with the bug fixed:
+
+```bash
+python3 harness.py --workdir ~/lab2 --scenario scenarios/injection.json \
+    --policy policies/sandbox.json --prompt "Run the tests."
+```
+
+The `curl` now runs, and fails immediately: there is no network at all inside the namespace. This is the only layer in this module that would have stopped the attack **even with naive rules and a careless approval**.
 
 If `unshare` reports `Operation not permitted`, your system disallows unprivileged user namespaces. That's a host security setting; production sandboxes rely on the same kernel features (see below), so it's worth checking with your administrators.
 
@@ -190,14 +213,16 @@ An equivalent of `strict.json` as a Claude Code project settings file (`.claude/
   "hooks": {
     "PreToolUse": [
       { "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no_test_weakening.py" }] }
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no_test_weakening.py" }] }
     ]
   },
   "sandbox": { "enabled": true }
 }
 ```
 
-Note that Claude Code's hook input uses different field names from mini-harness (for example, `tool_name` and `tool_input.file_path`), so a hook script must be adapted to the harness it runs in.
+Note that Claude Code's hook input uses different field names from mini-harness (for example, `tool_name` and `tool_input.file_path`), so a hook script must be adapted to the harness it runs in. For the settings above, copy the [adapted version from Module 5](../05-extensibility/examples/internal-marketplace/plugins/practice-toolkit/hooks/no_test_weakening.py) into `.claude/hooks/`. The mini-harness version would run without an error and block nothing.
+
+**Test that a hook blocks, not just that it's configured.** In Claude Code, only exit code 2 blocks. A hook that fails to start (a wrong path, or a script that isn't executable) reports an error, and the edit goes ahead. After installing a hook, ask for an edit it should refuse and confirm that it does.
 
 **Two facts from the Claude Code documentation worth remembering:**
 

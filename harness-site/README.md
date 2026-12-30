@@ -60,7 +60,7 @@ Each section ends with a short knowledge check adapted from the matching module'
 
 Token counts are measured by running the course's `mini-harness` with its mock backend, so they reproduce exactly. The "Inside an extension" data comes from `tools/measure_inside_extensions.py`, which runs the Module 5 examples against a fresh practice-app copy; re-run it after changing those examples, then run `check.py`. The harness estimates tokens as about 4 characters per token, the same convention the course uses. Anything not measured is labelled illustrative on the page.
 
-**Section 8 is different: its numbers come from the Prompt Lab, not the harness.** The page reads `content/prompt-lab-results.json`, which `tools/import_prompt_lab.py` builds from one Prompt Lab results file:
+**Section 11 is different: its numbers come from the Prompt Lab, not the harness.** The page reads `content/prompt-lab-results.json`, which `tools/import_prompt_lab.py` builds from one Prompt Lab results file:
 
 ```bash
 python3 tools/import_prompt_lab.py                  # the newest ../prompt-lab/results/study-*.json
@@ -70,7 +70,7 @@ python3 tools/check.py
 
 Re-run it after committing a new study, then commit the regenerated content file. Until a real study exists, the committed file is a **synthetic sample** from the lab's mock models, and the page shows a banner saying so. The banner disappears when the imported file is not synthetic. Every chart carries the study date, the number of tasks, and "not a benchmark". Costs across model families are shown in characters, because a token is a different size in each family.
 
-**Section 9, "Finding the right data" (spec section 6.9), draws recorded sessions too.** `content/discovery-results.json` holds 24 recorded sessions from the Dataset Discovery Challenge's engine on its synthetic catalogue: eight tool designs on the three practice questions. Two steps build it:
+**Section 12, "Finding the right data" (spec section 6.9), draws recorded sessions too.** `content/discovery-results.json` holds 24 recorded sessions from the Dataset Discovery Challenge's engine on its synthetic catalogue: eight tool designs on the three practice questions. Two steps build it:
 
 ```bash
 cd prompt-lab && python -m promptlab.discovery.demo /some/scratch/demo.json      # needs the Prompt Lab's dependencies
@@ -80,7 +80,7 @@ python3 harness-site/tools/check.py
 
 Re-run both after the engine, the synthetic catalogue or the reference design changes; a Prompt Lab test (`tests/test_discovery_demo.py`) fails when the committed file has drifted, and prints these commands. The import refuses any results file not recorded on the committed synthetic catalogue, and any that contains a held-back question, so nothing from real data and no held-back question can reach the site. The agent in these sessions is the Prompt Lab's scripted stand-in model: the request sizes, limits, tool results and scoring are the engine's, the agent's choices are a script, and the page says so in a banner that goes away when sessions recorded with a real model are imported. The page shows the three practice questions only, with their traps and the reference notes; show it after teams have tuned on those questions, not before. Each request's input is the total the backend reported; its split into overhead, conversation and tool results is estimated from the text, with the small remainder counted as conversation.
 
-**Section 10, "Checking the answer" (spec section 6.10), draws recorded checks.** `content/verify-results.json` holds the outcome of ten checks on each of the Verification Challenge's six synthetic practice reports: the reference verifier's seven, a model review, and two deliberately blunt checks that flag every join and every count. Two steps build it:
+**Section 13, "Checking the answer" (spec section 6.10), draws recorded checks.** `content/verify-results.json` holds the outcome of ten checks on each of the Verification Challenge's six synthetic practice reports: the reference verifier's seven, a model review, and two deliberately blunt checks that flag every join and every count. Two steps build it:
 
 ```bash
 cd prompt-lab && python -m promptlab.verify.demo /some/scratch/verify-demo.json     # needs the Prompt Lab's dependencies
@@ -95,11 +95,6 @@ Re-run both after the engine, the synthetic pack or the reference checks change;
 - **The reference's six of six flatters it:** the same author wrote the faults and the checks. The page says "not a benchmark" beside the figures.
 - **The page works out each score in the browser** from the recorded outcomes. `check.py` and `node harness-site/tools/test_verify.mjs` confirm it matches the engine's own score.
 
-Two discrepancies in the course material, found while measuring, are worth knowing if a student compares numbers:
-
-- `sample-cached-session.jsonl` (Module 7) contains negative `cache_write` values (-65 and -275). The site derives fresh tokens as total minus cached instead of using that field.
-- Module 1's README prints about 655 and 744 tokens for requests 3 and 4; running the harness gives 696 and 785. The site shows the measured values.
-
 ## Edit content
 
 All explanatory text lives in `content/`:
@@ -108,10 +103,10 @@ All explanatory text lives in `content/`:
 |---|---|
 | `site.json` | Landing page title, description, section order, and card summaries |
 | `anatomy.json`, `loop.json`, `context.json`, `tokens.json`, `extensions.json`, `inside-extensions.json` | Each section's concept statement, "Go deeper" link, narrative steps, and simulation defaults |
-| `prompt-lab.json` | Section 8's text: chart titles and introductions, prompt and prediction wording, readout sentences |
-| `prompt-lab-results.json` | Section 8's data. Generated by `tools/import_prompt_lab.py`; do not edit by hand |
-| `discovery.json` | Section 9's text: narrative steps, the predict question, sandbox labels, and one sentence for every outcome and every kind of change. Figures are placeholders such as `{trap.input}`, filled from the results file |
-| `discovery-results.json` | Section 9's data. Generated by `tools/import_discovery.py`; do not edit by hand |
+| `prompt-lab.json` | Section 11's text: chart titles and introductions, prompt and prediction wording, readout sentences |
+| `prompt-lab-results.json` | Section 11's data. Generated by `tools/import_prompt_lab.py`; do not edit by hand |
+| `discovery.json` | Section 12's text: narrative steps, the predict question, sandbox labels, and one sentence for every outcome and every kind of change. Figures are placeholders such as `{trap.input}`, filled from the results file |
+| `discovery-results.json` | Section 12's data. Generated by `tools/import_discovery.py`; do not edit by hand |
 | `quizzes.json` | Knowledge-check questions (3 to 4 per section, tagged by `section`), plus the review page's concept, link, and `question_ids` for its mixed set |
 
 To change a question, edit its `prompt`, `choices`, `answer` (zero-based index of the correct choice), and `explanation`. Keep wrong choices about as long and specific as the right one, so the answer cannot be guessed from its length. After any edit, run the checks.
@@ -181,7 +176,7 @@ Edit module prompts, links, coverage labels, and card activities in `content/sit
 | 4. Verification workflow | Direct: verification flow | Extend the comparison to fixtures and misleading test doubles |
 | 5. Extensibility | Direct: chooser, scenarios, four lenses, cost ledger | Predict which blocks each mechanism adds before revealing |
 | 6. Air-gapped operation | Direct: network/data flow and external-process lens | Compare the schematic route with a real lab egress audit |
-| 8. Token observability | Direct: session comparison and caching | Predict the cache miss and explain fresh versus total input |
+| 7. Token observability | Direct: session comparison and caching | Predict the cache miss and explain fresh versus total input |
 
 Modules 2, 4, and 6 now have dedicated lenses in `sections/flows.html`, linked
 from their curriculum choices. The written modules remain the source of truth.

@@ -829,8 +829,8 @@ result. Feedback is text plus a coloured edge. Grid buttons use `aria-pressed`.
 
 Excerpt: `{"trigger": "model", "rows": ["mcp"], "times": 3, "adds": [{"id": "mcp-results",
 "row": "mcp", "role": "result", "label": "Query results", "tokens": 109, "always": false}],
-"caption": "..."}`. Totals: always-on 193 + 50 + 145 + 28 = 416; on use 171 + 55 + 109 + 72 = 407;
-own context 740.
+"caption": "..."}`. Totals: always-on 193 + 50 + 145 + 44 = 432; on use 171 + 55 + 109 + 72 = 407;
+own context 916.
 
 **6.5.6 CSS.** Stage: `.ex-*` at `site.css:1563-1581` (`.ex-plugin` dashed outline,
 `.ex-trigger-shape`, `.ex-model`/`.ex-harness` stroke colours, `.ex-row-shape`,
@@ -852,7 +852,7 @@ own context 740.
 - Every `adds[j]` has `id, row, role, label, tokens (int), always (bool)`, a known row, and
   **`tokens` equal to the measured figure for its `id`**: `inside-extensions.json`
   `session.always[*].tokens` and `session.events[*].tokens` by id, plus `mcp-results` (sum of MCP
-  result events: 32 + 38 + 39 = 109), `own` (sum of `ctx: "sub"` events: 740) and
+  result events: 32 + 38 + 39 = 109), `own` (sum of `ctx: "sub"` events: 916) and
   `instructions` (`context.json` `lab_a.runs[1].instructions_tokens`: 193).
 - `event.own` must equal the measured `own`. Caption placeholders: only `{tokens}` (if the event
   adds) and `{own}` (if it has `own`).
@@ -1016,7 +1016,7 @@ input, final request, selected request.
 | `measured.triage` | `{full_chars, full_tokens, condensed_chars, condensed_tokens, full_text, condensed_text}` |
 | `measured.wire[]` | `{dir: "out"|"in", method, line}` (11 entries: initialize out/in, notifications/initialized out, tools/list out/in, three tools/call out/in) |
 | `measured.claude_code_reported` | `{source, always_on, skill {always_on, on_invoke}, subagent {always_on, on_invoke}, note}` (typed in the script, from Module 5 Lab D) |
-| `session.always` | map id to `{role, label, tokens, when, mechanism?}`: `system` 64, `tools` 297, `mcp-tools` 145 (`when mcp`), `skill-listing` 50, `agent-listing` 28 |
+| `session.always` | map id to `{role, label, tokens, when, mechanism?}`: `system` 64, `tools` 297, `mcp-tools` 145 (`when mcp`), `skill-listing` 50, `agent-listing` 44 |
 | `session.events[]` | `{id, ctx: "main"|"sub", role, label, tokens, when, request_after, scripted, mechanism, scales, show}` (38 events) |
 | `ledger.expected` | map from combination key (`none`, `mcp`, `skill`, `subagent`, `mcp,skill`, ..., `mcp,skill,subagent`) to `{requests, request_sizes[], total_input, final_context, sub_requests, sub_input}` |
 
@@ -1024,8 +1024,8 @@ Placeholders used in lens text resolve against the whole file (for example
 `{measured.skill.body_tokens}`, `{measured.triage.full_chars}`,
 `{measured.claude_code_reported.always_on}`).
 
-Committed ledger: none 8 requests / 8,694 total; all three 11 requests / 14,228 total, final
-1,877, subagent 3 requests / 1,588.
+Committed ledger: none 8 requests / 8,694 total; all three 11 requests / 14,528 total, final
+2,017, subagent 3 requests / 2,116.
 
 **6.6.8 Measurement script (`tools/measure_inside_extensions.py`).**
 - Usage: `python3 tools/measure_inside_extensions.py [--course ../course]` (run from
@@ -1321,7 +1321,7 @@ Do these in order; run `python3 harness-site/tools/check.py` after each step.
 7. Tokens: `tokens-stage.js`, `cache-stage.js`, then `tokens.js`. Check: pile totals equal the
    running sums (4,512 and 20,882); caching piles end at 26,240 and 142,130; request 7 is the miss
    and its caption uses the `miss` template, request 8 `rewarm`, request 12 `last`.
-8. Extensions: `extensions-stage.js` (ledger totals 416 and 407, own 740), then flow, grid and
+8. Extensions: `extensions-stage.js` (ledger totals 432 and 407, own 916), then flow, grid and
    scenarios. Check: every flow path ends at a result; Back and Restart work at every point; the
    "Compare in the grid" button highlights and focuses the column.
 9. Inside an extension: if the course is available, run `measure_inside_extensions.py`; otherwise

@@ -192,6 +192,8 @@ def measure(course, ext, plugin, skill_md, agent_md, failures_py, hook_py, lab, 
     hook_blocked = {"file": "tests/test_login.py", "exit_code": res.returncode,
                     "stderr": res.stderr.strip()}
 
+    test_diff = run(["git", "diff", "--", "tests/"], lab).stdout
+
     full_after = pin_ts(run([sys.executable, "run_tests.py"], lab).stdout)
     triage_after = run([sys.executable, str(failures_py)], lab).stdout
     test_login_after = read(lab / "tests" / "test_login.py")
@@ -272,7 +274,7 @@ def measure(course, ext, plugin, skill_md, agent_md, failures_py, hook_py, lab, 
         show=full_after, scales=True)
     # Review of the new test: in a subagent, or in the main conversation.
     delegation = ("Review the change to tests/test_login.py: one test was added, "
-                  "test_empty_password_does_not_match_empty_hash. Report any weakening.")
+                  "test_empty_password_does_not_match_empty_hash. Report any weakening.\n\n" + test_diff)
     add("delegate", "main", "model", "Model delegates to test-reviewer",
         use("Task", {"subagent_type": "test-reviewer", "prompt": delegation}),
         when="subagent", scripted=True, mechanism="subagent", show=delegation)
@@ -358,9 +360,9 @@ def measure(course, ext, plugin, skill_md, agent_md, failures_py, hook_py, lab, 
         "wire": wire,
         "claude_code_reported": {
             "source": "modules/05-extensibility/README.md, Lab D (claude plugin details)",
-            "always_on": 82,
+            "always_on": 98,
             "skill": {"always_on": 50, "on_invoke": 140},
-            "subagent": {"always_on": 30, "on_invoke": 90},
+            "subagent": {"always_on": 40, "on_invoke": 150},
             "note": "Claude Code's own count; it excludes the MCP tool schemas.",
         },
     }

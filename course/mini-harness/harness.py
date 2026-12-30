@@ -475,8 +475,7 @@ class Harness:
             self.compact()
             self.request_index += 1
             if self.args.show_requests:
-                print(Color.dim(json.dumps({"system": self.system[:200] + "...",
-                                            "tools": [t["name"] for t in self.tools],
+                print(Color.dim(json.dumps({"system": self.system, "tools": self.tools,
                                             "messages": self.messages}, indent=2)))
             start = time.time()
             try:
@@ -538,7 +537,10 @@ class Harness:
                     conv += estimate_tokens(b)
         sizes["messages"] = conv
         sizes["tool results"] = res
-        total = sum(sizes.values())
+        # The JSON around each message (roles, ids, brackets) is sent too, so the total
+        # is the size of the whole request, as in the status line.
+        total = max(self.request_size(), sum(sizes.values()))
+        sizes["message format"] = total - sum(sizes.values())
         for k, v in sizes.items():
             print(f"  {k:<17} ~{v:>6} tokens  {100 * v / max(total, 1):5.1f}%")
         print(f"  {'total':<17} ~{total:>6} tokens  of {self.args.context_limit} limit")
