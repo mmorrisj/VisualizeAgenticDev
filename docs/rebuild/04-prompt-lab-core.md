@@ -318,7 +318,7 @@ Top level: `models:` list. Each entry is a `ModelConfig` (`config.py:14-34`):
 | `mock_quality` | `low` \| `high` | no | None | Mock backend behaviour |
 | `notes` | str | no | "" | Free text |
 
-Committed entries: Llama ladder (`llama-3.1-8b`, `llama-3.3-70b`, `llama-4-maverick`), OpenAI ladder (`gpt-4`, `gpt-5.4`, `gpt-5.6-luna`), Anthropic (`sonnet-4.5`, `opus-5`), all `confirmed` unset (false); mocks `mock-old` (family `mock`, gen 1, `low`), `mock-new` (family `mock`, gen 2, `high`), `mock-judge` (family `mock-judge`), `mock-judge-2` (family `mock-judge-2`), all `confirmed: true`, `api: mock`. Env var names used: `PROMPTLAB_GATEWAY_URL`/`_KEY` for `openai_compat`, `PROMPTLAB_ANTHROPIC_URL`/`_KEY` for `anthropic`.
+Committed entries: Llama ladder (`llama-3.1-8b`, `llama-3.3-70b`, `llama-4-maverick`), OpenAI ladder (`gpt-4`, `gpt-5.4`, `gpt-5.6-luna`), Anthropic (`sonnet-4.6`, `opus-5`), all `confirmed` unset (false); mocks `mock-old` (family `mock`, gen 1, `low`), `mock-new` (family `mock`, gen 2, `high`), `mock-judge` (family `mock-judge`), `mock-judge-2` (family `mock-judge-2`), all `confirmed: true`, `api: mock`. Env var names used: `PROMPTLAB_GATEWAY_URL`/`_KEY` for `openai_compat`, `PROMPTLAB_ANTHROPIC_URL`/`_KEY` for `anthropic`.
 
 ### 5.2 Profiles (`config/study.yaml`, `class.yaml`, `mock-study.yaml`, `class-mock.yaml`)
 

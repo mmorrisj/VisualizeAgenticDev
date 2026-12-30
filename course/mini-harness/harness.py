@@ -483,7 +483,12 @@ class Harness:
                 response = self.backend.complete(self.system, self.tools, self.messages)
             except BackendError as err:
                 print(Color.red(f"  [backend error] {err}"))
-                self.messages.pop() if self.messages[-1]["role"] == "user" else None
+                if isinstance(self.messages[-1]["content"], str):
+                    self.messages.pop()  # nothing was done yet; drop the prompt so it can be sent again
+                else:
+                    # Keep tool results: every tool call in the history needs its result,
+                    # or the API rejects the next request.
+                    print(Color.yellow("  Completed steps are kept. Type a message to continue."))
                 return
             usage = response["usage"]
             tool_calls = [b for b in response["content"] if b["type"] == "tool_use"]

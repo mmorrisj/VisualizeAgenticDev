@@ -54,7 +54,7 @@ python -m promptlab.cli summary
 
 A request that fails is stored as `error` with the reason (a missing URL, missing credentials, or an HTTP error), never dropped.
 
-**Sonnet 4.5 was retired from Anthropic's API on 30 November 2026,** and requests to it there return an error. Check whether your gateway still serves it. If not, replace it in `config/models.yaml` and `config/study.yaml` before the study.
+**The older Claude model is Sonnet 4.6.** It replaced Sonnet 4.5, which Anthropic retired on 30 November 2026. Anthropic says it will not retire 4.6 before 17 February 2027, so check its status again before the study.
 
 ## Commands
 

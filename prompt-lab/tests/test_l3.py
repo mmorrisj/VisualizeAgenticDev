@@ -297,3 +297,46 @@ def test_study_runs_judges_and_exports_harness_sessions(tmp_path, models):
     readings = {p["id"]: p for p in data["predictions"]}
     for pid in ("P6", "P7", "P8"):
         assert readings[pid]["outcome"] == "supported" and readings[pid]["n"] > 0  # the mock script's pattern
+
+
+# --- recovering from a failed request ----------------------------------------------------------
+
+class FlakyBackend:
+    """Asks for one tool, fails on chosen requests, and refuses histories a real API would refuse."""
+    name = model = "flaky"
+
+    def __init__(self, error, fail_on):
+        self.error, self.fail_on, self.calls = error, fail_on, 0
+
+    def complete(self, system, tools, messages):
+        self.calls += 1
+        for i, msg in enumerate(messages):
+            wanted = {b["id"] for b in msg["content"] if b["type"] == "tool_use"} \
+                if msg["role"] == "assistant" else set()
+            if wanted:
+                after = messages[i + 1]["content"] if i + 1 < len(messages) else ""
+                answered = {b.get("tool_use_id") for b in after} if isinstance(after, list) else set()
+                assert wanted <= answered, "a tool call has no result right after it"
+        if self.calls in self.fail_on:
+            raise self.error("HTTP 503")
+        content = [{"type": "tool_use", "id": "c1", "name": "list_files", "input": {}}] if self.calls == 1 \
+            else [{"type": "text", "text": "done"}]
+        usage = dict.fromkeys(("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens"), 1)
+        return {"content": content, "stop_reason": "", "usage": usage, "estimated": False}
+
+
+@pytest.mark.parametrize("fail_on, roles", [
+    ({1}, []),                                              # nothing was done: the prompt is dropped
+    ({2}, ["user", "assistant", "user"]),                   # mid-task: the finished tool call is kept
+    ({2, 3}, ["user", "assistant", "user"]),                # failing again drops only the new prompt
+])
+def test_mini_harness_history_stays_valid_after_a_failed_request(tmp_path, fail_on, roles):
+    mini = load_mini_harness()
+    harness = mini.Harness(mini.parse_args(["--workdir", str(tmp_path)]),
+                           backend=FlakyBackend(mini.BackendError, fail_on))
+    harness.run_turn("first")
+    if len(fail_on) == 2:
+        harness.run_turn("second")
+    assert [m["role"] for m in harness.messages] == roles
+    harness.run_turn("continue")  # the backend checks the history it is sent
+    assert harness.messages[-1]["role"] == "assistant"
