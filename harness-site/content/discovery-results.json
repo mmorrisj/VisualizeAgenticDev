@@ -1,7 +1,7 @@
 {
  "generated_by": "tools/import_discovery.py",
  "source": "demo.json",
- "created": "2026-12-01",
+ "created": "2026-12-30",
  "agent": {
   "kind": "mock",
   "display": "Mock (good with any prompt)"
@@ -1952,7 +1952,7 @@
      "cut": false,
      "removed_chars": null,
      "results_listed": null,
-     "excerpt": ""
+     "excerpt": "web_error_log_mth\nrows: 12\ndescription: Owner: web team\ncolumns: id INTEGER, notes TEXT, cost_centre TEXT, qty INTEGER"
     }
    ]
   },
@@ -2373,7 +2373,7 @@
      "cut": false,
      "removed_chars": null,
      "results_listed": null,
-     "excerpt": ""
+     "excerpt": "web_error_log_mth\nrows: 12\ndescription: Owner: web team\ncolumns: id INTEGER, notes TEXT, cost_centre TEXT, qty INTEGER"
     }
    ]
   },
@@ -2684,7 +2684,7 @@
      "cut": false,
      "removed_chars": null,
      "results_listed": null,
-     "excerpt": ""
+     "excerpt": "stg_fac_parking_permit\nrows: 11\ndescription: Monthly parking permit\ncolumns: id INTEGER, qty INTEGER, updated_at TEXT, region TEXT, code TEXT, status TEXT"
     }
    ]
   },
@@ -3127,7 +3127,7 @@
      "cut": false,
      "removed_chars": null,
      "results_listed": null,
-     "excerpt": ""
+     "excerpt": "tbl_it_patch_status\nrows: 11\ndescription: Owner: it team\ncolumns: id INTEGER, fy INTEGER, code TEXT, name TEXT, owner TEXT, region TEXT, pct REAL, status TEXT"
     }
    ]
   },
@@ -3570,7 +3570,7 @@
      "cut": false,
      "removed_chars": null,
      "results_listed": null,
-     "excerpt": ""
+     "excerpt": "stg_fac_cleaning_rota\nrows: 9\ncolumns: id INTEGER, updated_at TEXT, name TEXT, qty INTEGER, fy INTEGER, region TEXT"
     }
    ]
   },
@@ -3881,7 +3881,7 @@
      "cut": false,
      "removed_chars": null,
      "results_listed": null,
-     "excerpt": ""
+     "excerpt": "stg_fac_parking_permit\nrows: 11\ndescription: Monthly parking permit\ncolumns: id INTEGER, qty INTEGER, updated_at TEXT, region TEXT, code TEXT, status TEXT"
     }
    ]
   },
@@ -4324,7 +4324,7 @@
      "cut": false,
      "removed_chars": null,
      "results_listed": null,
-     "excerpt": ""
+     "excerpt": "stg_fac_cleaning_rota\nrows: 9\ncolumns: id INTEGER, updated_at TEXT, name TEXT, qty INTEGER, fy INTEGER, region TEXT"
     }
    ]
   },
@@ -4767,7 +4767,7 @@
      "cut": false,
      "removed_chars": null,
      "results_listed": null,
-     "excerpt": ""
+     "excerpt": "stg_fac_cleaning_rota\nrows: 9\ncolumns: id INTEGER, updated_at TEXT, name TEXT, qty INTEGER, fy INTEGER, region TEXT"
     }
    ]
   },
@@ -5078,7 +5078,7 @@
      "cut": false,
      "removed_chars": null,
      "results_listed": null,
-     "excerpt": ""
+     "excerpt": "stg_fac_parking_permit\nrows: 11\ndescription: Monthly parking permit\ncolumns: id INTEGER, qty INTEGER, updated_at TEXT, region TEXT, code TEXT, status TEXT"
     }
    ]
   },
@@ -5521,7 +5521,7 @@
      "cut": false,
      "removed_chars": null,
      "results_listed": null,
-     "excerpt": ""
+     "excerpt": "tbl_it_patch_status\nrows: 11\ndescription: Owner: it team\ncolumns: id INTEGER, fy INTEGER, code TEXT, name TEXT, owner TEXT, region TEXT, pct REAL, status TEXT"
     }
    ]
   },
@@ -5964,7 +5964,7 @@
      "cut": false,
      "removed_chars": null,
      "results_listed": null,
-     "excerpt": ""
+     "excerpt": "stg_fac_cleaning_rota\nrows: 9\ncolumns: id INTEGER, updated_at TEXT, name TEXT, qty INTEGER, fy INTEGER, region TEXT"
     }
    ]
   },
@@ -6275,7 +6275,7 @@
      "cut": false,
      "removed_chars": null,
      "results_listed": null,
-     "excerpt": ""
+     "excerpt": "stg_fac_parking_permit\nrows: 11\ndescription: Monthly parking permit\ncolumns: id INTEGER, qty INTEGER, updated_at TEXT, region TEXT, code TEXT, status TEXT"
     }
    ]
   }

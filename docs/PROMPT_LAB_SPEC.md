@@ -48,7 +48,7 @@ Configured in `prompt-lab/config/models.yaml`, never in code. The initial set:
 |---|---|---|
 | Llama (open weight) | Llama 3.1 8B, Llama 3.3 70B, Llama 4 Maverick | 3.1 8B vs 3.3 70B: mostly size, same era. 3.3 70B vs 4 Maverick: mostly generation. |
 | OpenAI | GPT-4, GPT-5.4, GPT-5.6 Luna | The longest span in time. GPT-4 represents the era when technique mattered most. |
-| Anthropic | Sonnet 4.5, Opus 5 | Generation and tier change together; read with care. |
+| Anthropic | Sonnet 4.6, Opus 5 | Generation and tier change together; read with care. |
 
 The release order of the newest models is to be confirmed by the course owner (section 15).
 
